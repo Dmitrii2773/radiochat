@@ -23,6 +23,8 @@ class FocusController extends ChangeNotifier implements ChatController {
   @override
   bool get isBusy => false;
   @override
+  bool get channelBusy => false;
+  @override
   String get networkHint => '';
   @override
   String get currentWifiName => 'Test AP';

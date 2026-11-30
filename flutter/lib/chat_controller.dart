@@ -92,6 +92,12 @@ class ChatController extends ChangeNotifier {
   String _deviceIp = '';
   bool _isConnectAttemptRunning = false;
 
+  /// Канал занят: плата отклонила отправку (BCL). Снимается сам через
+  /// [_channelBusyHold] после последнего уведомления платы.
+  bool _channelBusy = false;
+  Timer? _channelBusyTimer;
+  static const _channelBusyHold = Duration(seconds: 10);
+
   Timer? _connectionTimer;
   final PollBackoff _pollBackoff = PollBackoff();
 
@@ -113,6 +119,10 @@ class ChatController extends ChangeNotifier {
 
   UnmodifiableListView<Message> get messages => _store.messages;
   bool get hasPendingEcho => _store.hasPendingEcho;
+
+  /// Канал занят (плата отклонила отправку): полоса канала показывает
+  /// «ЗАНЯТ», а кнопка отправки неактивна, пока флаг не снимется сам.
+  bool get channelBusy => _channelBusy;
 
   String get myName => _myName;
   bool get soundEnabled => _soundEnabled;
@@ -167,6 +177,8 @@ class ChatController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _channelBusyTimer?.cancel();
+    _channelBusyTimer = null;
     _connection
       ..onFrame = null
       ..onChanged = null
@@ -563,6 +575,9 @@ class ChatController extends ChangeNotifier {
 
   Future<void> _onConnectionClosed() async {
     await _setServiceConnected(false);
+    _channelBusy = false;
+    _channelBusyTimer?.cancel();
+    _channelBusyTimer = null;
     if (_store.failAllPending()) {
       _notify();
     }
@@ -572,6 +587,19 @@ class ChatController extends ChangeNotifier {
     if (_connection.send(buildSetNameFrame(_myName))) {
       debugPrint('Отправлено имя: $_myName');
     }
+  }
+
+  /// Плата сообщила, что канал занят: ставим флаг на [_channelBusyHold],
+  /// повторное уведомление продлевает его.
+  void _markChannelBusy() {
+    _channelBusy = true;
+    _channelBusyTimer?.cancel();
+    _channelBusyTimer = Timer(_channelBusyHold, () {
+      if (_disposed) return;
+      _channelBusy = false;
+      _notify();
+    });
+    _notify();
   }
 
   // ---------------- Incoming messages ----------------
@@ -591,6 +619,13 @@ class ChatController extends ChangeNotifier {
         return;
       case IncomingKind.system:
         _setSnack(frame.text);
+        _store.addSystem(frame.text);
+        onMessageAdded?.call();
+        if (frame.text.contains('занят')) {
+          _markChannelBusy();
+        } else {
+          _notify();
+        }
         return;
       case IncomingKind.chat:
         break;

@@ -12,6 +12,10 @@ class Message {
   final DateTime timestamp;
   MessageStatus status;
 
+  /// Служебное уведомление платы ("System:<текст>"): показывается
+  /// центрированной строкой-логом, а не пузырём.
+  final bool isSystem;
+
   Message(
     this.id,
     this.from,
@@ -19,6 +23,7 @@ class Message {
     this.isMe, {
     DateTime? timestamp,
     this.status = MessageStatus.delivered,
+    this.isSystem = false,
   }) : timestamp = timestamp ?? DateTime.now();
 }
 
@@ -101,6 +106,19 @@ class MessageStore {
   void markFailed(Message message) {
     message.status = MessageStatus.failed;
     _pendingEcho.removeWhere((pending) => pending.message == message);
+  }
+
+  /// Служебное уведомление платы ("System:<текст>"): добавляется в список
+  /// как строка-лог, без звука и уведомления.
+  void addSystem(String text, {DateTime? now}) {
+    _append(Message(
+      echoKeyFor('System', text),
+      'System',
+      text,
+      false,
+      timestamp: now,
+      isSystem: true,
+    ));
   }
 
   IngestOutcome ingest(
