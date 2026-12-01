@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:characters/characters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:window_manager/window_manager.dart';
@@ -112,9 +111,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   Widget _buildStatusIcon(Message msg, ColorScheme scheme) {
-    // Статусы видны только на своих сообщениях: время и галочки берём
-    // светлее, чтобы читались на primaryContainer.
-    final color = scheme.onPrimaryContainer.withValues(alpha: 0.7);
+    // Галочки статуса — только на своих сообщениях, приглушённым цветом.
+    final color = scheme.onSurfaceVariant;
     switch (msg.status) {
       case MessageStatus.sending:
         return Icon(
@@ -124,7 +122,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         );
       case MessageStatus.delivered:
         return Icon(
-          Icons.done,
+          Icons.done_all,
           size: 12,
           color: color,
         );
@@ -155,169 +153,91 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         '${day.month.toString().padLeft(2, '0')}.${day.year}';
   }
 
-  /// Индикатор уровня сигнала в полосе канала: четыре столбика.
-  Widget _buildSignalBars(Color color) {
-    const heights = [4.0, 7.0, 10.0, 12.0];
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
+  /// Разделитель дней: просто центрированная приглушённая подпись.
+  Widget _buildDayDivider(String text, ColorScheme scheme) {
+    return Text(
+      text,
+      textAlign: TextAlign.center,
+      style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+    );
+  }
+
+  /// Служебное уведомление платы: центрированная приглушённая строка,
+  /// без подложки и пузырей.
+  Widget _buildSystemLine(Message msg, ColorScheme scheme) {
+    return Text(
+      msg.text,
+      textAlign: TextAlign.center,
+      style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+    );
+  }
+
+  /// Строка сообщения: имя и время мелким капсом, текст — обычным.
+  /// Без пузырей и аватаров; свои сообщения — справа, с галочками статуса.
+  Widget _buildMessageRow(Message msg, ColorScheme scheme) {
+    final name = msg.isMe ? 'Я' : msg.from.toUpperCase();
+    return Column(
+      crossAxisAlignment:
+          msg.isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
-        for (final h in heights)
-          Container(
-            width: 3,
-            height: h,
-            margin: const EdgeInsets.only(right: 2),
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(1),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '$name  ${_formatTime(msg.timestamp)}',
+              style: TextStyle(
+                fontSize: 11,
+                letterSpacing: 1,
+                color: scheme.onSurfaceVariant,
+              ),
             ),
+            if (msg.isMe) ...[
+              const SizedBox(width: 4),
+              _buildStatusIcon(msg, scheme),
+            ],
+          ],
+        ),
+        const SizedBox(height: 2),
+        Text(
+          msg.text,
+          textAlign: msg.isMe ? TextAlign.right : TextAlign.left,
+          style: TextStyle(
+            color: scheme.onSurface,
+            fontSize: 15,
           ),
+        ),
       ],
     );
   }
 
-  Widget _buildDayDivider(String text, ColorScheme scheme) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
-      ),
-    );
-  }
-
-  /// Служебное уведомление платы: центрированная строка-лог.
-  Widget _buildSystemPill(Message msg, ColorScheme scheme) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        msg.text,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 12,
-          color: isDark ? Colors.amber[300] : Colors.amber[800],
-        ),
-      ),
-    );
-  }
-
-  /// Аватар собеседника: первая буква имени.
-  Widget _buildAvatar(Message msg, ColorScheme scheme) {
-    final letter =
-        msg.from.characters.isEmpty ? '?' : msg.from.characters.first;
-    return Container(
-      width: 32,
-      height: 32,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: scheme.tertiaryContainer,
-        shape: BoxShape.circle,
-      ),
-      child: Text(
-        letter,
-        style: TextStyle(
-          color: scheme.onTertiaryContainer,
-          fontWeight: FontWeight.bold,
-          fontSize: 14,
-        ),
-      ),
-    );
-  }
-
-  /// Пузырь сообщения. У последнего в группе один угол прямой —
-  /// «хвостик» группы, как в мессенджерах.
-  Widget _buildBubble(Message msg, ColorScheme scheme, bool isLastInGroup) {
-    final tail = isLastInGroup ? 4.0 : 16.0;
-    return Container(
-      constraints: BoxConstraints(
-        maxWidth: MediaQuery.of(context).size.width * 0.75,
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-      decoration: BoxDecoration(
-        color: msg.isMe
-            ? scheme.primaryContainer
-            : scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(16),
-          topRight: const Radius.circular(16),
-          bottomLeft: Radius.circular(msg.isMe ? 16 : tail),
-          bottomRight: Radius.circular(msg.isMe ? tail : 16),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            msg.text,
-            style: TextStyle(
-              color: msg.isMe ? scheme.onPrimaryContainer : scheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Text(
-                _formatTime(msg.timestamp),
-                style: TextStyle(
-                  fontSize: 10,
-                  color: msg.isMe
-                      ? scheme.onPrimaryContainer.withValues(alpha: 0.7)
-                      : scheme.onSurfaceVariant,
-                ),
-              ),
-              if (msg.isMe) ...[
-                const SizedBox(width: 4),
-                _buildStatusIcon(msg, scheme),
-              ],
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Круглая кнопка отправки — «тангента»: при занятом канале янтарная
-  /// и неактивна, без связи — серая.
+  /// Маленькая круглая контурная кнопка отправки: при занятом канале
+  /// или без связи неактивна и серая.
   Widget _buildSendButton(ColorScheme scheme) {
     final channelBusy = _controller.channelBusy;
     final isConnected = _controller.isConnected;
-    final Color bg;
-    final Color fg;
+    final enabled = isConnected && !channelBusy;
     final String tooltip;
     if (!isConnected) {
-      bg = scheme.surfaceContainerHighest;
-      fg = scheme.onSurfaceVariant;
       tooltip = 'Нет связи с УПТС-РК1';
     } else if (channelBusy) {
-      bg = Colors.amber;
-      fg = Colors.black87;
       tooltip = 'Канал занят';
     } else {
-      bg = scheme.primary;
-      fg = scheme.onPrimary;
       tooltip = 'Отправить';
     }
+    final color = enabled ? scheme.primary : scheme.onSurfaceVariant;
     return Tooltip(
       message: tooltip,
       child: SizedBox(
-        width: 52,
-        height: 52,
+        width: 38,
+        height: 38,
         child: Material(
-          color: bg,
-          shape: const CircleBorder(),
+          color: Colors.transparent,
+          shape: CircleBorder(side: BorderSide(color: color, width: 1.5)),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: (!isConnected || channelBusy) ? null : _send,
-            child: Icon(Icons.send, color: fg, size: 24),
+            onTap: enabled ? _send : null,
+            customBorder: const CircleBorder(),
+            child: Icon(Icons.send, color: color, size: 18),
           ),
         ),
       ),
@@ -564,15 +484,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         break;
     }
 
-    // Полоса канала: при связи показывает СВОБОДЕН/ЗАНЯТ, иначе — статус
-    // подключения. Янтарный — только занятый канал.
+    // Строка статуса: при связи — только СВОБОДЕН/ЗАНЯТ. Без частоты
+    // и без номера канала: канал один, а частоту приложение не знает.
     final channelBusy = _controller.channelBusy;
     final isChannelState =
         _controller.connectionStatus == ConnectionStatus.connected;
-    final channelText =
-        isChannelState ? (channelBusy ? 'КАНАЛ ЗАНЯТ' : 'КАНАЛ СВОБОДЕН') : statusText;
-    Color stripColor = statusColor;
-    if (isChannelState && channelBusy) stripColor = Colors.amber;
+    final statusLineText = isChannelState
+        ? (channelBusy ? 'Канал занят' : 'Канал свободен')
+        : statusText;
+    final Color statusDotColor;
+    if (isChannelState) {
+      statusDotColor =
+          channelBusy ? Colors.amber : const Color(0xFF43A047);
+    } else {
+      statusDotColor = statusColor;
+    }
     final channelFree = isChannelState && !channelBusy;
     final deviceIp = _controller.deviceIp;
     final deviceSubtitle =
@@ -630,13 +556,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                     decoration: BoxDecoration(
                       color: channelFree
                           ? const Color(0xFF69F0AE)
-                          : stripColor,
+                          : statusDotColor,
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
                           color: (channelFree
                                   ? const Color(0xFF69F0AE)
-                                  : stripColor)
+                                  : statusDotColor)
                               .withValues(alpha: 0.7),
                           blurRadius: 6,
                         ),
@@ -746,8 +672,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               children: [
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  color: stripColor.withAlpha(26),
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: scheme.outlineVariant),
+                    ),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -757,58 +687,27 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             width: 8,
                             height: 8,
                             decoration: BoxDecoration(
-                              color: channelFree
-                                  ? const Color(0xFF69F0AE)
-                                  : stripColor,
+                              color: statusDotColor,
                               shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: (channelFree
-                                          ? const Color(0xFF69F0AE)
-                                          : stripColor)
-                                      .withValues(alpha: 0.6),
-                                  blurRadius: 5,
-                                ),
-                              ],
                             ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              channelText,
-                              style: isChannelState
-                                  ? TextStyle(
-                                      color: stripColor,
-                                      fontWeight: FontWeight.bold,
-                                      fontFamily: 'monospace',
-                                      letterSpacing: 1,
-                                      fontSize: 13,
-                                    )
-                                  : TextStyle(
-                                      color: stripColor,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                            ),
-                          ),
-                          if (isConnected) ...[
-                            _buildSignalBars(stripColor),
-                            const SizedBox(width: 8),
-                            Text(
-                              _controller.myName,
+                              statusLineText,
                               style: TextStyle(
                                 fontSize: 12,
                                 color: scheme.onSurfaceVariant,
                               ),
                             ),
-                          ],
+                          ),
                           if (_controller.connectionStatus ==
                                   ConnectionStatus.error ||
                               _controller.connectionStatus ==
                                   ConnectionStatus.disconnected)
                             TextButton(
                               style: TextButton.styleFrom(
-                                foregroundColor: stripColor,
-                                side: BorderSide(color: stripColor),
+                                foregroundColor: scheme.primary,
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 12),
                                 minimumSize: const Size(0, 32),
@@ -822,27 +721,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                                       height: 16,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        color: stripColor,
+                                        color: scheme.primary,
                                       ),
                                     )
                                   : const Text('Подключить'),
                             ),
                         ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'WiFi: ${_controller.currentWifiName} • IP: ${_controller.deviceIp}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
                       if (_controller.notificationsDenied)
-                        Text(
-                          'Уведомления запрещены: в фоне сообщения не видны',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: scheme.error,
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            'Уведомления запрещены: в фоне сообщения не видны',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: scheme.error,
+                            ),
                           ),
                         ),
                     ],
@@ -868,14 +762,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                                   color: scheme.onSurfaceVariant,
                                 ),
                               ),
-                              const SizedBox(height: 6),
-                              Text(
-                                isConnected
-                                    ? 'Отправьте первое сообщение в эфир'
-                                    : 'Подключитесь к УПТС-РК1',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: scheme.onSurfaceVariant),
-                              ),
                             ],
                           ),
                         )
@@ -888,39 +774,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             final i = messages.length - 1 - index;
                             final msg = messages[i];
                             final prev = i > 0 ? messages[i - 1] : null;
-                            final next = i < messages.length - 1
-                                ? messages[i + 1]
-                                : null;
                             final dayChanged = prev == null ||
                                 !_isSameDay(prev.timestamp, msg.timestamp);
-                            // Имя и аватар — один раз на группу сообщений
-                            // одного отправителя подряд.
-                            final showHeader = prev == null ||
-                                prev.from != msg.from ||
-                                prev.isSystem ||
-                                msg.isSystem ||
-                                dayChanged;
-                            final isLastInGroup = next == null ||
-                                next.from != msg.from ||
-                                next.isSystem ||
-                                msg.isSystem ||
-                                !_isSameDay(msg.timestamp, next.timestamp);
 
-                            // Служебное уведомление платы — строкой-логом.
+                            // Служебное уведомление платы — приглушённой строкой.
                             if (msg.isSystem) {
                               return Padding(
                                 padding:
-                                    const EdgeInsets.only(top: 6, bottom: 2),
+                                    const EdgeInsets.only(top: 8, bottom: 4),
                                 child: Center(
-                                    child: _buildSystemPill(msg, scheme)),
+                                    child: _buildSystemLine(msg, scheme)),
                               );
                             }
-
-                            final Widget leading = msg.isMe
-                                ? const SizedBox.shrink()
-                                : showHeader
-                                    ? _buildAvatar(msg, scheme)
-                                    : const SizedBox(width: 32);
 
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -928,50 +793,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                                 if (dayChanged)
                                   Padding(
                                     padding: const EdgeInsets.only(
-                                        top: 6, bottom: 4),
+                                        top: 8, bottom: 6),
                                     child: Center(
                                       child: _buildDayDivider(
                                           _formatDay(msg.timestamp), scheme),
                                     ),
                                   ),
                                 Padding(
-                                  padding: EdgeInsets.only(
-                                    top: showHeader ? 4 : 1,
-                                    bottom: 1,
-                                    left: 12,
-                                    right: 12,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 6,
                                   ),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      leading,
-                                      if (!msg.isMe)
-                                        const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: msg.isMe
-                                              ? CrossAxisAlignment.end
-                                              : CrossAxisAlignment.start,
-                                          children: [
-                                            if (showHeader && !msg.isMe) ...[
-                                              Text(
-                                                msg.from,
-                                                style: TextStyle(
-                                                  fontWeight: FontWeight.bold,
-                                                  color: scheme.tertiary,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 4),
-                                            ],
-                                            _buildBubble(
-                                                msg, scheme, isLastInGroup),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                  child: _buildMessageRow(msg, scheme),
                                 ),
                               ],
                             );
@@ -979,7 +812,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(12.0),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -1006,15 +839,24 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           keyboardType: TextInputType.text,
                           decoration: InputDecoration(
                             hintText: isConnected
-                                ? 'Сообщение в эфир...'
+                                ? 'Сообщение...'
                                 : 'Нет связи с УПТС-РК1',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(24),
+                            border: UnderlineInputBorder(
+                              borderSide:
+                                  BorderSide(color: scheme.outlineVariant),
                             ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
+                            enabledBorder: UnderlineInputBorder(
+                              borderSide:
+                                  BorderSide(color: scheme.outlineVariant),
                             ),
+                            focusedBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(
+                                color: scheme.primary,
+                                width: 1.5,
+                              ),
+                            ),
+                            contentPadding:
+                                const EdgeInsets.symmetric(vertical: 10),
                           ),
                           // A chat send is not the end of editing. The default
                           // send action unfocuses the field before onSubmitted.
@@ -1022,7 +864,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           onSubmitted: (_) => _send(),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 12),
                       _buildSendButton(scheme),
                     ],
                   ),
