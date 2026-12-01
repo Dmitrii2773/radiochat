@@ -187,7 +187,7 @@ void main() {
     await mount(tester);
     await connect(tester);
     await tester.enterText(find.byType(TextField), 'first');
-    await tester.tap(find.byIcon(Icons.send));
+    await tester.tap(find.text('PTT'));
     await tester.pumpAndSettle();
     expect(input(tester).controller!.text, isEmpty);
     expect(input(tester).focusNode!.hasFocus, isTrue);
@@ -258,7 +258,7 @@ void main() {
     await connect(tester);
     await tester.enterText(find.byType(TextField), 'pending');
     controller.pendingSend = Completer<bool>();
-    await tester.tap(find.byIcon(Icons.send));
+    await tester.tap(find.text('PTT'));
     await tester.pump();
     await tester.tap(find.byTooltip('Изменить имя'));
     await tester.pumpAndSettle();
@@ -292,7 +292,7 @@ void main() {
     await connect(tester);
     controller.pendingSend = Completer<bool>();
     await tester.enterText(find.byType(TextField), 'pending');
-    await tester.tap(find.byIcon(Icons.send));
+    await tester.tap(find.text('PTT'));
     await tester.pumpWidget(const MaterialApp(home: SizedBox()));
     controller.pendingSend!.complete(true);
     await tester.pumpAndSettle();
