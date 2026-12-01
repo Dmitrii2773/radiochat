@@ -652,6 +652,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                     color: _raciaMuted,
                   ),
                   tooltip: 'Меню',
+                  // Фон меню — тёмный, как весь экран «Рации»: иначе в светлой
+                  // теме системы меню белое, а светлые иконки на нём не видно.
+                  color: _raciaBar,
                   onSelected: _onMenuSelected,
                   itemBuilder: (context) => [
                     PopupMenuItem(
@@ -660,7 +663,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         children: [
                           SvgIcon('rename', size: 20, color: _raciaText),
                           const SizedBox(width: 12),
-                          const Text('Изменить имя'),
+                          const Text(
+                            'Изменить имя',
+                            style: TextStyle(color: _raciaText),
+                          ),
                         ],
                       ),
                     ),
@@ -670,7 +676,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         children: [
                           SvgIcon('info', size: 20, color: _raciaText),
                           const SizedBox(width: 12),
-                          const Text('О приложении'),
+                          const Text(
+                            'О приложении',
+                            style: TextStyle(color: _raciaText),
+                          ),
                         ],
                       ),
                     ),
@@ -680,7 +689,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         children: [
                           SvgIcon('exit', size: 20, color: _raciaText),
                           const SizedBox(width: 12),
-                          const Text('Выйти'),
+                          const Text(
+                            'Выйти',
+                            style: TextStyle(color: _raciaText),
+                          ),
                         ],
                       ),
                     ),
