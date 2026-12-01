@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:window_manager/window_manager.dart';
-import 'app_color.dart';
 import 'chat_controller.dart';
 import 'info_dialog.dart';
 import 'svg_icon.dart';
@@ -288,9 +287,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   Future<void> _onMenuSelected(_MenuAction action) async {
     switch (action) {
-      case _MenuAction.color:
-        await showColorDialog(context);
-        break;
       case _MenuAction.rename:
         await _showChangeNameDialog();
         break;
@@ -659,16 +655,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   onSelected: _onMenuSelected,
                   itemBuilder: (context) => [
                     PopupMenuItem(
-                      value: _MenuAction.color,
-                      child: Row(
-                        children: [
-                          SvgIcon('theme', size: 20, color: _raciaText),
-                          const SizedBox(width: 12),
-                          const Text('Цвет приложения'),
-                        ],
-                      ),
-                    ),
-                    PopupMenuItem(
                       value: _MenuAction.rename,
                       child: Row(
                         children: [
@@ -945,5 +931,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
 enum _BackAction { cancel, minimize, exit }
 
-/// Пункты меню ⋮ в шапке: цвет, имя, «О приложении», выход.
-enum _MenuAction { color, rename, info, exit }
+/// Пункты меню ⋮ в шапке: имя, «О приложении», выход.
+enum _MenuAction { rename, info, exit }
+
