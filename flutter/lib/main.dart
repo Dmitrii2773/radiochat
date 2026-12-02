@@ -71,6 +71,8 @@ class MyApp extends StatelessWidget {
         // Светлая тема
         theme: ThemeData(
           brightness: Brightness.light,
+          // Белый AppColor — чисто белый фон, иначе по теме (null).
+          scaffoldBackgroundColor: appColor.background,
           colorScheme: ColorScheme.fromSeed(
             seedColor: appColor.swatch,
             brightness: Brightness.light,
@@ -85,7 +87,9 @@ class MyApp extends StatelessWidget {
         // Тёмная тема
         darkTheme: ThemeData(
           brightness: Brightness.dark,
-          scaffoldBackgroundColor: const Color(0xFF121212),
+          // Чёрный AppColor — чисто чёрный фон, иначе 0xFF121212.
+          scaffoldBackgroundColor:
+              appColor.background ?? const Color(0xFF121212),
           colorScheme: ColorScheme.fromSeed(
             seedColor: appColor.swatch,
             brightness: Brightness.dark,

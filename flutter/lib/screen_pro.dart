@@ -143,6 +143,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   bool _isSameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
+  /// Разрыв группы по времени: сообщения одного отправителя с паузой
+  /// дольше этого интервала показываются как отдельные группы.
+  static const _groupGap = Duration(minutes: 5);
+
+  /// Начинает ли [msg] новую группу после [prev]: другой отправитель,
+  /// системное сообщение, смена дня или пауза дольше [_groupGap].
+  bool _breaksGroup(Message? prev, Message msg) {
+    if (prev == null) return true;
+    if (prev.from != msg.from) return true;
+    if (prev.isSystem || msg.isSystem) return true;
+    if (!_isSameDay(prev.timestamp, msg.timestamp)) return true;
+    return msg.timestamp.difference(prev.timestamp).abs() > _groupGap;
+  }
+
   /// Подпись разделителя дней: «Сегодня», «Вчера» или дата.
   String _formatDay(DateTime day) {
     final now = DateTime.now();
@@ -218,7 +232,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final tail = isLastInGroup ? 4.0 : 16.0;
     return Container(
       constraints: BoxConstraints(
-        maxWidth: MediaQuery.of(context).size.width * 0.75,
+        maxWidth: MediaQuery.sizeOf(context).width * 0.75,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
@@ -331,15 +345,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     );
   }
 
+  /// Насколько далеко от низа (в px) пользователь ещё считается «у низа»:
+  /// список перевёрнут, 0 — самое новое сообщение.
+  static const _scrollBottomThreshold = 100.0;
+
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          0,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
-        );
-      }
+      if (!_scrollController.hasClients) return;
+      // Не вырываем пользователя из истории: скроллим вниз, только если
+      // он уже у низа (или рядом).
+      if (_scrollController.position.pixels > _scrollBottomThreshold) return;
+      _scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
     });
   }
 
@@ -873,17 +893,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             final dayChanged = prev == null ||
                                 !_isSameDay(prev.timestamp, msg.timestamp);
                             // Имя и аватар — один раз на группу сообщений
-                            // одного отправителя подряд.
-                            final showHeader = prev == null ||
-                                prev.from != msg.from ||
-                                prev.isSystem ||
-                                msg.isSystem ||
-                                dayChanged;
-                            final isLastInGroup = next == null ||
-                                next.from != msg.from ||
-                                next.isSystem ||
-                                msg.isSystem ||
-                                !_isSameDay(msg.timestamp, next.timestamp);
+                            // одного отправителя подряд (с паузой до 5 минут).
+                            final showHeader = _breaksGroup(prev, msg);
+                            final isLastInGroup =
+                                next == null || _breaksGroup(msg, next);
 
                             // Служебное уведомление платы — строкой-логом.
                             if (msg.isSystem) {
@@ -969,6 +982,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           enabled: isConnected,
                           minLines: 1,
                           maxLines: 4,
+                          // Сообщение — одна строка: переводы строк
+                          // запрещены, длинные тексты переносятся визуально.
+                          inputFormatters: [
+                            FilteringTextInputFormatter.deny(
+                                RegExp(r'[\r\n]')),
+                          ],
                           maxLength: _controller.maxMessageLength,
                           buildCounter: (
                             context, {
