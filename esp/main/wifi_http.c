@@ -190,6 +190,21 @@ static esp_err_t send_post_handler(httpd_req_t *req) {
         goto cleanup;
     }
 
+    // BCL-команды: точное совпадение, в эфир не уходят, в историю не попадают.
+    // Проверяем до rate limit: команда не сообщение, троттлить её не нужно.
+    bcl_cmd_t bcl_cmd = bcl_parse_command(text);
+    if (bcl_cmd != BCL_CMD_NONE) {
+        const char *status = bcl_apply_command(bcl_cmd, from);
+        httpd_resp_set_type(req, "text/plain");
+        if (status) {
+            httpd_resp_send(req, status, HTTPD_RESP_USE_STRLEN);
+        } else {
+            httpd_resp_send(req, "OK", HTTPD_RESP_USE_STRLEN);
+        }
+        result = ESP_OK;
+        goto cleanup;
+    }
+
     uint32_t now_ms = (uint32_t)(esp_timer_get_time() / 1000);
     xSemaphoreTake(s_ws_mutex, portMAX_DELAY);
     bool allowed = (s_last_post_ms == 0) ||

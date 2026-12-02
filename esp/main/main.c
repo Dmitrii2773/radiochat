@@ -202,6 +202,12 @@ static void tx_send_message(const tx_queue_item_t *item) {
     bool bcl_logged = false;
     bool bcl_backoff_done = false;
     for (;;) {
+        // BCL выключен командой: передача сразу, без hold/backoff/таймаута.
+        // Проверка на каждой итерации: выключение BCL разблокирует и уже
+        // ждущее сообщение.
+        if (!bcl_is_enabled()) {
+            break;
+        }
         if (channel_busy()) {
             if (!bcl_logged) {
                 ESP_LOGI(TAG, "BCL: channel busy, waiting");
@@ -328,6 +334,21 @@ static void console_task(void *pvParameters) {
 
             if (len > 0) {
                 line[len] = '\0';
+
+                // Команды консоли: bcl — переключить, bcl on/off — включить/
+                // выключить, bcl? — статус. В эфир не уходят.
+                bcl_cmd_t bcl_cmd = bcl_parse_console_command(line);
+                if (bcl_cmd != BCL_CMD_NONE) {
+                    const char *status = bcl_apply_command(bcl_cmd, "консоль");
+                    if (status) {
+                        printf("[MAIN] %s\r\n", status);
+                        fflush(stdout);
+                    }
+                    len = 0;
+                    printf("[MAIN] Enter next message: \r\n");
+                    fflush(stdout);
+                    continue;
+                }
 
                 char *msg = strdup(line);
                 if (msg) {

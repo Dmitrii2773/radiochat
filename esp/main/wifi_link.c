@@ -75,6 +75,9 @@ static void wifi_event_handler(void *arg, esp_event_base_t event_base,
 }
 
 void wifi_link_init(void) {
+    // Флаг BCL из NVS (app_main уже вызвал nvs_flash_init)
+    bcl_load();
+
     s_tx_queue = xQueueCreate(TX_QUEUE_LEN, sizeof(tx_queue_item_t));
     if (!s_tx_queue) {
         ESP_LOGE(TAG, "Failed to create TX queue");
