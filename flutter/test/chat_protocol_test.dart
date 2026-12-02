@@ -111,4 +111,20 @@ void main() {
       expect(messageFitsFrame(name, text, id: id), true);
     });
   });
+
+  group('isBclCommand', () {
+    test('recognizes toggle and status commands', () {
+      expect(isBclCommand('/*bcl*/'), true);
+      expect(isBclCommand('/*bcl?*/'), true);
+    });
+
+    test('rejects anything else, including prefixes', () {
+      expect(isBclCommand('/*bcl*/ '), false);
+      expect(isBclCommand(' /*bcl*/'), false);
+      expect(isBclCommand('/*bcl*/x'), false);
+      expect(isBclCommand('/*BCL*/'), false);
+      expect(isBclCommand('hello'), false);
+      expect(isBclCommand(''), false);
+    });
+  });
 }
