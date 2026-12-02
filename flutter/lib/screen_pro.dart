@@ -101,223 +101,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (mounted) setState(() {});
   }
 
-  // ============================
-  // UI helpers
-  // ============================
-
-  String _formatTime(DateTime time) {
-    final h = time.hour.toString().padLeft(2, '0');
-    final m = time.minute.toString().padLeft(2, '0');
-    return '$h:$m';
-  }
-
-  Widget _buildStatusIcon(Message msg, ColorScheme scheme) {
-    // Статусы видны только на своих сообщениях: время и галочки берём
-    // светлее, чтобы читались на primaryContainer.
-    final color = scheme.onPrimaryContainer.withValues(alpha: 0.7);
-    switch (msg.status) {
-      case MessageStatus.sending:
-        return Icon(
-          Icons.schedule,
-          size: 12,
-          color: color,
-        );
-      case MessageStatus.delivered:
-        return Icon(
-          Icons.done,
-          size: 12,
-          color: color,
-        );
-      case MessageStatus.failed:
-        return Tooltip(
-          message: 'УПТС-РК1 не подтвердил приём',
-          child: Icon(
-            Icons.error_outline,
-            size: 12,
-            color: scheme.error,
-          ),
-        );
-    }
-  }
-
-  bool _isSameDay(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
-
-  /// Разрыв группы по времени: сообщения одного отправителя с паузой
-  /// дольше этого интервала показываются как отдельные группы.
-  static const _groupGap = Duration(minutes: 5);
-
-  /// Начинает ли [msg] новую группу после [prev]: другой отправитель,
-  /// системное сообщение, смена дня или пауза дольше [_groupGap].
-  bool _breaksGroup(Message? prev, Message msg) {
-    if (prev == null) return true;
-    if (prev.from != msg.from) return true;
-    if (prev.isSystem || msg.isSystem) return true;
-    if (!_isSameDay(prev.timestamp, msg.timestamp)) return true;
-    return msg.timestamp.difference(prev.timestamp).abs() > _groupGap;
-  }
-
-  /// Подпись разделителя дней: «Сегодня», «Вчера» или дата.
-  String _formatDay(DateTime day) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final that = DateTime(day.year, day.month, day.day);
-    final diff = today.difference(that).inDays;
-    if (diff == 0) return 'Сегодня';
-    if (diff == 1) return 'Вчера';
-    return '${day.day.toString().padLeft(2, '0')}.'
-        '${day.month.toString().padLeft(2, '0')}.${day.year}';
-  }
-
-  Widget _buildDayDivider(String text, ColorScheme scheme) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
-      ),
-    );
-  }
-
-  /// Служебное уведомление платы: центрированная строка-лог.
-  Widget _buildSystemPill(Message msg, ColorScheme scheme) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        msg.text,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 12,
-          color: isDark ? Colors.amber[300] : Colors.amber[800],
-        ),
-      ),
-    );
-  }
-
-  /// Аватар собеседника: первая буква имени.
-  Widget _buildAvatar(Message msg, ColorScheme scheme) {
-    final letter =
-        msg.from.characters.isEmpty ? '?' : msg.from.characters.first;
-    return Container(
-      width: 32,
-      height: 32,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: scheme.tertiaryContainer,
-        shape: BoxShape.circle,
-      ),
-      child: Text(
-        letter,
-        style: TextStyle(
-          color: scheme.onTertiaryContainer,
-          fontWeight: FontWeight.bold,
-          fontSize: 14,
-        ),
-      ),
-    );
-  }
-
-  /// Пузырь сообщения. У последнего в группе один угол прямой —
-  /// «хвостик» группы, как в мессенджерах.
-  Widget _buildBubble(Message msg, ColorScheme scheme, bool isLastInGroup) {
-    final tail = isLastInGroup ? 4.0 : 16.0;
-    return Container(
-      constraints: BoxConstraints(
-        maxWidth: MediaQuery.sizeOf(context).width * 0.75,
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-      decoration: BoxDecoration(
-        color: msg.isMe
-            ? scheme.primaryContainer
-            : scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(16),
-          topRight: const Radius.circular(16),
-          bottomLeft: Radius.circular(msg.isMe ? 16 : tail),
-          bottomRight: Radius.circular(msg.isMe ? tail : 16),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            msg.text,
-            style: TextStyle(
-              color: msg.isMe ? scheme.onPrimaryContainer : scheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Text(
-                _formatTime(msg.timestamp),
-                style: TextStyle(
-                  fontSize: 10,
-                  color: msg.isMe
-                      ? scheme.onPrimaryContainer.withValues(alpha: 0.7)
-                      : scheme.onSurfaceVariant,
-                ),
-              ),
-              if (msg.isMe) ...[
-                const SizedBox(width: 4),
-                _buildStatusIcon(msg, scheme),
-              ],
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Круглая кнопка отправки — «тангента»: при занятом канале янтарная
-  /// и неактивна, без связи — серая.
-  Widget _buildSendButton(ColorScheme scheme) {
-    final channelBusy = _controller.channelBusy;
-    final isConnected = _controller.isConnected;
-    final Color bg;
-    final Color fg;
-    final String tooltip;
-    if (!isConnected) {
-      bg = scheme.surfaceContainerHighest;
-      fg = scheme.onSurfaceVariant;
-      tooltip = 'Нет связи с УПТС-РК1';
-    } else if (channelBusy) {
-      bg = Colors.amber;
-      fg = Colors.black87;
-      tooltip = 'Канал занят';
-    } else {
-      bg = scheme.primary;
-      fg = scheme.onPrimary;
-      tooltip = 'Отправить';
-    }
-    return Tooltip(
-      message: tooltip,
-      child: SizedBox(
-        width: 52,
-        height: 52,
-        child: Material(
-          color: bg,
-          shape: const CircleBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: (!isConnected || channelBusy) ? null : _send,
-            child: Icon(Icons.send, color: fg, size: 24),
-          ),
-        ),
-      ),
-    );
-  }
-
   Future<void> _onMenuSelected(_MenuAction action) async {
     switch (action) {
       case _MenuAction.color:
@@ -750,280 +533,30 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             ),
             body: Column(
               children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  color: stripColor.withAlpha(26),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                              color: dotColor,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: dotColor.withValues(alpha: 0.6),
-                                  blurRadius: 5,
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              channelText,
-                              style: isChannelState
-                                  ? TextStyle(
-                                      color: stripColor,
-                                      fontWeight: FontWeight.bold,
-                                      fontFamily: 'monospace',
-                                      letterSpacing: 1,
-                                      fontSize: 13,
-                                    )
-                                  : TextStyle(
-                                      color: stripColor,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                            ),
-                          ),
-                          if (isConnected) ...[
-                            Text(
-                              _controller.myName,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                          if (_controller.connectionStatus ==
-                                  ConnectionStatus.error ||
-                              _controller.connectionStatus ==
-                                  ConnectionStatus.disconnected)
-                            TextButton(
-                              style: TextButton.styleFrom(
-                                foregroundColor: stripColor,
-                                side: BorderSide(color: stripColor),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12),
-                                minimumSize: const Size(0, 48),
-                              ),
-                              onPressed: _controller.isBusy
-                                  ? null
-                                  : () => _controller.reconnect(),
-                              child: _controller.isBusy
-                                  ? SizedBox(
-                                      width: 16,
-                                      height: 16,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: stripColor,
-                                      ),
-                                    )
-                                  : const Text('Подключить'),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'WiFi: ${_controller.currentWifiName}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                      if (_controller.notificationsDenied)
-                        Text(
-                          'Уведомления запрещены: в фоне сообщения не видны',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: scheme.error,
-                          ),
-                        ),
-                    ],
-                  ),
+                _ChannelStrip(
+                  controller: _controller,
+                  scheme: scheme,
+                  stripColor: stripColor,
+                  dotColor: dotColor,
+                  channelText: channelText,
+                  isChannelState: isChannelState,
                 ),
                 Expanded(
-                  child: messages.isEmpty
-                      ? Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.cell_tower,
-                                size: 64,
-                                color: scheme.onSurfaceVariant,
-                              ),
-                              const SizedBox(height: 16),
-                              Text(
-                                isConnected ? 'Эфир пуст' : 'Нет подключения',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                isConnected
-                                    ? 'Отправьте первое сообщение в эфир'
-                                    : 'Подключитесь к УПТС-РК1',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: scheme.onSurfaceVariant),
-                              ),
-                            ],
-                          ),
-                        )
-                      : ListView.builder(
-                          controller: _scrollController,
-                          reverse: true,
-                          itemCount: messages.length,
-                          itemBuilder: (context, index) {
-                            // Список перевёрнут: index 0 — последнее сообщение.
-                            final i = messages.length - 1 - index;
-                            final msg = messages[i];
-                            final prev = i > 0 ? messages[i - 1] : null;
-                            final next = i < messages.length - 1
-                                ? messages[i + 1]
-                                : null;
-                            final dayChanged = prev == null ||
-                                !_isSameDay(prev.timestamp, msg.timestamp);
-                            // Имя и аватар — один раз на группу сообщений
-                            // одного отправителя подряд (с паузой до 5 минут).
-                            final showHeader = _breaksGroup(prev, msg);
-                            final isLastInGroup =
-                                next == null || _breaksGroup(msg, next);
-
-                            // Служебное уведомление платы — строкой-логом.
-                            if (msg.isSystem) {
-                              return Padding(
-                                padding:
-                                    const EdgeInsets.only(top: 6, bottom: 2),
-                                child: Center(
-                                    child: _buildSystemPill(msg, scheme)),
-                              );
-                            }
-
-                            final Widget leading = msg.isMe
-                                ? const SizedBox.shrink()
-                                : showHeader
-                                    ? _buildAvatar(msg, scheme)
-                                    : const SizedBox(width: 32);
-
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (dayChanged)
-                                  Padding(
-                                    padding: const EdgeInsets.only(
-                                        top: 6, bottom: 4),
-                                    child: Center(
-                                      child: _buildDayDivider(
-                                          _formatDay(msg.timestamp), scheme),
-                                    ),
-                                  ),
-                                Padding(
-                                  padding: EdgeInsets.only(
-                                    top: showHeader ? 4 : 1,
-                                    bottom: 1,
-                                    left: 12,
-                                    right: 12,
-                                  ),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      leading,
-                                      if (!msg.isMe)
-                                        const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: msg.isMe
-                                              ? CrossAxisAlignment.end
-                                              : CrossAxisAlignment.start,
-                                          children: [
-                                            if (showHeader && !msg.isMe) ...[
-                                              Text(
-                                                msg.from,
-                                                style: TextStyle(
-                                                  fontWeight: FontWeight.bold,
-                                                  color: scheme.tertiary,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 4),
-                                            ],
-                                            _buildBubble(
-                                                msg, scheme, isLastInGroup),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(12.0),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _textController,
-                          focusNode: _inputFocusNode,
-                          enabled: isConnected,
-                          minLines: 1,
-                          maxLines: 4,
-                          // Сообщение — одна строка: переводы строк
-                          // запрещены, длинные тексты переносятся визуально.
-                          inputFormatters: [
-                            FilteringTextInputFormatter.deny(
-                                RegExp(r'[\r\n]')),
-                          ],
-                          maxLength: _controller.maxMessageLength,
-                          buildCounter: (
-                            context, {
-                            required currentLength,
-                            required isFocused,
-                            maxLength,
-                          }) {
-                            return Text(
-                              '$currentLength/$maxLength',
-                              style: const TextStyle(fontSize: 11),
-                            );
-                          },
-                          textInputAction: TextInputAction.send,
-                          keyboardType: TextInputType.text,
-                          decoration: InputDecoration(
-                            hintText: isConnected
-                                ? 'Сообщение в эфир...'
-                                : 'Нет связи с УПТС-РК1',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
-                            ),
-                          ),
-                          // A chat send is not the end of editing. The default
-                          // send action unfocuses the field before onSubmitted.
-                          onEditingComplete: _textController.clearComposing,
-                          onSubmitted: (_) => _send(),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      _buildSendButton(scheme),
-                    ],
+                  child: _MessageList(
+                    messages: messages,
+                    scrollController: _scrollController,
+                    scheme: scheme,
+                    isConnected: isConnected,
                   ),
+                ),
+                _Composer(
+                  textController: _textController,
+                  focusNode: _inputFocusNode,
+                  isConnected: isConnected,
+                  channelBusy: channelBusy,
+                  onSend: _send,
+                  scheme: scheme,
+                  maxMessageLength: _controller.maxMessageLength,
                 ),
               ],
             ),
@@ -1038,6 +571,585 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         if (!didPop) _onBackPressed();
       },
       child: body,
+    );
+  }
+}
+
+
+// ============================
+// Чистые помощники экрана (без состояния)
+// ============================
+
+String _formatTime(DateTime time) {
+  final h = time.hour.toString().padLeft(2, '0');
+  final m = time.minute.toString().padLeft(2, '0');
+  return '$h:$m';
+}
+
+Widget _buildStatusIcon(Message msg, ColorScheme scheme) {
+  // Статусы видны только на своих сообщениях: время и галочки берём
+  // светлее, чтобы читались на primaryContainer.
+  final color = scheme.onPrimaryContainer.withValues(alpha: 0.7);
+  switch (msg.status) {
+    case MessageStatus.sending:
+      return Icon(
+        Icons.schedule,
+        size: 12,
+        color: color,
+      );
+    case MessageStatus.delivered:
+      return Icon(
+        Icons.done,
+        size: 12,
+        color: color,
+      );
+    case MessageStatus.failed:
+      return Tooltip(
+        message: 'УПТС-РК1 не подтвердил приём',
+        child: Icon(
+          Icons.error_outline,
+          size: 12,
+          color: scheme.error,
+        ),
+      );
+  }
+}
+
+bool _isSameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
+  /// Разрыв группы по времени: сообщения одного отправителя с паузой
+  /// дольше этого интервала показываются как отдельные группы.
+const _groupGap = Duration(minutes: 5);
+
+/// Начинает ли [msg] новую группу после [prev]: другой отправитель,
+/// системное сообщение, смена дня или пауза дольше [_groupGap].
+bool _breaksGroup(Message? prev, Message msg) {
+  if (prev == null) return true;
+  if (prev.from != msg.from) return true;
+  if (prev.isSystem || msg.isSystem) return true;
+  if (!_isSameDay(prev.timestamp, msg.timestamp)) return true;
+  return msg.timestamp.difference(prev.timestamp).abs() > _groupGap;
+}
+
+/// Подпись разделителя дней: «Сегодня», «Вчера» или дата.
+String _formatDay(DateTime day) {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final that = DateTime(day.year, day.month, day.day);
+  final diff = today.difference(that).inDays;
+  if (diff == 0) return 'Сегодня';
+  if (diff == 1) return 'Вчера';
+  return '${day.day.toString().padLeft(2, '0')}.'
+      '${day.month.toString().padLeft(2, '0')}.${day.year}';
+}
+
+Widget _buildDayDivider(String text, ColorScheme scheme) {
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3),
+    decoration: BoxDecoration(
+      color: scheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Text(
+      text,
+      style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+    ),
+  );
+}
+
+/// Служебное уведомление платы: центрированная строка-лог.
+Widget _buildSystemPill(BuildContext context, Message msg, ColorScheme scheme) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+    decoration: BoxDecoration(
+      color: scheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Text(
+      msg.text,
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontSize: 12,
+        color: isDark ? Colors.amber[300] : Colors.amber[800],
+      ),
+    ),
+  );
+}
+
+/// Аватар собеседника: первая буква имени.
+Widget _buildAvatar(Message msg, ColorScheme scheme) {
+  final letter =
+      msg.from.characters.isEmpty ? '?' : msg.from.characters.first;
+  return Container(
+    width: 32,
+    height: 32,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: scheme.tertiaryContainer,
+      shape: BoxShape.circle,
+    ),
+    child: Text(
+      letter,
+      style: TextStyle(
+        color: scheme.onTertiaryContainer,
+        fontWeight: FontWeight.bold,
+        fontSize: 14,
+      ),
+    ),
+  );
+}
+
+// ============================
+// Виджеты экрана
+// ============================
+
+/// Полоса канала: точка статуса, подпись канала, имя, WiFi, кнопка
+/// «Подключить» при отсутствии связи.
+class _ChannelStrip extends StatelessWidget {
+  const _ChannelStrip({
+    required this.controller,
+    required this.scheme,
+    required this.stripColor,
+    required this.dotColor,
+    required this.channelText,
+    required this.isChannelState,
+  });
+
+  final ChatController controller;
+  final ColorScheme scheme;
+  final Color stripColor;
+  final Color dotColor;
+  final String channelText;
+  final bool isChannelState;
+
+  @override
+  Widget build(BuildContext context) {
+    final isConnected = controller.isConnected;
+    return Container(
+      padding:
+          const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      color: stripColor.withAlpha(26),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: dotColor,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: dotColor.withValues(alpha: 0.6),
+                      blurRadius: 5,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  channelText,
+                  style: isChannelState
+                      ? TextStyle(
+                          color: stripColor,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'monospace',
+                          letterSpacing: 1,
+                          fontSize: 13,
+                        )
+                      : TextStyle(
+                          color: stripColor,
+                          fontWeight: FontWeight.bold,
+                        ),
+                ),
+              ),
+              if (isConnected) ...[
+                Text(
+                  controller.myName,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              if (controller.connectionStatus ==
+                      ConnectionStatus.error ||
+                  controller.connectionStatus ==
+                      ConnectionStatus.disconnected)
+                TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: stripColor,
+                    side: BorderSide(color: stripColor),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12),
+                    minimumSize: const Size(0, 48),
+                  ),
+                  onPressed: controller.isBusy
+                      ? null
+                      : () => controller.reconnect(),
+                  child: controller.isBusy
+                      ? SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: stripColor,
+                          ),
+                        )
+                      : const Text('Подключить'),
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'WiFi: ${controller.currentWifiName}',
+            style: TextStyle(
+              fontSize: 12,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          if (controller.notificationsDenied)
+            Text(
+              'Уведомления запрещены: в фоне сообщения не видны',
+              style: TextStyle(
+                fontSize: 11,
+                color: scheme.error,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Список сообщений: пустое состояние или перевёрнутый ListView
+/// с группами, разделителями дней и строками-логами платы.
+class _MessageList extends StatelessWidget {
+  const _MessageList({
+    required this.messages,
+    required this.scrollController,
+    required this.scheme,
+    required this.isConnected,
+  });
+
+  final List<Message> messages;
+  final ScrollController scrollController;
+  final ColorScheme scheme;
+  final bool isConnected;
+
+  @override
+  Widget build(BuildContext context) {
+    return messages.isEmpty
+    ? Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.cell_tower,
+              size: 64,
+              color: scheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              isConnected ? 'Эфир пуст' : 'Нет подключения',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              isConnected
+                  ? 'Отправьте первое сообщение в эфир'
+                  : 'Подключитесь к УПТС-РК1',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: scheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+      )
+    : ListView.builder(
+        controller: scrollController,
+        reverse: true,
+        itemCount: messages.length,
+        itemBuilder: (context, index) {
+          // Список перевёрнут: index 0 — последнее сообщение.
+          final i = messages.length - 1 - index;
+          final msg = messages[i];
+          final prev = i > 0 ? messages[i - 1] : null;
+          final next = i < messages.length - 1
+              ? messages[i + 1]
+              : null;
+          final dayChanged = prev == null ||
+              !_isSameDay(prev.timestamp, msg.timestamp);
+          // Имя и аватар — один раз на группу сообщений
+          // одного отправителя подряд (с паузой до 5 минут).
+          final showHeader = _breaksGroup(prev, msg);
+          final isLastInGroup =
+              next == null || _breaksGroup(msg, next);
+
+          // Служебное уведомление платы — строкой-логом.
+          if (msg.isSystem) {
+            return Padding(
+              padding:
+                  const EdgeInsets.only(top: 6, bottom: 2),
+              child: Center(
+                  child: _buildSystemPill(context, msg, scheme)),
+            );
+          }
+
+          final Widget leading = msg.isMe
+              ? const SizedBox.shrink()
+              : showHeader
+                  ? _buildAvatar(msg, scheme)
+                  : const SizedBox(width: 32);
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (dayChanged)
+                Padding(
+                  padding: const EdgeInsets.only(
+                      top: 6, bottom: 4),
+                  child: Center(
+                    child: _buildDayDivider(
+                        _formatDay(msg.timestamp), scheme),
+                  ),
+                ),
+              Padding(
+                padding: EdgeInsets.only(
+                  top: showHeader ? 4 : 1,
+                  bottom: 1,
+                  left: 12,
+                  right: 12,
+                ),
+                child: Row(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
+                  children: [
+                    leading,
+                    if (!msg.isMe)
+                      const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: msg.isMe
+                            ? CrossAxisAlignment.end
+                            : CrossAxisAlignment.start,
+                        children: [
+                          if (showHeader && !msg.isMe) ...[
+                            Text(
+                              msg.from,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: scheme.tertiary,
+                                fontSize: 12,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                          ],
+                          _Bubble(
+                            msg: msg,
+                            scheme: scheme,
+                            isLastInGroup: isLastInGroup,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      );
+  }
+}
+
+/// Поле ввода и кнопка отправки.
+class _Composer extends StatelessWidget {
+  const _Composer({
+    required this.textController,
+    required this.focusNode,
+    required this.isConnected,
+    required this.channelBusy,
+    required this.onSend,
+    required this.scheme,
+    required this.maxMessageLength,
+  });
+
+  final TextEditingController textController;
+  final FocusNode focusNode;
+  final bool isConnected;
+  final bool channelBusy;
+  final VoidCallback onSend;
+  final ColorScheme scheme;
+  final int maxMessageLength;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(12.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: TextField(
+              controller: textController,
+              focusNode: focusNode,
+              enabled: isConnected,
+              minLines: 1,
+              maxLines: 4,
+              // Сообщение — одна строка: переводы строк
+              // запрещены, длинные тексты переносятся визуально.
+              inputFormatters: [
+                FilteringTextInputFormatter.deny(
+                    RegExp(r'[\r\n]')),
+              ],
+              maxLength: maxMessageLength,
+              buildCounter: (
+                context, {
+                required currentLength,
+                required isFocused,
+                maxLength,
+              }) {
+                return Text(
+                  '$currentLength/$maxLength',
+                  style: const TextStyle(fontSize: 11),
+                );
+              },
+              textInputAction: TextInputAction.send,
+              keyboardType: TextInputType.text,
+              decoration: InputDecoration(
+                hintText: isConnected
+                    ? 'Сообщение в эфир...'
+                    : 'Нет связи с УПТС-РК1',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+              ),
+              // A chat send is not the end of editing. The default
+              // send action unfocuses the field before onSubmitted.
+              onEditingComplete: textController.clearComposing,
+              onSubmitted: (_) => onSend(),
+            ),
+          ),
+          const SizedBox(width: 10),
+          _buildSendButton(),
+        ],
+      ),
+    );
+  }
+
+  /// Круглая кнопка отправки — «тангента»: при занятом канале янтарная
+  /// и неактивна, без связи — серая.
+  Widget _buildSendButton() {
+    final Color bg;
+    final Color fg;
+    final String tooltip;
+    if (!isConnected) {
+      bg = scheme.surfaceContainerHighest;
+      fg = scheme.onSurfaceVariant;
+      tooltip = 'Нет связи с УПТС-РК1';
+    } else if (channelBusy) {
+      bg = Colors.amber;
+      fg = Colors.black87;
+      tooltip = 'Канал занят';
+    } else {
+      bg = scheme.primary;
+      fg = scheme.onPrimary;
+      tooltip = 'Отправить';
+    }
+    return Tooltip(
+      message: tooltip,
+      child: SizedBox(
+        width: 52,
+        height: 52,
+        child: Material(
+          color: bg,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: (!isConnected || channelBusy) ? null : onSend,
+            child: Icon(Icons.send, color: fg, size: 24),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Пузырь сообщения. У последнего в группе один угол прямой —
+/// «хвостик» группы, как в мессенджерах.
+class _Bubble extends StatelessWidget {
+  const _Bubble({
+    required this.msg,
+    required this.scheme,
+    required this.isLastInGroup,
+  });
+
+  final Message msg;
+  final ColorScheme scheme;
+  final bool isLastInGroup;
+
+  @override
+  Widget build(BuildContext context) {
+    final tail = isLastInGroup ? 4.0 : 16.0;
+    return Container(
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.sizeOf(context).width * 0.75,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: msg.isMe
+            ? scheme.primaryContainer
+            : scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.only(
+          topLeft: const Radius.circular(16),
+          topRight: const Radius.circular(16),
+          bottomLeft: Radius.circular(msg.isMe ? 16 : tail),
+          bottomRight: Radius.circular(msg.isMe ? tail : 16),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            msg.text,
+            style: TextStyle(
+              color: msg.isMe ? scheme.onPrimaryContainer : scheme.onSurface,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text(
+                _formatTime(msg.timestamp),
+                style: TextStyle(
+                  fontSize: 10,
+                  color: msg.isMe
+                      ? scheme.onPrimaryContainer.withValues(alpha: 0.7)
+                      : scheme.onSurfaceVariant,
+                ),
+              ),
+              if (msg.isMe) ...[
+                const SizedBox(width: 4),
+                _buildStatusIcon(msg, scheme),
+              ],
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
