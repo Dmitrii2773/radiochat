@@ -155,26 +155,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         '${day.month.toString().padLeft(2, '0')}.${day.year}';
   }
 
-  /// Индикатор уровня сигнала в полосе канала: четыре столбика.
-  Widget _buildSignalBars(Color color) {
-    const heights = [4.0, 7.0, 10.0, 12.0];
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        for (final h in heights)
-          Container(
-            width: 3,
-            height: h,
-            margin: const EdgeInsets.only(right: 2),
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(1),
-            ),
-          ),
-      ],
-    );
-  }
-
   Widget _buildDayDivider(String text, ColorScheme scheme) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3),
@@ -791,8 +771,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             ),
                           ),
                           if (isConnected) ...[
-                            _buildSignalBars(stripColor),
-                            const SizedBox(width: 8),
                             Text(
                               _controller.myName,
                               style: TextStyle(
