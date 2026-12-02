@@ -89,6 +89,41 @@ void main() {
       expect(f.kind, IncomingKind.system);
       expect(f.text, 'Radio ready');
     });
+
+    test('channel busy notice is flagged explicitly', () {
+      final f = parseIncomingFrame(
+          'System:Канал занят, сообщение не отправлено');
+      expect(f.kind, IncomingKind.system);
+      expect(f.text, 'Канал занят, сообщение не отправлено');
+      expect(f.isChannelBusy, isTrue);
+      expect(f.isTxQueueFull, isFalse);
+    });
+
+    test('tx queue full notice is flagged separately', () {
+      final f = parseIncomingFrame(
+          'System:Очередь передачи занята, сообщение не отправлено');
+      expect(f.kind, IncomingKind.system);
+      expect(f.isChannelBusy, isFalse);
+      expect(f.isTxQueueFull, isTrue);
+    });
+
+    test('other system notices are not flagged', () {
+      final f = parseIncomingFrame('System:Слишком быстро');
+      expect(f.kind, IncomingKind.system);
+      expect(f.isChannelBusy, isFalse);
+      expect(f.isTxQueueFull, isFalse);
+    });
+
+    test('partial busy text is not flagged', () {
+      final f = parseIncomingFrame('System:Канал занят');
+      expect(f.isChannelBusy, isFalse);
+    });
+
+    test('chat frames are not flagged', () {
+      final f = parseIncomingFrame('User:abc123:Hello');
+      expect(f.isChannelBusy, isFalse);
+      expect(f.isTxQueueFull, isFalse);
+    });
   });
 
   group('echoKeyFor', () {

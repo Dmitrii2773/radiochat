@@ -544,13 +544,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         break;
     }
 
-    // Полоса канала: при связи показывает СВОБОДЕН/ЗАНЯТ, иначе — статус
-    // подключения. Янтарный — только занятый канал.
+    // Полоса канала: при связи показывает ЗАНЯТ/НЕ ЗАНЯТ, иначе — статус
+    // подключения. Янтарный — только занятый канал. Плата сама состояние
+    // канала не сообщает: "НЕ ЗАНЯТ" значит лишь то, что за последние
+    // 10 с не было уведомления "Канал занят", а не измеренную свободу.
     final channelBusy = _controller.channelBusy;
     final isChannelState =
         _controller.connectionStatus == ConnectionStatus.connected;
-    final channelText =
-        isChannelState ? (channelBusy ? 'КАНАЛ ЗАНЯТ' : 'КАНАЛ СВОБОДЕН') : statusText;
+    final channelText = isChannelState
+        ? (channelBusy ? 'КАНАЛ ЗАНЯТ' : 'КАНАЛ НЕ ЗАНЯТ')
+        : statusText;
     Color stripColor = statusColor;
     if (isChannelState && channelBusy) stripColor = Colors.amber;
     final channelFree = isChannelState && !channelBusy;

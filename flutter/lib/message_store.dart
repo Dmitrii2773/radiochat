@@ -184,6 +184,24 @@ class MessageStore {
     return true;
   }
 
+  /// Плата отклонила отправку после ожидания BCL: очередь TX на плате
+  /// разбирается по порядку, поэтому отклонено первое ожидающее
+  /// сообщение — то, которое плата пыталась передать.
+  bool failFirstPending() {
+    if (_pendingEcho.isEmpty) return false;
+    _pendingEcho.removeAt(0).message.status = MessageStatus.failed;
+    return true;
+  }
+
+  /// Очередь передачи на плате переполнена: отклонён кадр, который
+  /// только что пытались поставить в очередь, — последнее ожидающее
+  /// сообщение.
+  bool failLastPending() {
+    if (_pendingEcho.isEmpty) return false;
+    _pendingEcho.removeLast().message.status = MessageStatus.failed;
+    return true;
+  }
+
   /// Помечает просроченные отправки неудачными. Вызывается по общему
   /// таймеру опроса: отдельный Timer на каждое сообщение оставлял висящие
   /// колбэки после dispose.

@@ -39,6 +39,14 @@ class IncomingFrame {
   /// переподключения. Показывается в чате, но без звука и уведомления.
   final bool isHistory;
 
+  /// Служебное уведомление "Канал занят, сообщение не отправлено":
+  /// плата отклонила отправку после ожидания BCL (см. main.c).
+  final bool isChannelBusy;
+
+  /// Служебное уведомление "Очередь передачи занята, сообщение не
+  /// отправлено": очередь TX на плате переполнена, кадр отклонён сразу.
+  final bool isTxQueueFull;
+
   const IncomingFrame._(
     this.kind, {
     this.from = '',
@@ -46,6 +54,8 @@ class IncomingFrame {
     this.text = '',
     this.echoKey = '',
     this.isHistory = false,
+    this.isChannelBusy = false,
+    this.isTxQueueFull = false,
   });
 
   static const IncomingFrame ignored = IncomingFrame._(IncomingKind.ignore);
@@ -60,6 +70,18 @@ const int kMaxFrameBytes = 1024;
 /// Префикс, которым прошивка помечает досланные из буфера сообщения
 /// (history_send_to в main/wifi_link.c).
 const String kHistoryPrefix = 'hist:';
+
+/// Текст уведомления платы об отклонении отправки после ожидания BCL
+/// (wifi_link_notify_all("Канал занят, сообщение не отправлено") в
+/// main/main.c). Сравнивается точно, а не через contains('занят'):
+/// подстрока ловила бы и другие уведомления.
+const String kChannelBusySystemText = 'Канал занят, сообщение не отправлено';
+
+/// Текст уведомления платы о переполнении очереди передачи
+/// (ws_notify в main/wifi_ws.c): кадр отклонён сразу, до попытки
+/// передачи. Отклонённое сообщение — последнее отправленное.
+const String kTxQueueFullSystemText =
+    'Очередь передачи занята, сообщение не отправлено';
 
 int _idCounter = 0;
 
@@ -148,9 +170,12 @@ IncomingFrame parseIncomingFrame(String raw) {
   if (message == 'ping') return IncomingFrame.ping;
 
   if (message.startsWith('System:')) {
+    final text = message.substring(7).trim();
     return IncomingFrame._(
       IncomingKind.system,
-      text: message.substring(7).trim(),
+      text: text,
+      isChannelBusy: text == kChannelBusySystemText,
+      isTxQueueFull: text == kTxQueueFullSystemText,
     );
   }
 

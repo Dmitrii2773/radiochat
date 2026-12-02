@@ -621,7 +621,16 @@ class ChatController extends ChangeNotifier {
         _setSnack(frame.text);
         _store.addSystem(frame.text);
         onMessageAdded?.call();
-        if (frame.text.contains('занят')) {
+        if (frame.isChannelBusy) {
+          // Плата отклонила первое ожидающее сообщение (очередь TX
+          // разбирается по порядку): помечаем сразу, не дожидаясь
+          // таймаута эха.
+          _store.failFirstPending();
+          _markChannelBusy();
+        } else if (frame.isTxQueueFull) {
+          // Очередь переполнена — отклонён кадр, который только что
+          // пытались поставить в очередь: последнее ожидающее.
+          _store.failLastPending();
           _markChannelBusy();
         } else {
           _notify();
