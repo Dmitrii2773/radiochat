@@ -522,25 +522,29 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
     String statusText = '';
     Color statusColor = Colors.grey;
+    // На светлой теме голые Colors.green/orange/red для мелкого текста
+    // полосы читаются слабо — берём тёмные оттенки, как уже сделано
+    // для янтарного (amber[300] / amber[800] в _buildSystemPill).
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     switch (_controller.connectionStatus) {
       case ConnectionStatus.disconnected:
         statusText = _controller.networkHint.isNotEmpty
             ? _controller.networkHint
             : 'Нет подключения';
-        statusColor = Colors.red;
+        statusColor = isDark ? Colors.red : Colors.red.shade700;
         break;
       case ConnectionStatus.connecting:
         statusText = 'Подключение к УПТС-РК1...';
-        statusColor = Colors.orange;
+        statusColor = isDark ? Colors.orange : Colors.orange.shade800;
         break;
       case ConnectionStatus.connected:
         statusText = 'Подключено к УПТС-РК1';
-        statusColor = Colors.green;
+        statusColor = isDark ? Colors.green : Colors.green.shade800;
         break;
       case ConnectionStatus.error:
         statusText = _controller.connectionError;
-        statusColor = Colors.red;
+        statusColor = isDark ? Colors.red : Colors.red.shade700;
         break;
     }
 
@@ -555,8 +559,14 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         ? (channelBusy ? 'КАНАЛ ЗАНЯТ' : 'КАНАЛ НЕ ЗАНЯТ')
         : statusText;
     Color stripColor = statusColor;
-    if (isChannelState && channelBusy) stripColor = Colors.amber;
+    if (isChannelState && channelBusy) {
+      stripColor = isDark ? Colors.amber : Colors.amber.shade800;
+    }
     final channelFree = isChannelState && !channelBusy;
+    // Цвет точки статуса: яркий при свободной связи, иначе — цвет полосы
+    // (занят / статус подключения). Считается один раз: раньше тот же
+    // тернарник повторялся у точки и её свечения в шапке и в полосе.
+    final dotColor = channelFree ? const Color(0xFF69F0AE) : stripColor;
     final deviceIp = _controller.deviceIp;
     final deviceSubtitle =
         deviceIp.isEmpty ? 'УПТС-РК1' : 'УПТС-РК1 • $deviceIp';
@@ -611,16 +621,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                     width: 9,
                     height: 9,
                     decoration: BoxDecoration(
-                      color: channelFree
-                          ? const Color(0xFF69F0AE)
-                          : stripColor,
+                      color: dotColor,
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: (channelFree
-                                  ? const Color(0xFF69F0AE)
-                                  : stripColor)
-                              .withValues(alpha: 0.7),
+                          color: dotColor.withValues(alpha: 0.7),
                           blurRadius: 6,
                         ),
                       ],
@@ -655,12 +660,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               backgroundColor: appColor.barColor,
               actions: [
                 IconButton(
-                  visualDensity:
-                      const VisualDensity(horizontal: -4, vertical: -4),
                   iconSize: 20,
                   padding: EdgeInsets.zero,
                   constraints:
-                      const BoxConstraints(minWidth: 28, minHeight: 36),
+                      const BoxConstraints(minWidth: 48, minHeight: 48),
                   icon: SvgIcon(
                     _controller.soundEnabled ? 'bell-ring' : 'bell-off',
                     size: 20,
@@ -740,16 +743,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             width: 8,
                             height: 8,
                             decoration: BoxDecoration(
-                              color: channelFree
-                                  ? const Color(0xFF69F0AE)
-                                  : stripColor,
+                              color: dotColor,
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: (channelFree
-                                          ? const Color(0xFF69F0AE)
-                                          : stripColor)
-                                      .withValues(alpha: 0.6),
+                                  color: dotColor.withValues(alpha: 0.6),
                                   blurRadius: 5,
                                 ),
                               ],
@@ -792,7 +790,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                                 side: BorderSide(color: stripColor),
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 12),
-                                minimumSize: const Size(0, 32),
+                                minimumSize: const Size(0, 48),
                               ),
                               onPressed: _controller.isBusy
                                   ? null
@@ -812,7 +810,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'WiFi: ${_controller.currentWifiName} • IP: ${_controller.deviceIp}',
+                        'WiFi: ${_controller.currentWifiName}',
                         style: TextStyle(
                           fontSize: 12,
                           color: scheme.onSurfaceVariant,
