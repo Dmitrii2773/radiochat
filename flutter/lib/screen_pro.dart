@@ -829,7 +829,7 @@ class _ChannelStrip extends StatelessWidget {
 
 /// Список сообщений: пустое состояние или перевёрнутый ListView
 /// с группами, разделителями дней и строками-логами платы.
-class _MessageList extends StatelessWidget {
+class _MessageList extends StatefulWidget {
   const _MessageList({
     required this.messages,
     required this.scrollController,
@@ -843,7 +843,38 @@ class _MessageList extends StatelessWidget {
   final bool isConnected;
 
   @override
+  State<_MessageList> createState() => _MessageListState();
+}
+
+class _MessageListState extends State<_MessageList> {
+  /// Сообщения, которые уже были в списке на прошлой сборке.
+  Set<Message> _known = Set<Message>.identity();
+
+  /// Появившиеся с прошлой сборки: только они анимируются. История,
+  /// открытая вместе с экраном или прокруткой, не мигает.
+  final Set<Message> _fresh = Set<Message>.identity();
+
+  @override
+  void initState() {
+    super.initState();
+    _known.addAll(widget.messages);
+  }
+
+  void _collectFresh() {
+    _fresh
+      ..clear()
+      ..addAll(widget.messages.where((m) => !_known.contains(m)));
+    _known = Set<Message>.identity()..addAll(widget.messages);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    _collectFresh();
+    final messages = widget.messages;
+    final scrollController = widget.scrollController;
+    final scheme = widget.scheme;
+    final isConnected = widget.isConnected;
+
     return messages.isEmpty
     ? Center(
         child: Column(
@@ -878,6 +909,12 @@ class _MessageList extends StatelessWidget {
         controller: scrollController,
         reverse: true,
         itemCount: messages.length,
+        // Новое сообщение сдвигает индексы: по ключу элемент сохраняет
+        // своё состояние, и начатая анимация не обрывается.
+        findChildIndexCallback: (key) {
+          final i = messages.indexOf((key as ObjectKey).value as Message);
+          return i < 0 ? null : messages.length - 1 - i;
+        },
         itemBuilder: (context, index) {
           // Список перевёрнут: index 0 — последнее сообщение.
           final i = messages.length - 1 - index;
@@ -896,11 +933,14 @@ class _MessageList extends StatelessWidget {
 
           // Служебное уведомление платы — строкой-логом.
           if (msg.isSystem) {
-            return Padding(
-              padding:
-                  const EdgeInsets.only(top: 6, bottom: 2),
-              child: Center(
-                  child: _buildSystemPill(context, msg, scheme)),
+            return _Appear(
+              key: ObjectKey(msg),
+              animate: _fresh.remove(msg),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 6, bottom: 2),
+                child: Center(
+                    child: _buildSystemPill(context, msg, scheme)),
+              ),
             );
           }
 
@@ -910,7 +950,7 @@ class _MessageList extends StatelessWidget {
                   ? _buildAvatar(msg, scheme)
                   : const SizedBox(width: 32);
 
-          return Column(
+          final item = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (dayChanged)
@@ -966,8 +1006,69 @@ class _MessageList extends StatelessWidget {
               ),
             ],
           );
+          return _Appear(
+            key: ObjectKey(msg),
+            animate: _fresh.remove(msg),
+            child: item,
+          );
         },
       );
+  }
+}
+
+/// Появление нового сообщения: строка раскрывается по высоте (старые
+/// плавно уезжают вверх), проявляется и чуть поднимается снизу.
+/// [animate] учитывается только при создании элемента.
+class _Appear extends StatefulWidget {
+  const _Appear({super.key, required this.animate, required this.child});
+
+  final bool animate;
+  final Widget child;
+
+  @override
+  State<_Appear> createState() => _AppearState();
+}
+
+class _AppearState extends State<_Appear> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+    value: widget.animate ? 0 : 1,
+  );
+  late final CurvedAnimation _curve =
+      CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic);
+  late final Animation<Offset> _offset =
+      Tween<Offset>(begin: const Offset(0, 0.25), end: Offset.zero)
+          .animate(_curve);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Системная настройка «убрать анимации».
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1;
+    } else if (!_controller.isCompleted && !_controller.isAnimating) {
+      _controller.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _curve.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizeTransition(
+      sizeFactor: _curve,
+      axisAlignment: -1,
+      child: FadeTransition(
+        opacity: _curve,
+        child: SlideTransition(position: _offset, child: widget.child),
+      ),
+    );
   }
 }
 
