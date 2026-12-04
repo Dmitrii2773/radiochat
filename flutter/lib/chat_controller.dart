@@ -602,6 +602,15 @@ class ChatController extends ChangeNotifier {
     _notify();
   }
 
+  /// BCL выключен: новых уведомлений о занятом канале не будет — снимаем
+  /// флаг сразу, не дожидаясь таймера.
+  void _clearChannelBusy() {
+    _channelBusy = false;
+    _channelBusyTimer?.cancel();
+    _channelBusyTimer = null;
+    _notify();
+  }
+
   // ---------------- Incoming messages ----------------
 
   void _onFrame(String message) {
@@ -630,8 +639,14 @@ class ChatController extends ChangeNotifier {
         } else if (frame.isTxQueueFull) {
           // Очередь переполнена — отклонён кадр, который только что
           // пытались поставить в очередь: последнее ожидающее.
+          // Флаг занятости канала НЕ ставим: переполнение очереди
+          // ничего не говорит об эфире.
           _store.failLastPending();
-          _markChannelBusy();
+          _notify();
+        } else if (frame.isBclDisabled) {
+          // BCL выключен: блокировка канала снята на плате — снимаем
+          // и флаг в приложении, не дожидаясь таймера.
+          _clearChannelBusy();
         } else {
           _notify();
         }

@@ -47,6 +47,11 @@ class IncomingFrame {
   /// отправлено": очередь TX на плате переполнена, кадр отклонён сразу.
   final bool isTxQueueFull;
 
+  /// Служебное уведомление о выключенном BCL: статус «BCL выключен» или
+  /// broadcast «BCL выключен оператором X». Префикс, а не точное
+  /// совпадение: у тоггла есть суффикс с именем оператора.
+  final bool isBclDisabled;
+
   const IncomingFrame._(
     this.kind, {
     this.from = '',
@@ -56,6 +61,7 @@ class IncomingFrame {
     this.isHistory = false,
     this.isChannelBusy = false,
     this.isTxQueueFull = false,
+    this.isBclDisabled = false,
   });
 
   static const IncomingFrame ignored = IncomingFrame._(IncomingKind.ignore);
@@ -94,6 +100,12 @@ const String kChannelBusySystemText = 'Канал занят, сообщение
 /// передачи. Отклонённое сообщение — последнее отправленное.
 const String kTxQueueFullSystemText =
     'Очередь передачи занята, сообщение не отправлено';
+
+/// Префикс уведомлений платы о выключенном BCL: ответ на `/*bcl?*/`
+/// («BCL выключен») и broadcast тоггла («BCL выключен оператором X»,
+/// bcl_apply_command в main/wifi_ws.c). Если BCL выключен, новых
+/// уведомлений о занятом канале не будет — флаг занятости можно снять.
+const String kBclDisabledSystemPrefix = 'BCL выключен';
 
 int _idCounter = 0;
 
@@ -188,6 +200,7 @@ IncomingFrame parseIncomingFrame(String raw) {
       text: text,
       isChannelBusy: text == kChannelBusySystemText,
       isTxQueueFull: text == kTxQueueFullSystemText,
+      isBclDisabled: text.startsWith(kBclDisabledSystemPrefix),
     );
   }
 

@@ -107,11 +107,29 @@ void main() {
       expect(f.isTxQueueFull, isTrue);
     });
 
+    test('bcl disabled notice is flagged by prefix', () {
+      final status = parseIncomingFrame('System:BCL выключен');
+      expect(status.kind, IncomingKind.system);
+      expect(status.isBclDisabled, isTrue);
+      expect(status.isChannelBusy, isFalse);
+      expect(status.isTxQueueFull, isFalse);
+
+      final toggle = parseIncomingFrame(
+          'System:BCL выключен оператором Димас');
+      expect(toggle.isBclDisabled, isTrue);
+    });
+
+    test('bcl enabled notice is not flagged as disabled', () {
+      final f = parseIncomingFrame('System:BCL включен оператором Димас');
+      expect(f.isBclDisabled, isFalse);
+    });
+
     test('other system notices are not flagged', () {
       final f = parseIncomingFrame('System:Слишком быстро');
       expect(f.kind, IncomingKind.system);
       expect(f.isChannelBusy, isFalse);
       expect(f.isTxQueueFull, isFalse);
+      expect(f.isBclDisabled, isFalse);
     });
 
     test('partial busy text is not flagged', () {
