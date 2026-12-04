@@ -13,6 +13,7 @@
 #include "esp_err.h"
 #include "esp_timer.h"
 #include "esp_http_server.h"
+#include "nvs.h"
 
 #include "afsk_common.h"
 
@@ -142,6 +143,117 @@ void wifi_link_notify_all(const char *text) {
     ws_send_to_all(payload, (size_t)len);
 }
 
+// ============================
+// BCL: переключение текстовыми командами
+// ============================
+
+#define BCL_NVS_NAMESPACE "radiochat"
+#define BCL_NVS_KEY "bcl_enabled"
+
+static bool s_bcl_enabled = true;
+
+bool bcl_is_enabled(void) {
+    return s_bcl_enabled;
+}
+
+static void bcl_save(void) {
+    nvs_handle_t handle;
+    if (nvs_open(BCL_NVS_NAMESPACE, NVS_READWRITE, &handle) != ESP_OK) {
+        ESP_LOGW(TAG, "BCL: NVS open failed, flag not saved");
+        return;
+    }
+    esp_err_t err = nvs_set_u8(handle, BCL_NVS_KEY, s_bcl_enabled ? 1 : 0);
+    if (err == ESP_OK) {
+        err = nvs_commit(handle);
+    }
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "BCL: NVS save failed: %s", esp_err_to_name(err));
+    }
+    nvs_close(handle);
+}
+
+void bcl_load(void) {
+    nvs_handle_t handle;
+    if (nvs_open(BCL_NVS_NAMESPACE, NVS_READONLY, &handle) != ESP_OK) {
+        ESP_LOGI(TAG, "BCL enabled (default, no NVS record)");
+        return;
+    }
+    uint8_t value = 1;
+    if (nvs_get_u8(handle, BCL_NVS_KEY, &value) == ESP_OK) {
+        s_bcl_enabled = (value != 0);
+    }
+    nvs_close(handle);
+    ESP_LOGI(TAG, "BCL %s", s_bcl_enabled ? "enabled" : "disabled");
+}
+
+static const char *bcl_trim(const char *text, size_t *len_out) {
+    while (*text == ' ' || *text == '\t' || *text == '\r' || *text == '\n') {
+        text++;
+    }
+    size_t len = strlen(text);
+    while (len > 0 && (text[len - 1] == ' ' || text[len - 1] == '\t' ||
+                       text[len - 1] == '\r' || text[len - 1] == '\n')) {
+        len--;
+    }
+    *len_out = len;
+    return text;
+}
+
+bcl_cmd_t bcl_parse_command(const char *text) {
+    if (!text) {
+        return BCL_CMD_NONE;
+    }
+    size_t len = 0;
+    text = bcl_trim(text, &len);
+    if (len == 7 && strncmp(text, "/*bcl*/", 7) == 0) {
+        return BCL_CMD_TOGGLE;
+    }
+    if (len == 8 && strncmp(text, "/*bcl?*/", 8) == 0) {
+        return BCL_CMD_STATUS;
+    }
+    return BCL_CMD_NONE;
+}
+
+bcl_cmd_t bcl_parse_console_command(const char *text) {
+    if (!text) {
+        return BCL_CMD_NONE;
+    }
+    size_t len = 0;
+    text = bcl_trim(text, &len);
+    if (len == 3 && strncmp(text, "bcl", 3) == 0) {
+        return BCL_CMD_TOGGLE;
+    }
+    if (len == 6 && strncmp(text, "bcl on", 6) == 0) {
+        return BCL_CMD_ENABLE;
+    }
+    if (len == 7 && strncmp(text, "bcl off", 7) == 0) {
+        return BCL_CMD_DISABLE;
+    }
+    if (len == 4 && strncmp(text, "bcl?", 4) == 0) {
+        return BCL_CMD_STATUS;
+    }
+    return BCL_CMD_NONE;
+}
+
+const char *bcl_apply_command(bcl_cmd_t cmd, const char *from) {
+    if (cmd == BCL_CMD_STATUS) {
+        return s_bcl_enabled ? "BCL включен" : "BCL выключен";
+    }
+    if (cmd == BCL_CMD_NONE) {
+        return NULL;
+    }
+    s_bcl_enabled = (cmd == BCL_CMD_TOGGLE) ? !s_bcl_enabled
+                                            : (cmd == BCL_CMD_ENABLE);
+    bcl_save();
+    ESP_LOGI(TAG, "BCL %s by %s", s_bcl_enabled ? "enabled" : "disabled",
+             from ? from : "?");
+    char buf[128];
+    snprintf(buf, sizeof(buf), "BCL %s оператором %s",
+             s_bcl_enabled ? "включен" : "выключен", from ? from : "?");
+    wifi_link_notify_all(buf);
+    return NULL;
+}
+
 static void ws_send_to_all(const char *payload, size_t payload_len) {
     size_t client_count = WS_MAX_CLIENTS;
     int client_fds[WS_MAX_CLIENTS];
@@ -244,6 +356,16 @@ static void ws_handle_frame(httpd_req_t *req, char *payload) {
     }
     if (!name_is_valid(from)) {
         strlcpy(from, "Unknown", sizeof(from));
+    }
+
+    // BCL-команды: точное совпадение, в эфир не уходят, в историю не попадают
+    bcl_cmd_t bcl_cmd = bcl_parse_command(text);
+    if (bcl_cmd != BCL_CMD_NONE) {
+        const char *status = bcl_apply_command(bcl_cmd, from);
+        if (status) {
+            ws_notify(fd, status);
+        }
+        return;
     }
 
     // broadcast_text уже содержит "<id>:" (если был) — это кадр WebSocket-рассылки

@@ -67,6 +67,18 @@ class IncomingFrame {
 /// а не в символах: кириллица занимает по два байта.
 const int kMaxFrameBytes = 1024;
 
+/// Текстовые команды управления BCL (Busy Channel Lockout) на плате.
+/// Отправляются как обычные сообщения; плата перехватывает их до постановки
+/// в очередь: в эфир и в историю они не попадают, а ответ приходит
+/// служебным уведомлением `System:`. Сравнение на плате — точное совпадение
+/// строки, не префикс: `/*bcl?*/` не срабатывает как тоггл.
+const String kBclToggleCommand = '/*bcl*/';
+const String kBclStatusCommand = '/*bcl?*/';
+
+/// true, если текст — команда BCL.
+bool isBclCommand(String text) =>
+    text == kBclToggleCommand || text == kBclStatusCommand;
+
 /// Префикс, которым прошивка помечает досланные из буфера сообщения
 /// (history_send_to в main/wifi_link.c).
 const String kHistoryPrefix = 'hist:';

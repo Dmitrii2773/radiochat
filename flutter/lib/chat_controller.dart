@@ -688,6 +688,18 @@ class ChatController extends ChangeNotifier {
       return false;
     }
 
+    // BCL-команды: плата отвечает System-уведомлением, а эха не будет —
+    // не добавляем команду в ленту и не ждём эхо, иначе через 38,5 с
+    // она пометилась бы неудачной при сработавшей команде.
+    if (isBclCommand(trimmed)) {
+      final outgoing = buildMessageFrame(_myName, trimmed, id: id);
+      if (!_connection.send(outgoing)) {
+        _setSnack('Не удалось отправить');
+        return false;
+      }
+      return true;
+    }
+
     final message = _store.addOutgoing(id, _myName, trimmed);
     _notify();
     onMessageAdded?.call();
