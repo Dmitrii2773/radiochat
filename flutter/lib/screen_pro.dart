@@ -856,7 +856,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 Padding(
                   padding: const EdgeInsets.all(12.0),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Expanded(
                         child: TextField(
@@ -866,17 +866,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           minLines: 1,
                           maxLines: 4,
                           maxLength: _controller.maxMessageLength,
+                          // Счётчик — внутри поля, а не под ним: иначе поле
+                          // выше видимой рамки и кнопка не по центру рамки.
                           buildCounter: (
                             context, {
                             required currentLength,
                             required isFocused,
                             maxLength,
                           }) {
-                            return Text(
-                              '$currentLength/$maxLength',
-                              style: const TextStyle(
-                                  fontSize: 11, color: _raciaMuted),
-                            );
+                            return const SizedBox.shrink();
                           },
                           textInputAction: TextInputAction.send,
                           keyboardType: TextInputType.text,
@@ -911,6 +909,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 14,
                               vertical: 12,
+                            ),
+                            // Суффикс Flutter показывает только когда «всплывает»
+                            // подпись поля, а подписи у поля нет и пустое
+                            // неактивное поле не всплывает никогда — без этого
+                            // суффикс остаётся с прозрачностью 0 и не виден.
+                            floatingLabelBehavior:
+                                FloatingLabelBehavior.always,
+                            suffix: ValueListenableBuilder<TextEditingValue>(
+                              valueListenable: _textController,
+                              builder: (context, value, child) {
+                                return Text(
+                                  '${value.text.length}/${_controller.maxMessageLength}',
+                                  style: const TextStyle(
+                                      fontSize: 11, color: _raciaMuted),
+                                );
+                              },
                             ),
                           ),
                           // A chat send is not the end of editing. The default
