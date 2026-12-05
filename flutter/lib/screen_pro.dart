@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:window_manager/window_manager.dart';
 import 'chat_controller.dart';
+import 'chat_protocol.dart';
 import 'info_dialog.dart';
 import 'svg_icon.dart';
 import 'update_service.dart';
@@ -241,11 +242,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   /// Круглая кнопка-тангента с надписью PTT: янтарная, когда можно
-  /// передавать; серая и неактивна без связи или при занятом канале.
+  /// передавать; серая без связи или при занятом канале. При занятом канале
+  /// нажатие всё равно проходит — команды BCL надо отправить именно тогда,
+  /// а обычные сообщения отклоняет уже _send().
   Widget _buildSendButton() {
     final channelBusy = _controller.channelBusy;
     final isConnected = _controller.isConnected;
-    final bool enabled = isConnected && !channelBusy;
     final Color bg;
     final String tooltip;
     if (!isConnected) {
@@ -268,7 +270,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           shape: const CircleBorder(),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: enabled ? _send : null,
+            onTap: !isConnected ? null : _send,
             child: const Center(
               child: Text(
                 'PTT',
@@ -328,18 +330,19 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   Future<void> _send() async {
     if (!_controller.isConnected) return;
 
-    // Канал занят: плата отклонит отправку, не тратим попытку.
-    if (_controller.channelBusy) {
-      _showSnackBar('Канал занят, подождите');
-      return;
-    }
-
     // Keep typing after a send-button tap. Do this before awaiting so a late
     // completion cannot take focus from another field or a disposed screen.
     _inputFocusNode.requestFocus();
     final draft = _textController.text;
     final text = draft.trim();
     if (text.isEmpty) return;
+
+    // Канал занят: плата отклонит отправку, не тратим попытку.
+    // Команды BCL — исключение: их надо отправить именно когда занято.
+    if (_controller.channelBusy && !isBclCommand(text)) {
+      _showSnackBar('Канал занят, подождите');
+      return;
+    }
 
     final sent = await _controller.sendMessage(text);
     if (!mounted) return;
