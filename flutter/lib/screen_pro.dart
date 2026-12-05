@@ -1139,6 +1139,12 @@ class _Composer extends StatelessWidget {
                   horizontal: 16,
                   vertical: 12,
                 ),
+                // Суффикс Flutter показывает только когда «всплывает»
+                // подпись поля, а подписи у поля нет и пустое
+                // неактивное поле не всплывает никогда — без этого
+                // суффикс остаётся с прозрачностью 0 и не виден.
+                floatingLabelBehavior:
+                    FloatingLabelBehavior.always,
                 suffix: ValueListenableBuilder<TextEditingValue>(
                   valueListenable: textController,
                   builder: (context, value, child) {
