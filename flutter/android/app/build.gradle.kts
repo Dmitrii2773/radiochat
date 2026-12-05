@@ -56,6 +56,12 @@ android {
 
     buildTypes {
         release {
+            // R8 ломает WorkManager: без keep-правил release падает на старте
+            // (WorkDatabase_Impl вырезается, Room грузит его через reflection).
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             signingConfig = if (hasReleaseKeystore) {
                 signingConfigs.getByName("release")
             } else {
