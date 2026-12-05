@@ -768,7 +768,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'WiFi: ${_controller.currentWifiName} • IP: ${_controller.deviceIp}',
+                        'WiFi: ${_controller.currentWifiName} • ${_controller.myName}',
                         style: const TextStyle(
                           fontFamily: 'monospace',
                           fontSize: 12,
