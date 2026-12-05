@@ -1116,16 +1116,15 @@ class _Composer extends StatelessWidget {
                     RegExp(r'[\r\n]')),
               ],
               maxLength: maxMessageLength,
+              // Счётчик — внутри поля, а не под ним: иначе поле
+              // выше видимой рамки и кнопка не по центру рамки.
               buildCounter: (
                 context, {
                 required currentLength,
                 required isFocused,
                 maxLength,
               }) {
-                return Text(
-                  '$currentLength/$maxLength',
-                  style: const TextStyle(fontSize: 11),
-                );
+                return const SizedBox.shrink();
               },
               textInputAction: TextInputAction.send,
               keyboardType: TextInputType.text,
@@ -1139,6 +1138,15 @@ class _Composer extends StatelessWidget {
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 12,
+                ),
+                suffix: ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: textController,
+                  builder: (context, value, child) {
+                    return Text(
+                      '${value.text.length}/$maxMessageLength',
+                      style: const TextStyle(fontSize: 11),
+                    );
+                  },
                 ),
               ),
               // A chat send is not the end of editing. The default
