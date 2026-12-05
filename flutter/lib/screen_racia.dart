@@ -681,8 +681,8 @@ class _RaciaScreenState extends State<RaciaScreen> with WidgetsBindingObserver {
                       value: _MenuAction.design,
                       child: Row(
                         children: [
-                          Icon(
-                            Icons.design_services,
+                          SvgIcon(
+                            'design',
                             size: 20,
                             color: _raciaText,
                           ),

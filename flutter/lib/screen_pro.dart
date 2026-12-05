@@ -508,8 +508,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       value: _MenuAction.design,
                       child: Row(
                         children: [
-                          Icon(
-                            Icons.design_services,
+                          SvgIcon(
+                            'design',
                             size: 20,
                             color: scheme.onSurface,
                           ),

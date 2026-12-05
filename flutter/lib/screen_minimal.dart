@@ -642,8 +642,8 @@ class _MinimalScreenState extends State<MinimalScreen> with WidgetsBindingObserv
                       value: _MenuAction.design,
                       child: Row(
                         children: [
-                          Icon(
-                            Icons.design_services,
+                          SvgIcon(
+                            'design',
                             size: 20,
                             color: scheme.onSurface,
                           ),

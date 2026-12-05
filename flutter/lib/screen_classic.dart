@@ -454,8 +454,8 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
                   padding: EdgeInsets.zero,
                   constraints:
                       const BoxConstraints(minWidth: 28, minHeight: 36),
-                  icon: Icon(
-                    Icons.design_services,
+                  icon: SvgIcon(
+                    'design',
                     size: 20,
                     color: appColor.onBar.withValues(alpha: 0.7),
                   ),
