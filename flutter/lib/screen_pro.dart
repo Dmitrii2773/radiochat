@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:window_manager/window_manager.dart';
 import 'app_color.dart';
+import 'app_design.dart';
 import 'chat_controller.dart';
 import 'chat_protocol.dart';
 import 'info_dialog.dart';
@@ -106,6 +107,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     switch (action) {
       case _MenuAction.color:
         await showColorDialog(context);
+        break;
+      case _MenuAction.design:
+        await showDesignDialog(context);
         break;
       case _MenuAction.rename:
         await _showChangeNameDialog();
@@ -497,6 +501,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                           SvgIcon('theme', size: 20, color: scheme.onSurface),
                           const SizedBox(width: 12),
                           const Text('Цвет приложения'),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: _MenuAction.design,
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.design_services,
+                            size: 20,
+                            color: scheme.onSurface,
+                          ),
+                          const SizedBox(width: 12),
+                          const Text('Дизайн'),
                         ],
                       ),
                     ),
@@ -1277,4 +1295,4 @@ class _Bubble extends StatelessWidget {
 enum _BackAction { cancel, minimize, exit }
 
 /// Пункты меню ⋮ в шапке: цвет, имя, «О приложении», выход.
-enum _MenuAction { color, rename, info, exit }
+enum _MenuAction { color, design, rename, info, exit }

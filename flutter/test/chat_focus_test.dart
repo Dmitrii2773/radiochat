@@ -203,7 +203,9 @@ void main() {
   testWidgets('connection and resume do not steal focus from name dialog',
       (tester) async {
     await mount(tester);
-    await tester.tap(find.byTooltip('Изменить имя'));
+    await tester.tap(find.byTooltip('Меню'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Изменить имя'));
     await tester.pumpAndSettle();
     final editor = tester.widget<TextField>(find.byType(TextField).last);
     await tester.enterText(find.byType(TextField).last, 'Name');
@@ -260,7 +262,9 @@ void main() {
     controller.pendingSend = Completer<bool>();
     await tester.tap(find.byIcon(Icons.send));
     await tester.pump();
-    await tester.tap(find.byTooltip('Изменить имя'));
+    await tester.tap(find.byTooltip('Меню'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Изменить имя'));
     await tester.pumpAndSettle();
     final editor = tester.widget<TextField>(find.byType(TextField).last);
     await tester.enterText(find.byType(TextField).last, 'Name');
