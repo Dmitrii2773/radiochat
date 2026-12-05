@@ -6,6 +6,7 @@ import 'package:window_manager/window_manager.dart';
 import 'app_color.dart';
 import 'app_design.dart';
 import 'chat_controller.dart';
+import 'chat_protocol.dart';
 import 'info_dialog.dart';
 import 'svg_icon.dart';
 import 'update_service.dart';
@@ -14,10 +15,17 @@ class ClassicScreen extends StatefulWidget {
   final bool isLinux;
   final ChatController Function()? controllerFactory;
 
+  /// Общий контроллер и черновик из [ChatHome]: переживают смену дизайна.
+  /// Если заданы, экран их не инициализирует и не уничтожает.
+  final ChatController? sharedController;
+  final TextEditingController? sharedDraft;
+
   const ClassicScreen({
     super.key,
     required this.isLinux,
     this.controllerFactory,
+    this.sharedController,
+    this.sharedDraft,
   });
 
   @override
@@ -26,7 +34,7 @@ class ClassicScreen extends StatefulWidget {
 
 class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserver {
   late final ChatController _controller;
-  final TextEditingController _textController = TextEditingController();
+  late final TextEditingController _textController;
   final TextEditingController _nameController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final FocusNode _inputFocusNode = FocusNode();
@@ -40,15 +48,19 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
     _appLifecycleState =
         WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed;
 
-    _controller = (widget.controllerFactory?.call() ?? ChatController())
+    _textController = widget.sharedDraft ?? TextEditingController();
+    final shared = widget.sharedController;
+    _controller = (shared ?? widget.controllerFactory?.call() ?? ChatController())
       ..onMessageAdded = _scrollToBottom
       ..onSnackBar = _showSnackBar
-      ..addListener(_onControllerChanged)
-      ..init();
+      ..addListener(_onControllerChanged);
+    if (shared == null) _controller.init();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      UpdateService().checkForUpdate();
-    });
+    if (shared == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        UpdateService().checkForUpdate();
+      });
+    }
   }
 
   @override
@@ -86,11 +98,17 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _controller.onMessageAdded = null;
-    _controller.onSnackBar = null;
+    // При смене дизайна новый экран подписывается раньше, чем уничтожается
+    // старый: чужие колбэки не трогаем.
+    if (_controller.onMessageAdded == _scrollToBottom) {
+      _controller.onMessageAdded = null;
+    }
+    if (_controller.onSnackBar == _showSnackBar) {
+      _controller.onSnackBar = null;
+    }
     _controller.removeListener(_onControllerChanged);
-    _controller.dispose();
-    _textController.dispose();
+    if (widget.sharedController == null) _controller.dispose();
+    if (widget.sharedDraft == null) _textController.dispose();
     _nameController.dispose();
     _inputFocusNode.dispose();
     _scrollController.dispose();
@@ -172,6 +190,12 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
     final draft = _textController.text;
     final text = draft.trim();
     if (text.isEmpty) return;
+
+    // Канал занят: плата отклонит отправку. Команды BCL проходят.
+    if (_controller.channelBusy && !isBclCommand(text)) {
+      _showSnackBar('Канал занят, подождите');
+      return;
+    }
 
     final sent = await _controller.sendMessage(text);
     if (!mounted) return;
@@ -348,8 +372,10 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
         statusIcon = Icons.wifi_find;
         break;
       case ConnectionStatus.connected:
-        statusText = 'Подключено к УПТС-РК1';
-        statusColor = Colors.green;
+        statusText = _controller.channelBusy
+            ? 'Канал занят'
+            : 'Подключено к УПТС-РК1';
+        statusColor = _controller.channelBusy ? Colors.orange : Colors.green;
         statusIcon = Icons.wifi;
         break;
       case ConnectionStatus.error:
@@ -602,6 +628,20 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
                           itemCount: messages.length,
                           itemBuilder: (context, index) {
                             final msg = messages[messages.length - 1 - index];
+                            if (msg.isSystem) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 6, horizontal: 12),
+                                child: Text(
+                                  msg.text,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              );
+                            }
                             return Container(
                               padding: const EdgeInsets.symmetric(
                                   vertical: 8, horizontal: 12),
@@ -688,6 +728,10 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
                           enabled: isConnected,
                           minLines: 1,
                           maxLines: 4,
+                          // Сообщение — одна строка, как в «Эфире».
+                          inputFormatters: [
+                            FilteringTextInputFormatter.deny(RegExp(r'[\r\n]')),
+                          ],
                           maxLength: _controller.maxMessageLength,
                           buildCounter: (
                             context, {

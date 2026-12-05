@@ -28,10 +28,17 @@ class RaciaScreen extends StatefulWidget {
   final bool isLinux;
   final ChatController Function()? controllerFactory;
 
+  /// Общий контроллер и черновик из [ChatHome]: переживают смену дизайна.
+  /// Если заданы, экран их не инициализирует и не уничтожает.
+  final ChatController? sharedController;
+  final TextEditingController? sharedDraft;
+
   const RaciaScreen({
     super.key,
     required this.isLinux,
     this.controllerFactory,
+    this.sharedController,
+    this.sharedDraft,
   });
 
   @override
@@ -40,7 +47,7 @@ class RaciaScreen extends StatefulWidget {
 
 class _RaciaScreenState extends State<RaciaScreen> with WidgetsBindingObserver {
   late final ChatController _controller;
-  final TextEditingController _textController = TextEditingController();
+  late final TextEditingController _textController;
   final TextEditingController _nameController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final FocusNode _inputFocusNode = FocusNode();
@@ -54,15 +61,19 @@ class _RaciaScreenState extends State<RaciaScreen> with WidgetsBindingObserver {
     _appLifecycleState =
         WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed;
 
-    _controller = (widget.controllerFactory?.call() ?? ChatController())
+    _textController = widget.sharedDraft ?? TextEditingController();
+    final shared = widget.sharedController;
+    _controller = (shared ?? widget.controllerFactory?.call() ?? ChatController())
       ..onMessageAdded = _scrollToBottom
       ..onSnackBar = _showSnackBar
-      ..addListener(_onControllerChanged)
-      ..init();
+      ..addListener(_onControllerChanged);
+    if (shared == null) _controller.init();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      UpdateService().checkForUpdate();
-    });
+    if (shared == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        UpdateService().checkForUpdate();
+      });
+    }
   }
 
   @override
@@ -100,11 +111,17 @@ class _RaciaScreenState extends State<RaciaScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _controller.onMessageAdded = null;
-    _controller.onSnackBar = null;
+    // При смене дизайна новый экран подписывается раньше, чем уничтожается
+    // старый: чужие колбэки не трогаем.
+    if (_controller.onMessageAdded == _scrollToBottom) {
+      _controller.onMessageAdded = null;
+    }
+    if (_controller.onSnackBar == _showSnackBar) {
+      _controller.onSnackBar = null;
+    }
     _controller.removeListener(_onControllerChanged);
-    _controller.dispose();
-    _textController.dispose();
+    if (widget.sharedController == null) _controller.dispose();
+    if (widget.sharedDraft == null) _textController.dispose();
     _nameController.dispose();
     _inputFocusNode.dispose();
     _scrollController.dispose();
@@ -856,22 +873,21 @@ class _RaciaScreenState extends State<RaciaScreen> with WidgetsBindingObserver {
                             final dayChanged = prev == null ||
                                 !_isSameDay(prev.timestamp, msg.timestamp);
 
-                            // Служебное уведомление платы — строкой-логом.
-                            if (msg.isSystem) {
-                              return _buildSystemLine(msg);
-                            }
-
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 if (dayChanged)
                                   _buildDayDivider(
                                       _formatDay(msg.timestamp)),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 14),
-                                  child: _buildLogRow(msg),
-                                ),
+                                // Служебное уведомление платы — строкой-логом.
+                                if (msg.isSystem)
+                                  _buildSystemLine(msg)
+                                else
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 14),
+                                    child: _buildLogRow(msg),
+                                  ),
                               ],
                             );
                           },
@@ -889,6 +905,10 @@ class _RaciaScreenState extends State<RaciaScreen> with WidgetsBindingObserver {
                           enabled: isConnected,
                           minLines: 1,
                           maxLines: 4,
+                          // Сообщение — одна строка, как в «Эфире».
+                          inputFormatters: [
+                            FilteringTextInputFormatter.deny(RegExp(r'[\r\n]')),
+                          ],
                           maxLength: _controller.maxMessageLength,
                           // Счётчик — внутри поля, а не под ним: иначе поле
                           // выше видимой рамки и кнопка не по центру рамки.

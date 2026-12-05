@@ -16,10 +16,17 @@ class ChatScreen extends StatefulWidget {
   final bool isLinux;
   final ChatController Function()? controllerFactory;
 
+  /// Общий контроллер и черновик из [ChatHome]: переживают смену дизайна.
+  /// Если заданы, экран их не инициализирует и не уничтожает.
+  final ChatController? sharedController;
+  final TextEditingController? sharedDraft;
+
   const ChatScreen({
     super.key,
     required this.isLinux,
     this.controllerFactory,
+    this.sharedController,
+    this.sharedDraft,
   });
 
   @override
@@ -28,7 +35,7 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   late final ChatController _controller;
-  final TextEditingController _textController = TextEditingController();
+  late final TextEditingController _textController;
   final TextEditingController _nameController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   final FocusNode _inputFocusNode = FocusNode();
@@ -42,15 +49,19 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _appLifecycleState =
         WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed;
 
-    _controller = (widget.controllerFactory?.call() ?? ChatController())
+    _textController = widget.sharedDraft ?? TextEditingController();
+    final shared = widget.sharedController;
+    _controller = (shared ?? widget.controllerFactory?.call() ?? ChatController())
       ..onMessageAdded = _scrollToBottom
       ..onSnackBar = _showSnackBar
-      ..addListener(_onControllerChanged)
-      ..init();
+      ..addListener(_onControllerChanged);
+    if (shared == null) _controller.init();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      UpdateService().checkForUpdate();
-    });
+    if (shared == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        UpdateService().checkForUpdate();
+      });
+    }
   }
 
   @override
@@ -88,11 +99,17 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _controller.onMessageAdded = null;
-    _controller.onSnackBar = null;
+    // При смене дизайна новый экран подписывается раньше, чем уничтожается
+    // старый: чужие колбэки не трогаем.
+    if (_controller.onMessageAdded == _scrollToBottom) {
+      _controller.onMessageAdded = null;
+    }
+    if (_controller.onSnackBar == _showSnackBar) {
+      _controller.onSnackBar = null;
+    }
     _controller.removeListener(_onControllerChanged);
-    _controller.dispose();
-    _textController.dispose();
+    if (widget.sharedController == null) _controller.dispose();
+    if (widget.sharedDraft == null) _textController.dispose();
     _nameController.dispose();
     _inputFocusNode.dispose();
     _scrollController.dispose();
