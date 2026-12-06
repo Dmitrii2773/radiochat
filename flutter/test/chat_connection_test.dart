@@ -7,13 +7,17 @@ import 'package:radiochat/chat_connection.dart';
 class FakeSocket implements ChatSocket {
   final controller = StreamController<String>();
   final sent = <String>[];
+  final Completer<void>? readyCompleter;
+
+  FakeSocket({this.readyCompleter});
+
   bool closed = false;
 
   @override
   Stream get frames => controller.stream;
 
   @override
-  Future<void> get ready => Future.value();
+  Future<void> get ready => readyCompleter?.future ?? Future.value();
 
   @override
   void send(String frame) => sent.add(frame);
@@ -21,7 +25,7 @@ class FakeSocket implements ChatSocket {
   @override
   Future<void> close() async {
     closed = true;
-    await controller.close();
+    if (!controller.isClosed) await controller.close();
   }
 }
 
@@ -67,6 +71,32 @@ void main() {
     expect(disconnected, 1);
     expect(socket.closed, isTrue);
     expect(connection.status, ConnectionStatus.error);
+  });
+
+  test('stream closing during handshake cannot become connected', () async {
+    final ready = Completer<void>();
+    final socket = FakeSocket(readyCompleter: ready);
+    final connection = ChatConnection(socketFactory: () => socket);
+    var connected = 0;
+    connection.onConnected = () async {
+      connected++;
+    };
+
+    final connecting = connection.connect();
+    await Future<void>.delayed(Duration.zero);
+    expect(connection.status, ConnectionStatus.connecting);
+
+    await socket.controller.close();
+    await Future<void>.delayed(Duration.zero);
+    expect(connection.status, ConnectionStatus.error);
+
+    ready.complete();
+    expect(await connecting, isFalse);
+    expect(connection.status, ConnectionStatus.error);
+    expect(connection.lastError, 'Соединение закрыто сервером');
+    expect(connection.isConnected, isFalse);
+    expect(socket.closed, isTrue);
+    expect(connected, 0);
   });
 
   test('explicit disconnect does not double-notify', () async {
