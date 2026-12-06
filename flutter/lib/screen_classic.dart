@@ -1,15 +1,12 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:window_manager/window_manager.dart';
 import 'app_color.dart';
 import 'app_design.dart';
 import 'chat_controller.dart';
-import 'chat_protocol.dart';
+import 'chat_screen_base.dart';
 import 'info_dialog.dart';
 import 'svg_icon.dart';
-import 'update_service.dart';
 
 class ClassicScreen extends StatefulWidget {
   final bool isLinux;
@@ -32,102 +29,40 @@ class ClassicScreen extends StatefulWidget {
   State<ClassicScreen> createState() => _ClassicScreenState();
 }
 
-class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserver {
-  late final ChatController _controller;
-  late final TextEditingController _textController;
-  final TextEditingController _nameController = TextEditingController();
-  final ScrollController _scrollController = ScrollController();
-  final FocusNode _inputFocusNode = FocusNode();
-  late AppLifecycleState _appLifecycleState;
-  bool _restoreKeyboardOnResume = false;
+class _ClassicScreenState extends State<ClassicScreen>
+    with WidgetsBindingObserver, ChatScreenBase<ClassicScreen> {
+  @override
+  ChatController? get sharedController => widget.sharedController;
+  @override
+  TextEditingController? get sharedDraft => widget.sharedDraft;
+  @override
+  ChatController Function()? get controllerFactory => widget.controllerFactory;
+  @override
+  bool get isLinux => widget.isLinux;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _appLifecycleState =
-        WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed;
-
-    _textController = widget.sharedDraft ?? TextEditingController();
-    final shared = widget.sharedController;
-    _controller = (shared ?? widget.controllerFactory?.call() ?? ChatController())
-      ..onMessageAdded = _scrollToBottom
-      ..onSnackBar = _showSnackBar
-      ..addListener(_onControllerChanged);
-    if (shared == null) _controller.init();
-
-    if (shared == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        UpdateService().checkForUpdate();
-      });
-    }
+    initChat();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
-    debugPrint('App lifecycle: $state');
-    if (_appLifecycleState == AppLifecycleState.resumed &&
-        state != AppLifecycleState.resumed) {
-      _restoreKeyboardOnResume = !widget.isLinux &&
-          Theme.of(context).platform == TargetPlatform.android &&
-          _inputFocusNode.hasFocus &&
-          View.of(context).viewInsets.bottom > 0;
-    }
-    _appLifecycleState = state;
-    _controller.setForeground(state == AppLifecycleState.resumed);
-
-    if (state == AppLifecycleState.resumed && _restoreKeyboardOnResume) {
-      _restoreKeyboardOnResume = false;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted ||
-            _appLifecycleState != AppLifecycleState.resumed ||
-            !_controller.isConnected ||
-            !_inputFocusNode.hasFocus ||
-            ModalRoute.of(context)?.isCurrent != true) {
-          return;
-        }
-        // Android can hide the IME on Home while Flutter keeps field focus.
-        // requestFocus() on that same node does nothing; show the current
-        // text-input client again, only if its keyboard was open on departure.
-        SystemChannels.textInput.invokeMethod<void>('TextInput.show');
-      });
-    }
+    handleLifecycle(state);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    // При смене дизайна новый экран подписывается раньше, чем уничтожается
-    // старый: чужие колбэки не трогаем.
-    if (_controller.onMessageAdded == _scrollToBottom) {
-      _controller.onMessageAdded = null;
-    }
-    if (_controller.onSnackBar == _showSnackBar) {
-      _controller.onSnackBar = null;
-    }
-    _controller.removeListener(_onControllerChanged);
-    if (widget.sharedController == null) _controller.dispose();
-    if (widget.sharedDraft == null) _textController.dispose();
-    _nameController.dispose();
-    _inputFocusNode.dispose();
-    _scrollController.dispose();
+    disposeChat();
     super.dispose();
-  }
-
-  void _onControllerChanged() {
-    if (mounted) setState(() {});
   }
 
   // ============================
   // UI helpers
   // ============================
-
-  String _formatTime(DateTime time) {
-    final h = time.hour.toString().padLeft(2, '0');
-    final m = time.minute.toString().padLeft(2, '0');
-    return '$h:$m';
-  }
 
   Widget _buildStatusIcon(Message msg, ColorScheme scheme) {
     switch (msg.status) {
@@ -155,193 +90,9 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
     }
   }
 
-  void _showSnackBar(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
-  void _scrollToBottom() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          0,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
-        );
-      }
-    });
-  }
-
   // ============================
   // Actions
   // ============================
-
-  Future<void> _send() async {
-    if (!_controller.isConnected) return;
-
-    // Keep typing after a send-button tap. Do this before awaiting so a late
-    // completion cannot take focus from another field or a disposed screen.
-    _inputFocusNode.requestFocus();
-    final draft = _textController.text;
-    final text = draft.trim();
-    if (text.isEmpty) return;
-
-    // Канал занят: плата отклонит отправку. Команды BCL проходят.
-    if (_controller.channelBusy && !isBclCommand(text)) {
-      _showSnackBar('Канал занят, подождите');
-      return;
-    }
-
-    final sent = await _controller.sendMessage(text);
-    if (!mounted) return;
-    if (sent && _textController.text == draft) _textController.clear();
-  }
-
-  Future<void> _showChangeNameDialog() async {
-    _nameController.text = _controller.myName;
-
-    await showDialog<void>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Изменить имя'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: _nameController,
-                maxLength: _controller.maxNameLength,
-                decoration: const InputDecoration(
-                  labelText: 'Ваше имя в чате',
-                  border: OutlineInputBorder(),
-                  hintText: 'Введите новое имя',
-                ),
-                autofocus: true,
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'Текущее имя: ${_controller.myName}',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Отмена'),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                final newName = _nameController.text.trim();
-                final error = await _controller.setName(newName);
-                if (error != null) {
-                  _showSnackBar(error);
-                  return;
-                }
-                if (!context.mounted) return;
-                Navigator.pop(context);
-              },
-              child: const Text('Сохранить'),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  /// Системный «Назад» на Android: спрашиваем, что делать, вместо того
-  /// чтобы молча закрыть Activity и оборвать соединение при живом сервисе.
-  Future<void> _onBackPressed() async {
-    final action = await showDialog<_BackAction>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Выйти из радиочата?'),
-          content: const Text(
-            '«Выйти» — приложение закроется, соединение с УПТС-РК1 '
-            'разорвётся, уведомление «Радиочат» будет снято, новые '
-            'сообщения приходить не будут.\n\n'
-            '«Свернуть» — приложение уйдёт в фон, связь с УПТС-РК1 '
-            'сохранится, о новых сообщениях будут приходить уведомления.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, _BackAction.cancel),
-              child: const Text('Отмена'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, _BackAction.minimize),
-              child: const Text('Свернуть'),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context, _BackAction.exit),
-              child: const Text('Выйти'),
-            ),
-          ],
-        );
-      },
-    );
-    if (!mounted) return;
-    switch (action) {
-      case _BackAction.minimize:
-        await _controller.moveToBackground();
-        break;
-      case _BackAction.exit:
-        await _exit();
-        break;
-      case _BackAction.cancel:
-      case null:
-        break;
-    }
-  }
-
-  Future<void> _confirmExit() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Выйти из радиочата?'),
-          content: const Text(
-            'Соединение с УПТС-РК1 будет закрыто, уведомления сняты, '
-            'новые сообщения приходить не будут.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Отмена'),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Выйти'),
-            ),
-          ],
-        );
-      },
-    );
-
-    if (confirmed != true || !mounted) return;
-    debugPrint('App exit: dialog confirmed');
-    await _exit();
-  }
-
-  Future<void> _exit() async {
-    final closedByPlatform = await _controller.exit();
-    if (closedByPlatform) return;
-
-    if (Platform.isAndroid) {
-      await SystemNavigator.pop();
-    } else {
-      debugPrint('App exit: closing desktop window');
-      await windowManager.close();
-    }
-  }
 
   // ============================
   // Build
@@ -351,17 +102,17 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final appColor = AppColor.current.value;
-    final isConnected = _controller.isConnected;
-    final messages = _controller.messages;
+    final isConnected = controller.isConnected;
+    final messages = controller.messages;
 
     String statusText = '';
     Color statusColor = Colors.grey;
     IconData statusIcon = Icons.wifi_off;
 
-    switch (_controller.connectionStatus) {
+    switch (controller.connectionStatus) {
       case ConnectionStatus.disconnected:
-        statusText = _controller.networkHint.isNotEmpty
-            ? _controller.networkHint
+        statusText = controller.networkHint.isNotEmpty
+            ? controller.networkHint
             : 'Нет подключения';
         statusColor = Colors.red;
         statusIcon = Icons.wifi_off;
@@ -372,14 +123,14 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
         statusIcon = Icons.wifi_find;
         break;
       case ConnectionStatus.connected:
-        statusText = _controller.channelBusy
+        statusText = controller.channelBusy
             ? 'Канал занят'
             : 'Подключено к УПТС-РК1';
-        statusColor = _controller.channelBusy ? Colors.orange : Colors.green;
+        statusColor = controller.channelBusy ? Colors.orange : Colors.green;
         statusIcon = Icons.wifi;
         break;
       case ConnectionStatus.error:
-        statusText = _controller.connectionError;
+        statusText = controller.connectionError;
         statusColor = Colors.red;
         statusIcon = Icons.error;
         break;
@@ -447,12 +198,12 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
                   constraints:
                       const BoxConstraints(minWidth: 28, minHeight: 36),
                   icon: SvgIcon(
-                    _controller.soundEnabled ? 'bell-ring' : 'bell-off',
+                    controller.soundEnabled ? 'bell-ring' : 'bell-off',
                     size: 20,
                     color: appColor.onBar.withValues(alpha: 0.7),
                   ),
-                  onPressed: _controller.toggleSound,
-                  tooltip: _controller.soundEnabled
+                  onPressed: controller.toggleSound,
+                  tooltip: controller.soundEnabled
                       ? 'Выключить звук'
                       : 'Включить звук',
                   color: appColor.onBar.withValues(alpha: 0.7),
@@ -501,7 +252,7 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
                     size: 20,
                     color: appColor.onBar.withValues(alpha: 0.7),
                   ),
-                  onPressed: _showChangeNameDialog,
+                  onPressed: showChangeNameDialog,
                   tooltip: 'Изменить имя',
                   color: appColor.onBar.withValues(alpha: 0.7),
                 ),
@@ -519,7 +270,7 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
                       size: 20,
                       color: appColor.onBar.withValues(alpha: 0.7),
                     ),
-                    onPressed: _confirmExit,
+                    onPressed: confirmExit,
                     tooltip: 'Выйти',
                     color: appColor.onBar.withValues(alpha: 0.7),
                   ),
@@ -547,7 +298,7 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
                               ),
                             ),
                             Text(
-                              'WiFi: ${_controller.currentWifiName} • IP: ${_controller.deviceIp}',
+                              'WiFi: ${controller.currentWifiName} • IP: ${controller.deviceIp}',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: scheme.onSurfaceVariant,
@@ -555,13 +306,13 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
                             ),
                             if (isConnected)
                               Text(
-                                'Ваше имя: ${_controller.myName}',
+                                'Ваше имя: ${controller.myName}',
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: scheme.onSurfaceVariant,
                                 ),
                               ),
-                            if (_controller.notificationsDenied)
+                            if (controller.notificationsDenied)
                               Text(
                                 'Уведомления запрещены: в фоне сообщения не видны',
                                 style: TextStyle(
@@ -572,19 +323,19 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
                           ],
                         ),
                       ),
-                      if (_controller.connectionStatus ==
+                      if (controller.connectionStatus ==
                               ConnectionStatus.error ||
-                          _controller.connectionStatus ==
+                          controller.connectionStatus ==
                               ConnectionStatus.disconnected)
                         TextButton(
                           style: TextButton.styleFrom(
                             foregroundColor: statusColor,
                             side: BorderSide(color: statusColor),
                           ),
-                          onPressed: _controller.isBusy
+                          onPressed: controller.isBusy
                               ? null
-                              : () => _controller.reconnect(),
-                          child: _controller.isBusy
+                              : () => controller.reconnect(),
+                          child: controller.isBusy
                               ? SizedBox(
                                   width: 16,
                                   height: 16,
@@ -623,7 +374,7 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
                           ),
                         )
                       : ListView.builder(
-                          controller: _scrollController,
+                          controller: scrollController,
                           reverse: true,
                           itemCount: messages.length,
                           itemBuilder: (context, index) {
@@ -696,7 +447,7 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
-                                              _formatTime(msg.timestamp),
+                                              formatTime(msg.timestamp),
                                               style: TextStyle(
                                                 fontSize: 10,
                                                 color: scheme.onSurfaceVariant,
@@ -723,8 +474,8 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
                     children: [
                       Expanded(
                         child: TextField(
-                          controller: _textController,
-                          focusNode: _inputFocusNode,
+                          controller: textController,
+                          focusNode: inputFocusNode,
                           enabled: isConnected,
                           minLines: 1,
                           maxLines: 4,
@@ -732,7 +483,8 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
                           inputFormatters: [
                             FilteringTextInputFormatter.deny(RegExp(r'[\r\n]')),
                           ],
-                          maxLength: _controller.maxMessageLength,
+                          maxLength: controller.maxMessageLength,
+                          maxLengthEnforcement: MaxLengthEnforcement.enforced,
                           buildCounter: (
                             context, {
                             required currentLength,
@@ -740,7 +492,7 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
                             maxLength,
                           }) {
                             return Text(
-                              '$currentLength/$maxLength',
+                              '${textController.text.characters.length}/$maxLength',
                               style: const TextStyle(fontSize: 11),
                             );
                           },
@@ -759,13 +511,13 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
                             ),
                             suffixIcon: IconButton(
                               icon: const Icon(Icons.send, size: 20),
-                              onPressed: isConnected ? _send : null,
+                              onPressed: isConnected ? send : null,
                             ),
                           ),
                           // A chat send is not the end of editing. The default
                           // send action unfocuses the field before onSubmitted.
-                          onEditingComplete: _textController.clearComposing,
-                          onSubmitted: (_) => _send(),
+                          onEditingComplete: textController.clearComposing,
+                          onSubmitted: (_) => send(),
                         ),
                       ),
                     ],
@@ -781,11 +533,9 @@ class _ClassicScreenState extends State<ClassicScreen> with WidgetsBindingObserv
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _onBackPressed();
+        if (!didPop) onBackPressed();
       },
       child: body,
     );
   }
 }
-
-enum _BackAction { cancel, minimize, exit }
