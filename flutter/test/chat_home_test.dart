@@ -122,4 +122,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(controller.sent, ['/*bcl*/']);
   });
+
+  // Отправка живёт в общем ChatScreenBase: проверяем все четыре дизайна.
+  for (final design in AppDesign.values) {
+    testWidgets('${design.label}: при занятом канале уходят только команды BCL',
+        (tester) async {
+      final controller = FakeController()
+        ..connected = true
+        ..busy = true;
+      await tester.pumpWidget(MaterialApp(
+        home: ChatHome(
+          design: design,
+          isLinux: false,
+          controllerFactory: () => controller,
+        ),
+      ));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'привет');
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pump();
+      expect(controller.sent, isEmpty);
+      expect(find.text('Канал занят, подождите'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '/*bcl*/');
+      await tester.testTextInput.receiveAction(TextInputAction.send);
+      await tester.pumpAndSettle();
+      expect(controller.sent, ['/*bcl*/']);
+    });
+  }
 }

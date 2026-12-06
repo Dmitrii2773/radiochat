@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:characters/characters.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,10 +5,9 @@ import 'package:window_manager/window_manager.dart';
 import 'app_color.dart';
 import 'app_design.dart';
 import 'chat_controller.dart';
-import 'chat_protocol.dart';
+import 'chat_screen_base.dart';
 import 'info_dialog.dart';
 import 'svg_icon.dart';
-import 'update_service.dart';
 
 class ChatScreen extends StatefulWidget {
   final bool isLinux;
@@ -33,91 +30,35 @@ class ChatScreen extends StatefulWidget {
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
-class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
-  late final ChatController _controller;
-  late final TextEditingController _textController;
-  final TextEditingController _nameController = TextEditingController();
-  final ScrollController _scrollController = ScrollController();
-  final FocusNode _inputFocusNode = FocusNode();
-  late AppLifecycleState _appLifecycleState;
-  bool _restoreKeyboardOnResume = false;
+class _ChatScreenState extends State<ChatScreen>
+    with WidgetsBindingObserver, ChatScreenBase<ChatScreen> {
+  @override
+  ChatController? get sharedController => widget.sharedController;
+  @override
+  TextEditingController? get sharedDraft => widget.sharedDraft;
+  @override
+  ChatController Function()? get controllerFactory => widget.controllerFactory;
+  @override
+  bool get isLinux => widget.isLinux;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _appLifecycleState =
-        WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed;
-
-    _textController = widget.sharedDraft ?? TextEditingController();
-    final shared = widget.sharedController;
-    _controller = (shared ?? widget.controllerFactory?.call() ?? ChatController())
-      ..onMessageAdded = _scrollToBottom
-      ..onSnackBar = _showSnackBar
-      ..addListener(_onControllerChanged);
-    if (shared == null) _controller.init();
-
-    if (shared == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        UpdateService().checkForUpdate();
-      });
-    }
+    initChat();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
-    debugPrint('App lifecycle: $state');
-    if (_appLifecycleState == AppLifecycleState.resumed &&
-        state != AppLifecycleState.resumed) {
-      _restoreKeyboardOnResume = !widget.isLinux &&
-          Theme.of(context).platform == TargetPlatform.android &&
-          _inputFocusNode.hasFocus &&
-          View.of(context).viewInsets.bottom > 0;
-    }
-    _appLifecycleState = state;
-    _controller.setForeground(state == AppLifecycleState.resumed);
-
-    if (state == AppLifecycleState.resumed && _restoreKeyboardOnResume) {
-      _restoreKeyboardOnResume = false;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted ||
-            _appLifecycleState != AppLifecycleState.resumed ||
-            !_controller.isConnected ||
-            !_inputFocusNode.hasFocus ||
-            ModalRoute.of(context)?.isCurrent != true) {
-          return;
-        }
-        // Android can hide the IME on Home while Flutter keeps field focus.
-        // requestFocus() on that same node does nothing; show the current
-        // text-input client again, only if its keyboard was open on departure.
-        SystemChannels.textInput.invokeMethod<void>('TextInput.show');
-      });
-    }
+    handleLifecycle(state);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    // При смене дизайна новый экран подписывается раньше, чем уничтожается
-    // старый: чужие колбэки не трогаем.
-    if (_controller.onMessageAdded == _scrollToBottom) {
-      _controller.onMessageAdded = null;
-    }
-    if (_controller.onSnackBar == _showSnackBar) {
-      _controller.onSnackBar = null;
-    }
-    _controller.removeListener(_onControllerChanged);
-    if (widget.sharedController == null) _controller.dispose();
-    if (widget.sharedDraft == null) _textController.dispose();
-    _nameController.dispose();
-    _inputFocusNode.dispose();
-    _scrollController.dispose();
+    disposeChat();
     super.dispose();
-  }
-
-  void _onControllerChanged() {
-    if (mounted) setState(() {});
   }
 
   Future<void> _onMenuSelected(_MenuAction action) async {
@@ -129,212 +70,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         await showDesignDialog(context);
         break;
       case _MenuAction.rename:
-        await _showChangeNameDialog();
+        await showChangeNameDialog();
         break;
       case _MenuAction.info:
         await showInfoDialog(context);
         break;
       case _MenuAction.exit:
-        await _confirmExit();
+        await confirmExit();
         break;
     }
-  }
-
-  void _showSnackBar(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
-  /// Насколько далеко от низа (в px) пользователь ещё считается «у низа»:
-  /// список перевёрнут, 0 — самое новое сообщение.
-  static const _scrollBottomThreshold = 100.0;
-
-  void _scrollToBottom() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scrollController.hasClients) return;
-      // Не вырываем пользователя из истории: скроллим вниз, только если
-      // он уже у низа (или рядом).
-      if (_scrollController.position.pixels > _scrollBottomThreshold) return;
-      _scrollController.animateTo(
-        0,
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-      );
-    });
   }
 
   // ============================
   // Actions
   // ============================
-
-  Future<void> _send() async {
-    if (!_controller.isConnected) return;
-
-    // Keep typing after a send-button tap. Do this before awaiting so a late
-    // completion cannot take focus from another field or a disposed screen.
-    _inputFocusNode.requestFocus();
-    final draft = _textController.text;
-    final text = draft.trim();
-    if (text.isEmpty) return;
-
-    // Канал занят: плата отклонит отправку, не тратим попытку.
-    // Команды BCL — исключение: плата перехватывает их до ожидания BCL,
-    // и только ими можно снять блокировку, пока флаг держится.
-    if (_controller.channelBusy && !isBclCommand(text)) {
-      _showSnackBar('Канал занят, подождите');
-      return;
-    }
-
-    final sent = await _controller.sendMessage(text);
-    if (!mounted) return;
-    if (sent && _textController.text == draft) _textController.clear();
-  }
-
-  Future<void> _showChangeNameDialog() async {
-    _nameController.text = _controller.myName;
-
-    await showDialog<void>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Изменить имя'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: _nameController,
-                maxLength: _controller.maxNameLength,
-                decoration: const InputDecoration(
-                  labelText: 'Ваше имя в чате',
-                  border: OutlineInputBorder(),
-                  hintText: 'Введите новое имя',
-                ),
-                autofocus: true,
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'Текущее имя: ${_controller.myName}',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Отмена'),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                final newName = _nameController.text.trim();
-                final error = await _controller.setName(newName);
-                if (error != null) {
-                  _showSnackBar(error);
-                  return;
-                }
-                if (!context.mounted) return;
-                Navigator.pop(context);
-              },
-              child: const Text('Сохранить'),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  /// Системный «Назад» на Android: спрашиваем, что делать, вместо того
-  /// чтобы молча закрыть Activity и оборвать соединение при живом сервисе.
-  Future<void> _onBackPressed() async {
-    final action = await showDialog<_BackAction>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Выйти из радиочата?'),
-          content: const Text(
-            '«Выйти» — приложение закроется, соединение с УПТС-РК1 '
-            'разорвётся, уведомление «Радиочат» будет снято, новые '
-            'сообщения приходить не будут.\n\n'
-            '«Свернуть» — приложение уйдёт в фон, связь с УПТС-РК1 '
-            'сохранится, о новых сообщениях будут приходить уведомления.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, _BackAction.cancel),
-              child: const Text('Отмена'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, _BackAction.minimize),
-              child: const Text('Свернуть'),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context, _BackAction.exit),
-              child: const Text('Выйти'),
-            ),
-          ],
-        );
-      },
-    );
-    if (!mounted) return;
-    switch (action) {
-      case _BackAction.minimize:
-        await _controller.moveToBackground();
-        break;
-      case _BackAction.exit:
-        await _exit();
-        break;
-      case _BackAction.cancel:
-      case null:
-        break;
-    }
-  }
-
-  Future<void> _confirmExit() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Выйти из радиочата?'),
-          content: const Text(
-            'Соединение с УПТС-РК1 будет закрыто, уведомления сняты, '
-            'новые сообщения приходить не будут.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Отмена'),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Выйти'),
-            ),
-          ],
-        );
-      },
-    );
-
-    if (confirmed != true || !mounted) return;
-    debugPrint('App exit: dialog confirmed');
-    await _exit();
-  }
-
-  Future<void> _exit() async {
-    final closedByPlatform = await _controller.exit();
-    if (closedByPlatform) return;
-
-    if (Platform.isAndroid) {
-      await SystemNavigator.pop();
-    } else {
-      debugPrint('App exit: closing desktop window');
-      await windowManager.close();
-    }
-  }
 
   // ============================
   // Build
@@ -344,8 +93,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final appColor = AppColor.current.value;
-    final isConnected = _controller.isConnected;
-    final messages = _controller.messages;
+    final isConnected = controller.isConnected;
+    final messages = controller.messages;
 
     String statusText = '';
     Color statusColor = Colors.grey;
@@ -354,10 +103,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // для янтарного (amber[300] / amber[800] в _buildSystemPill).
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    switch (_controller.connectionStatus) {
+    switch (controller.connectionStatus) {
       case ConnectionStatus.disconnected:
-        statusText = _controller.networkHint.isNotEmpty
-            ? _controller.networkHint
+        statusText = controller.networkHint.isNotEmpty
+            ? controller.networkHint
             : 'Нет подключения';
         statusColor = isDark ? Colors.red : Colors.red.shade700;
         break;
@@ -370,7 +119,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         statusColor = isDark ? Colors.green : Colors.green.shade800;
         break;
       case ConnectionStatus.error:
-        statusText = _controller.connectionError;
+        statusText = controller.connectionError;
         statusColor = isDark ? Colors.red : Colors.red.shade700;
         break;
     }
@@ -379,9 +128,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // подключения. Янтарный — только занятый канал. Плата сама состояние
     // канала не сообщает: "НЕ ЗАНЯТ" значит лишь то, что за последние
     // 10 с не было уведомления "Канал занят", а не измеренную свободу.
-    final channelBusy = _controller.channelBusy;
+    final channelBusy = controller.channelBusy;
     final isChannelState =
-        _controller.connectionStatus == ConnectionStatus.connected;
+        controller.connectionStatus == ConnectionStatus.connected;
     final channelText = isChannelState
         ? (channelBusy ? 'КАНАЛ ЗАНЯТ' : 'КАНАЛ НЕ ЗАНЯТ')
         : statusText;
@@ -394,7 +143,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // (занят / статус подключения). Считается один раз: раньше тот же
     // тернарник повторялся у точки и её свечения в шапке и в полосе.
     final dotColor = channelFree ? const Color(0xFF69F0AE) : stripColor;
-    final deviceIp = _controller.deviceIp;
+    final deviceIp = controller.deviceIp;
     final deviceSubtitle =
         deviceIp.isEmpty ? 'УПТС-РК1' : 'УПТС-РК1 • $deviceIp';
 
@@ -492,12 +241,12 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   constraints:
                       const BoxConstraints(minWidth: 48, minHeight: 48),
                   icon: SvgIcon(
-                    _controller.soundEnabled ? 'bell-ring' : 'bell-off',
+                    controller.soundEnabled ? 'bell-ring' : 'bell-off',
                     size: 20,
                     color: appColor.onBar.withValues(alpha: 0.7),
                   ),
-                  onPressed: _controller.toggleSound,
-                  tooltip: _controller.soundEnabled
+                  onPressed: controller.toggleSound,
+                  tooltip: controller.soundEnabled
                       ? 'Выключить звук'
                       : 'Включить звук',
                   color: appColor.onBar.withValues(alpha: 0.7),
@@ -572,7 +321,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             body: Column(
               children: [
                 _ChannelStrip(
-                  controller: _controller,
+                  controller: controller,
                   scheme: scheme,
                   stripColor: stripColor,
                   dotColor: dotColor,
@@ -582,19 +331,19 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                 Expanded(
                   child: _MessageList(
                     messages: messages,
-                    scrollController: _scrollController,
+                    scrollController: scrollController,
                     scheme: scheme,
                     isConnected: isConnected,
                   ),
                 ),
                 _Composer(
-                  textController: _textController,
-                  focusNode: _inputFocusNode,
+                  textController: textController,
+                  focusNode: inputFocusNode,
                   isConnected: isConnected,
                   channelBusy: channelBusy,
-                  onSend: _send,
+                  onSend: send,
                   scheme: scheme,
-                  maxMessageLength: _controller.maxMessageLength,
+                  maxMessageLength: controller.maxMessageLength,
                 ),
               ],
             ),
@@ -606,23 +355,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _onBackPressed();
+        if (!didPop) onBackPressed();
       },
       child: body,
     );
   }
 }
 
-
 // ============================
 // Чистые помощники экрана (без состояния)
 // ============================
-
-String _formatTime(DateTime time) {
-  final h = time.hour.toString().padLeft(2, '0');
-  final m = time.minute.toString().padLeft(2, '0');
-  return '$h:$m';
-}
 
 Widget _buildStatusIcon(Message msg, ColorScheme scheme) {
   // Статусы видны только на своих сообщениях: время и галочки берём
@@ -653,9 +395,6 @@ Widget _buildStatusIcon(Message msg, ColorScheme scheme) {
   }
 }
 
-bool _isSameDay(DateTime a, DateTime b) =>
-    a.year == b.year && a.month == b.month && a.day == b.day;
-
   /// Разрыв группы по времени: сообщения одного отправителя с паузой
   /// дольше этого интервала показываются как отдельные группы.
 const _groupGap = Duration(minutes: 5);
@@ -666,20 +405,8 @@ bool _breaksGroup(Message? prev, Message msg) {
   if (prev == null) return true;
   if (prev.from != msg.from) return true;
   if (prev.isSystem || msg.isSystem) return true;
-  if (!_isSameDay(prev.timestamp, msg.timestamp)) return true;
+  if (!isSameDay(prev.timestamp, msg.timestamp)) return true;
   return msg.timestamp.difference(prev.timestamp).abs() > _groupGap;
-}
-
-/// Подпись разделителя дней: «Сегодня», «Вчера» или дата.
-String _formatDay(DateTime day) {
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final that = DateTime(day.year, day.month, day.day);
-  final diff = today.difference(that).inDays;
-  if (diff == 0) return 'Сегодня';
-  if (diff == 1) return 'Вчера';
-  return '${day.day.toString().padLeft(2, '0')}.'
-      '${day.month.toString().padLeft(2, '0')}.${day.year}';
 }
 
 Widget _buildDayDivider(String text, ColorScheme scheme) {
@@ -962,7 +689,7 @@ class _MessageListState extends State<_MessageList> {
               ? messages[i + 1]
               : null;
           final dayChanged = prev == null ||
-              !_isSameDay(prev.timestamp, msg.timestamp);
+              !isSameDay(prev.timestamp, msg.timestamp);
           // Имя и аватар — один раз на группу сообщений
           // одного отправителя подряд (с паузой до 5 минут).
           final showHeader = _breaksGroup(prev, msg);
@@ -997,7 +724,7 @@ class _MessageListState extends State<_MessageList> {
                       top: 6, bottom: 4),
                   child: Center(
                     child: _buildDayDivider(
-                        _formatDay(msg.timestamp), scheme),
+                        formatDay(msg.timestamp), scheme),
                   ),
                 ),
               Padding(
@@ -1232,7 +959,7 @@ class _Composer extends StatelessWidget {
           shape: const CircleBorder(),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            // Кнопка остаётся рабочей и при занятом канале: _send() сам
+            // Кнопка остаётся рабочей и при занятом канале: send() сам
             // решает — команды BCL проходят, остальное отклоняется.
             onTap: !isConnected ? null : onSend,
             child: Icon(Icons.send, color: fg, size: 24),
@@ -1289,7 +1016,7 @@ class _Bubble extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Text(
-                _formatTime(msg.timestamp),
+                formatTime(msg.timestamp),
                 style: TextStyle(
                   fontSize: 10,
                   color: msg.isMe
@@ -1308,8 +1035,6 @@ class _Bubble extends StatelessWidget {
     );
   }
 }
-
-enum _BackAction { cancel, minimize, exit }
 
 /// Пункты меню ⋮ в шапке: цвет, имя, «О приложении», выход.
 enum _MenuAction { color, design, rename, info, exit }
