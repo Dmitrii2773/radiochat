@@ -484,6 +484,7 @@ class _ClassicScreenState extends State<ClassicScreen>
                             FilteringTextInputFormatter.deny(RegExp(r'[\r\n]')),
                           ],
                           maxLength: controller.maxMessageLength,
+                          maxLengthEnforcement: MaxLengthEnforcement.enforced,
                           buildCounter: (
                             context, {
                             required currentLength,
@@ -491,7 +492,7 @@ class _ClassicScreenState extends State<ClassicScreen>
                             maxLength,
                           }) {
                             return Text(
-                              '$currentLength/$maxLength',
+                              '${textController.text.characters.length}/$maxLength',
                               style: const TextStyle(fontSize: 11),
                             );
                           },

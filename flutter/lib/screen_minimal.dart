@@ -600,6 +600,7 @@ class _MinimalScreenState extends State<MinimalScreen>
                             FilteringTextInputFormatter.deny(RegExp(r'[\r\n]')),
                           ],
                           maxLength: controller.maxMessageLength,
+                          maxLengthEnforcement: MaxLengthEnforcement.enforced,
                           // Счётчик — внутри поля, а не под ним: иначе поле
                           // выше видимой рамки и кнопка не по центру рамки.
                           buildCounter: (
@@ -642,7 +643,7 @@ class _MinimalScreenState extends State<MinimalScreen>
                               valueListenable: textController,
                               builder: (context, value, child) {
                                 return Text(
-                                  '${value.text.length}/${controller.maxMessageLength}',
+                                  '${value.text.characters.length}/${controller.maxMessageLength}',
                                   style: const TextStyle(fontSize: 11),
                                 );
                               },

@@ -878,6 +878,7 @@ class _Composer extends StatelessWidget {
                     RegExp(r'[\r\n]')),
               ],
               maxLength: maxMessageLength,
+              maxLengthEnforcement: MaxLengthEnforcement.enforced,
               // Счётчик — внутри поля, а не под ним: иначе поле
               // выше видимой рамки и кнопка не по центру рамки.
               buildCounter: (
@@ -911,7 +912,7 @@ class _Composer extends StatelessWidget {
                   valueListenable: textController,
                   builder: (context, value, child) {
                     return Text(
-                      '${value.text.length}/$maxMessageLength',
+                      '${value.text.characters.length}/$maxMessageLength',
                       style: const TextStyle(fontSize: 11),
                     );
                   },
