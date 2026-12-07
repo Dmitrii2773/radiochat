@@ -14,6 +14,7 @@ import 'package:network_info_plus/network_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'chat_connection.dart';
+import 'chat_controller_contract.dart';
 import 'chat_protocol.dart';
 import 'message_store.dart';
 import 'push_service.dart';
@@ -26,7 +27,8 @@ export 'chat_connection.dart';
 ///
 /// Вынесена из [ChatScreen] ([screen_pro.dart]), чтобы UI отвечал только
 /// за отрисовку, а состояние можно было тестировать и переиспользовать.
-class ChatController extends ChangeNotifier {
+class ChatController extends ChangeNotifier
+    implements ChatControllerContract {
   ChatController({
     http.Client? httpClient,
     ChatSocket Function()? socketFactory,

@@ -3,18 +3,18 @@ import 'package:flutter/services.dart';
 import 'package:window_manager/window_manager.dart';
 import 'app_color.dart';
 import 'app_design.dart';
-import 'chat_controller.dart';
+import 'chat_controller_contract.dart';
 import 'chat_screen_base.dart';
 import 'info_dialog.dart';
 import 'svg_icon.dart';
 
 class MinimalScreen extends StatefulWidget {
   final bool isLinux;
-  final ChatController Function()? controllerFactory;
+  final ChatControllerContract Function()? controllerFactory;
 
   /// Общий контроллер и черновик из [ChatHome]: переживают смену дизайна.
   /// Если заданы, экран их не инициализирует и не уничтожает.
-  final ChatController? sharedController;
+  final ChatControllerContract? sharedController;
   final TextEditingController? sharedDraft;
 
   const MinimalScreen({
@@ -32,11 +32,11 @@ class MinimalScreen extends StatefulWidget {
 class _MinimalScreenState extends State<MinimalScreen>
     with WidgetsBindingObserver, ChatScreenBase<MinimalScreen> {
   @override
-  ChatController? get sharedController => widget.sharedController;
+  ChatControllerContract? get sharedController => widget.sharedController;
   @override
   TextEditingController? get sharedDraft => widget.sharedDraft;
   @override
-  ChatController Function()? get controllerFactory => widget.controllerFactory;
+  ChatControllerContract Function()? get controllerFactory => widget.controllerFactory;
   @override
   bool get isLinux => widget.isLinux;
 
