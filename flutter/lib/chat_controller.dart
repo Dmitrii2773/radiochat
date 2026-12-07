@@ -13,10 +13,8 @@ import 'package:http/http.dart' as http;
 import 'package:network_info_plus/network_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'chat_connection.dart';
 import 'chat_controller_contract.dart';
 import 'chat_protocol.dart';
-import 'message_store.dart';
 import 'push_service.dart';
 
 export 'message_store.dart';
@@ -27,8 +25,7 @@ export 'chat_connection.dart';
 ///
 /// Вынесена из [ChatScreen] ([screen_pro.dart]), чтобы UI отвечал только
 /// за отрисовку, а состояние можно было тестировать и переиспользовать.
-class ChatController extends ChangeNotifier
-    implements ChatControllerContract {
+class ChatController extends ChangeNotifier implements ChatControllerContract {
   ChatController({
     http.Client? httpClient,
     ChatSocket Function()? socketFactory,
@@ -65,7 +62,9 @@ class ChatController extends ChangeNotifier
   final Duration echoTimeout;
   final int maxMessages;
   final int maxPendingEcho;
+  @override
   final int maxMessageLength;
+  @override
   final int maxNameLength;
   final String notificationAsset;
   final String notificationChannelId;
@@ -107,30 +106,45 @@ class ChatController extends ChangeNotifier
 
   /// Колбэк, который вызывается при появлении нового сообщения в списке.
   /// UI использует его, чтобы прокрутить список вниз.
+  @override
   VoidCallback? onMessageAdded;
 
   /// Колбэк для отображения всплывающих уведомлений (SnackBar) в UI.
+  @override
   void Function(String message)? onSnackBar;
 
   // ---------------- Public getters ----------------
+  @override
   ConnectionStatus get connectionStatus => _connection.status;
+  @override
   String get connectionError => _connection.lastError;
+  @override
   bool get isConnected => _connection.isConnected;
+  @override
   bool get isConnecting => _connection.isConnecting || _isConnectAttemptRunning;
+  @override
   bool get isBusy => _connection.isBusy || _isConnectAttemptRunning;
 
+  @override
   UnmodifiableListView<Message> get messages => _store.messages;
   bool get hasPendingEcho => _store.hasPendingEcho;
 
   /// Канал занят (плата отклонила отправку): полоса канала показывает
   /// «ЗАНЯТ», а кнопка отправки неактивна, пока флаг не снимется сам.
+  @override
   bool get channelBusy => _channelBusy;
 
+  @override
   String get myName => _myName;
+  @override
   bool get soundEnabled => _soundEnabled;
+  @override
   String get currentWifiName => _currentWifiName;
+  @override
   String get deviceIp => _deviceIp;
+  @override
   String get networkHint => _networkHint;
+  @override
   bool get notificationsDenied => _notificationsDenied;
 
   // ---------------- Internal platform channels ----------------
@@ -138,6 +152,7 @@ class ChatController extends ChangeNotifier
 
   // ---------------- Init / dispose ----------------
 
+  @override
   Future<void> init() async {
     _store = MessageStore(
       maxMessages: maxMessages,
@@ -376,6 +391,7 @@ class ChatController extends ChangeNotifier
 
   /// Сворачивает приложение (как «Домой»): Activity уходит в фон, а Dart,
   /// WebSocket и foreground-сервис продолжают работать.
+  @override
   Future<void> moveToBackground() async {
     if (!Platform.isAndroid) return;
     try {
@@ -387,6 +403,7 @@ class ChatController extends ChangeNotifier
 
   // ---------------- Lifecycle ----------------
 
+  @override
   void setForeground(bool isForeground) {
     if (_isForeground != isForeground) {
       debugPrint('App foreground: $isForeground');
@@ -558,6 +575,7 @@ class ChatController extends ChangeNotifier
 
   Future<void> disconnect() => _connection.disconnect();
 
+  @override
   Future<void> reconnect() async {
     await _connection.disconnect();
     await Future.delayed(const Duration(milliseconds: 100));
@@ -686,6 +704,7 @@ class ChatController extends ChangeNotifier
 
   /// true — сообщение принято в отправку (поле ввода можно очищать);
   /// false — отклонено или не ушло, текст остаётся у пользователя.
+  @override
   Future<bool> sendMessage(String text) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return false;
@@ -733,6 +752,7 @@ class ChatController extends ChangeNotifier
     return true;
   }
 
+  @override
   Future<void> toggleSound() async {
     _soundEnabled = !_soundEnabled;
     _notify();
@@ -740,6 +760,7 @@ class ChatController extends ChangeNotifier
   }
 
   /// Возвращает текст ошибки или null при успехе.
+  @override
   Future<String?> setName(String newName) async {
     newName = newName.trim();
     if (newName.characters.length > maxNameLength) {
@@ -766,6 +787,7 @@ class ChatController extends ChangeNotifier
   /// сама и вызывающему ничего закрывать не надо.
   bool _exitedViaPlatform = false;
 
+  @override
   Future<bool> exit() async {
     debugPrint('App exit: disconnecting');
     await _stopMonitoringAndDisconnect();
