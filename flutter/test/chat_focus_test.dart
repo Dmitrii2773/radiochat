@@ -1,71 +1,16 @@
 import 'dart:async';
-import 'dart:collection';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:radiochat/chat_controller.dart';
 import 'package:radiochat/screen_pro.dart';
 
-class FocusController extends ChangeNotifier implements ChatController {
-  bool connected = false;
-  final sent = <String>[];
-  Completer<bool>? pendingSend;
-
-  @override
-  VoidCallback? onMessageAdded;
-  @override
-  void Function(String)? onSnackBar;
-  @override
-  bool get isConnected => connected;
-  @override
-  ConnectionStatus get connectionStatus =>
-      connected ? ConnectionStatus.connected : ConnectionStatus.disconnected;
-  @override
-  bool get isBusy => false;
-  @override
-  bool get channelBusy => false;
-  @override
-  String get networkHint => '';
-  @override
-  String get currentWifiName => 'Test AP';
-  @override
-  String get deviceIp => '192.168.4.2';
-  @override
-  String get myName => 'Test';
-  @override
-  bool get soundEnabled => true;
-  @override
-  bool get notificationsDenied => false;
-  @override
-  int get maxMessageLength => 75;
-  @override
-  int get maxNameLength => 7;
-  @override
-  UnmodifiableListView<Message> get messages => UnmodifiableListView([]);
-  @override
-  Future<void> init() async {}
-  @override
-  void setForeground(bool value) {}
-  @override
-  Future<bool> sendMessage(String text) async {
-    sent.add(text);
-    return pendingSend == null ? true : await pendingSend!.future;
-  }
-
-  void setConnected(bool value) {
-    connected = value;
-    notifyListeners();
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
+import 'fake_chat_controller.dart';
 
 void main() {
-  late FocusController controller;
+  late FakeChatController controller;
 
   Future<void> mount(WidgetTester tester) async {
-    controller = FocusController();
+    controller = FakeChatController();
     await tester.pumpWidget(MaterialApp(
       theme: ThemeData(platform: TargetPlatform.android),
       home: ChatScreen(

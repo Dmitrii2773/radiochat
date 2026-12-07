@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_design.dart';
 import 'chat_controller.dart';
+import 'chat_controller_contract.dart';
 import 'screen_classic.dart';
 import 'screen_minimal.dart';
 import 'screen_pro.dart';
@@ -21,14 +22,14 @@ class ChatHome extends StatefulWidget {
 
   final AppDesign design;
   final bool isLinux;
-  final ChatController Function()? controllerFactory;
+  final ChatControllerContract Function()? controllerFactory;
 
   @override
   State<ChatHome> createState() => _ChatHomeState();
 }
 
 class _ChatHomeState extends State<ChatHome> {
-  late final ChatController _controller;
+  late final ChatControllerContract _controller;
   final TextEditingController _draft = TextEditingController();
 
   @override

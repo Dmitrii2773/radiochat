@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'chat_controller.dart';
+import 'chat_controller_contract.dart';
 import 'chat_protocol.dart';
 import 'update_service.dart';
 
@@ -47,14 +48,14 @@ String formatDay(DateTime day) {
 mixin ChatScreenBase<T extends StatefulWidget> on State<T> {
   /// Общий контроллер и черновик из `ChatHome`: переживают смену дизайна.
   /// Если заданы, экран их не инициализирует и не уничтожает.
-  ChatController? get sharedController;
+  ChatControllerContract? get sharedController;
   TextEditingController? get sharedDraft;
 
   /// Фабрика контроллера для тестов, когда общий не передан.
-  ChatController Function()? get controllerFactory;
+  ChatControllerContract Function()? get controllerFactory;
   bool get isLinux;
 
-  late final ChatController controller;
+  late final ChatControllerContract controller;
   late final TextEditingController textController;
   final TextEditingController nameController = TextEditingController();
   final ScrollController scrollController = ScrollController();

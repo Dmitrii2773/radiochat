@@ -1,83 +1,15 @@
-import 'dart:async';
-import 'dart:collection';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:radiochat/app_design.dart';
-import 'package:radiochat/chat_controller.dart';
 import 'package:radiochat/chat_home.dart';
 import 'package:radiochat/screen_minimal.dart';
 
-class FakeController extends ChangeNotifier implements ChatController {
-  bool connected = false;
-  bool busy = false;
-  int inits = 0;
-  int disposals = 0;
-  final sent = <String>[];
-  Completer<bool>? pendingSend;
-
-  @override
-  VoidCallback? onMessageAdded;
-  @override
-  void Function(String)? onSnackBar;
-  @override
-  bool get isConnected => connected;
-  @override
-  ConnectionStatus get connectionStatus =>
-      connected ? ConnectionStatus.connected : ConnectionStatus.disconnected;
-  @override
-  bool get isBusy => false;
-  @override
-  bool get channelBusy => busy;
-  @override
-  String get networkHint => '';
-  @override
-  String get currentWifiName => 'Test AP';
-  @override
-  String get deviceIp => '192.168.4.2';
-  @override
-  String get myName => 'Test';
-  @override
-  bool get soundEnabled => true;
-  @override
-  bool get notificationsDenied => false;
-  @override
-  int get maxMessageLength => 75;
-  @override
-  int get maxNameLength => 7;
-  @override
-  UnmodifiableListView<Message> get messages => UnmodifiableListView([]);
-  @override
-  Future<void> init() async {
-    inits++;
-  }
-
-  @override
-  void dispose() {
-    disposals++;
-    super.dispose();
-  }
-  @override
-  void setForeground(bool value) {}
-  @override
-  Future<bool> sendMessage(String text) async {
-    sent.add(text);
-    return pendingSend == null ? true : await pendingSend!.future;
-  }
-
-  void setConnected(bool value) {
-    connected = value;
-    notifyListeners();
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
+import 'fake_chat_controller.dart';
 
 void main() {
   testWidgets('смена дизайна сохраняет контроллер, колбэки и черновик',
       (tester) async {
-    final controller = FakeController()..connected = true;
+    final controller = FakeChatController()..connected = true;
     Future<void> show(AppDesign design) async {
       await tester.pumpWidget(MaterialApp(
         home: ChatHome(
@@ -103,7 +35,7 @@ void main() {
 
   testWidgets('«Минимал»: при занятом канале проходят только команды BCL',
       (tester) async {
-    final controller = FakeController()
+    final controller = FakeChatController()
       ..connected = true
       ..busy = true;
     await tester.pumpWidget(MaterialApp(
@@ -127,7 +59,7 @@ void main() {
   for (final design in AppDesign.values) {
     testWidgets('${design.label}: при занятом канале уходят только команды BCL',
         (tester) async {
-      final controller = FakeController()
+      final controller = FakeChatController()
         ..connected = true
         ..busy = true;
       await tester.pumpWidget(MaterialApp(
