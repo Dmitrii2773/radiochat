@@ -1,13 +1,10 @@
 import 'package:characters/characters.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:window_manager/window_manager.dart';
+
 import 'app_color.dart';
-import 'app_design.dart';
 import 'chat_controller_contract.dart';
 import 'chat_screen_base.dart';
-import 'info_dialog.dart';
-import 'svg_icon.dart';
+import 'chat_widgets.dart';
 
 class ChatScreen extends StatefulWidget {
   final bool isLinux;
@@ -37,7 +34,8 @@ class _ChatScreenState extends State<ChatScreen>
   @override
   TextEditingController? get sharedDraft => widget.sharedDraft;
   @override
-  ChatControllerContract Function()? get controllerFactory => widget.controllerFactory;
+  ChatControllerContract Function()? get controllerFactory =>
+      widget.controllerFactory;
   @override
   bool get isLinux => widget.isLinux;
 
@@ -61,24 +59,48 @@ class _ChatScreenState extends State<ChatScreen>
     super.dispose();
   }
 
-  Future<void> _onMenuSelected(_MenuAction action) async {
-    switch (action) {
-      case _MenuAction.color:
-        await showColorDialog(context);
-        break;
-      case _MenuAction.design:
-        await showDesignDialog(context);
-        break;
-      case _MenuAction.rename:
-        await showChangeNameDialog();
-        break;
-      case _MenuAction.info:
-        await showInfoDialog(context);
-        break;
-      case _MenuAction.exit:
-        await confirmExit();
-        break;
+  Future<void> _onMenuSelected(MenuAction action) =>
+      handleMenuAction(context, action,
+          onRename: showChangeNameDialog, onExit: confirmExit);
+
+  /// Круглая кнопка отправки — «тангента»: при занятом канале янтарная
+  /// и неактивна, без связи — серая.
+  Widget _buildSendButton(
+      bool isConnected, bool channelBusy, ColorScheme scheme) {
+    final Color bg;
+    final Color fg;
+    final String tooltip;
+    if (!isConnected) {
+      bg = scheme.surfaceContainerHighest;
+      fg = scheme.onSurfaceVariant;
+      tooltip = 'Нет связи с УПТС-РК1';
+    } else if (channelBusy) {
+      bg = Colors.amber;
+      fg = Colors.black87;
+      tooltip = 'Канал занят';
+    } else {
+      bg = scheme.primary;
+      fg = scheme.onPrimary;
+      tooltip = 'Отправить';
     }
+    return Tooltip(
+      message: tooltip,
+      child: SizedBox(
+        width: 52,
+        height: 52,
+        child: Material(
+          color: bg,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            // Кнопка остаётся рабочей и при занятом канале: send() сам
+            // решает — команды BCL проходят, остальное отклоняется.
+            onTap: !isConnected ? null : send,
+            child: Icon(Icons.send, color: fg, size: 24),
+          ),
+        ),
+      ),
+    );
   }
 
   // ============================
@@ -96,33 +118,19 @@ class _ChatScreenState extends State<ChatScreen>
     final isConnected = controller.isConnected;
     final messages = controller.messages;
 
-    String statusText = '';
-    Color statusColor = Colors.grey;
     // На светлой теме голые Colors.green/orange/red для мелкого текста
     // полосы читаются слабо — берём тёмные оттенки, как уже сделано
-    // для янтарного (amber[300] / amber[800] в _buildSystemPill).
+    // для янтарного (amber[300] / amber[800] в системной плашке).
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    switch (controller.connectionStatus) {
-      case ConnectionStatus.disconnected:
-        statusText = controller.networkHint.isNotEmpty
-            ? controller.networkHint
-            : 'Нет подключения';
-        statusColor = isDark ? Colors.red : Colors.red.shade700;
-        break;
-      case ConnectionStatus.connecting:
-        statusText = 'Подключение к УПТС-РК1...';
-        statusColor = isDark ? Colors.orange : Colors.orange.shade800;
-        break;
-      case ConnectionStatus.connected:
-        statusText = 'Подключено к УПТС-РК1';
-        statusColor = isDark ? Colors.green : Colors.green.shade800;
-        break;
-      case ConnectionStatus.error:
-        statusText = controller.connectionError;
-        statusColor = isDark ? Colors.red : Colors.red.shade700;
-        break;
-    }
+    final status = connectionStatusLabel(
+      controller,
+      disconnected: isDark ? Colors.red : Colors.red.shade700,
+      connecting: isDark ? Colors.orange : Colors.orange.shade800,
+      connected: isDark ? Colors.green : Colors.green.shade800,
+      error: isDark ? Colors.red : Colors.red.shade700,
+    );
+    final statusText = status.text;
+    final statusColor = status.color;
 
     // Полоса канала: при связи показывает ЗАНЯТ/НЕ ЗАНЯТ, иначе — статус
     // подключения. Янтарный — только занятый канал. Плата сама состояние
@@ -143,47 +151,14 @@ class _ChatScreenState extends State<ChatScreen>
     // (занят / статус подключения). Считается один раз: раньше тот же
     // тернарник повторялся у точки и её свечения в шапке и в полосе.
     final dotColor = channelFree ? const Color(0xFF69F0AE) : stripColor;
-    final deviceIp = controller.deviceIp;
-    final deviceSubtitle =
-        deviceIp.isEmpty ? 'УПТС-РК1' : 'УПТС-РК1 • $deviceIp';
 
     final body = Column(
       children: [
         if (widget.isLinux)
-          Container(
-            height: 32,
-            color: scheme.surfaceContainerHighest,
-            child: Row(
-              children: [
-                Expanded(
-                  child: DragToMoveArea(
-                    child: Container(
-                      padding: const EdgeInsets.only(left: 12),
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Radiochat Core',
-                        style: TextStyle(
-                          color: scheme.onSurface,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                IconButton(
-                  padding: EdgeInsets.zero,
-                  color: scheme.onSurfaceVariant,
-                  icon: const Icon(Icons.minimize, size: 16),
-                  onPressed: () => windowManager.minimize(),
-                ),
-                IconButton(
-                  padding: EdgeInsets.zero,
-                  color: scheme.onSurfaceVariant,
-                  icon: const Icon(Icons.close, size: 18),
-                  onPressed: () => windowManager.close(),
-                ),
-              ],
-            ),
+          LinuxTitleBar(
+            backgroundColor: scheme.surfaceContainerHighest,
+            textColor: scheme.onSurface,
+            iconColor: scheme.onSurfaceVariant,
           ),
         Expanded(
           child: Scaffold(
@@ -191,142 +166,65 @@ class _ChatScreenState extends State<ChatScreen>
               automaticallyImplyLeading: false,
               centerTitle: false,
               titleSpacing: 12,
-              title: Row(
-                children: [
-                  Container(
-                    width: 9,
-                    height: 9,
-                    decoration: BoxDecoration(
-                      color: dotColor,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: dotColor.withValues(alpha: 0.7),
-                          blurRadius: 6,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'Радиочат',
-                          style: TextStyle(
-                            color: appColor.onBar,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          deviceSubtitle,
-                          style: TextStyle(
-                            color: appColor.onBar.withValues(alpha: 0.75),
-                            fontSize: 11,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              title: ChatHeaderTitle(
+                dotColor: dotColor,
+                deviceIp: controller.deviceIp,
+                titleColor: appColor.onBar,
+                subtitleColor: appColor.onBar.withValues(alpha: 0.75),
               ),
               backgroundColor: appColor.barColor,
               actions: [
-                IconButton(
-                  iconSize: 20,
-                  padding: EdgeInsets.zero,
+                SoundButton(
+                  controller: controller,
+                  color: appColor.onBar.withValues(alpha: 0.7),
                   constraints:
                       const BoxConstraints(minWidth: 48, minHeight: 48),
-                  icon: SvgIcon(
-                    controller.soundEnabled ? 'bell-ring' : 'bell-off',
-                    size: 20,
-                    color: appColor.onBar.withValues(alpha: 0.7),
-                  ),
-                  onPressed: controller.toggleSound,
-                  tooltip: controller.soundEnabled
-                      ? 'Выключить звук'
-                      : 'Включить звук',
-                  color: appColor.onBar.withValues(alpha: 0.7),
                 ),
-                PopupMenuButton<_MenuAction>(
-                  icon: Icon(
-                    Icons.more_vert,
-                    size: 20,
-                    color: appColor.onBar.withValues(alpha: 0.7),
-                  ),
-                  tooltip: 'Меню',
-                  onSelected: _onMenuSelected,
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: _MenuAction.color,
-                      child: Row(
-                        children: [
-                          SvgIcon('theme', size: 20, color: scheme.onSurface),
-                          const SizedBox(width: 12),
-                          const Text('Цвет приложения'),
-                        ],
-                      ),
-                    ),
-                    PopupMenuItem(
-                      value: _MenuAction.design,
-                      child: Row(
-                        children: [
-                          SvgIcon(
-                            'design',
-                            size: 20,
-                            color: scheme.onSurface,
-                          ),
-                          const SizedBox(width: 12),
-                          const Text('Дизайн'),
-                        ],
-                      ),
-                    ),
-                    PopupMenuItem(
-                      value: _MenuAction.rename,
-                      child: Row(
-                        children: [
-                          SvgIcon('rename', size: 20, color: scheme.onSurface),
-                          const SizedBox(width: 12),
-                          const Text('Изменить имя'),
-                        ],
-                      ),
-                    ),
-                    PopupMenuItem(
-                      value: _MenuAction.info,
-                      child: Row(
-                        children: [
-                          SvgIcon('info', size: 20, color: scheme.onSurface),
-                          const SizedBox(width: 12),
-                          const Text('О приложении'),
-                        ],
-                      ),
-                    ),
-                    PopupMenuItem(
-                      value: _MenuAction.exit,
-                      child: Row(
-                        children: [
-                          SvgIcon('exit', size: 20, color: scheme.onSurface),
-                          const SizedBox(width: 12),
-                          const Text('Выйти'),
-                        ],
-                      ),
-                    ),
+                ChatMenu(
+                  actions: const [
+                    MenuAction.color,
+                    MenuAction.design,
+                    MenuAction.rename,
+                    MenuAction.info,
+                    MenuAction.exit,
                   ],
+                  onSelected: _onMenuSelected,
+                  iconColor: appColor.onBar.withValues(alpha: 0.7),
+                  itemIconColor: scheme.onSurface,
                 ),
               ],
             ),
             body: Column(
               children: [
-                _ChannelStrip(
+                ChannelStrip(
                   controller: controller,
-                  scheme: scheme,
-                  stripColor: stripColor,
-                  dotColor: dotColor,
                   channelText: channelText,
-                  isChannelState: isChannelState,
+                  channelTextStyle: isChannelState
+                      ? TextStyle(
+                          color: stripColor,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'monospace',
+                          letterSpacing: 1,
+                          fontSize: 13,
+                        )
+                      : TextStyle(
+                          color: stripColor,
+                          fontWeight: FontWeight.bold,
+                        ),
+                  dotColor: dotColor,
+                  reconnectColor: stripColor,
+                  warningColor: scheme.error,
+                  backgroundColor: stripColor.withAlpha(26),
+                  wifiText: 'WiFi: ${controller.currentWifiName}',
+                  wifiStyle: TextStyle(
+                    fontSize: 12,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  showMyName: true,
+                  myNameStyle: TextStyle(
+                    fontSize: 12,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
                 Expanded(
                   child: _MessageList(
@@ -336,14 +234,41 @@ class _ChatScreenState extends State<ChatScreen>
                     isConnected: isConnected,
                   ),
                 ),
-                _Composer(
+                MessageComposer(
                   textController: textController,
                   focusNode: inputFocusNode,
-                  isConnected: isConnected,
-                  channelBusy: channelBusy,
+                  enabled: isConnected,
+                  maxLength: controller.maxMessageLength,
+                  decoration: InputDecoration(
+                    hintText: isConnected
+                        ? 'Сообщение в эфир...'
+                        : 'Нет связи с УПТС-РК1',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    // Суффикс Flutter показывает только когда «всплывает»
+                    // подпись поля, а подписи у поля нет и пустое
+                    // неактивное поле не всплывает никогда — без этого
+                    // суффикс остаётся с прозрачностью 0 и не виден.
+                    floatingLabelBehavior:
+                        FloatingLabelBehavior.always,
+                    suffix: ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: textController,
+                      builder: (context, value, child) {
+                        return Text(
+                          '${value.text.characters.length}/${controller.maxMessageLength}',
+                          style: const TextStyle(fontSize: 11),
+                        );
+                      },
+                    ),
+                  ),
                   onSend: send,
-                  scheme: scheme,
-                  maxMessageLength: controller.maxMessageLength,
+                  sendButton: _buildSendButton(
+                      isConnected, channelBusy, scheme),
                 ),
               ],
             ),
@@ -366,35 +291,6 @@ class _ChatScreenState extends State<ChatScreen>
 // Чистые помощники экрана (без состояния)
 // ============================
 
-Widget _buildStatusIcon(Message msg, ColorScheme scheme) {
-  // Статусы видны только на своих сообщениях: время и галочки берём
-  // светлее, чтобы читались на primaryContainer.
-  final color = scheme.onPrimaryContainer.withValues(alpha: 0.7);
-  switch (msg.status) {
-    case MessageStatus.sending:
-      return Icon(
-        Icons.schedule,
-        size: 12,
-        color: color,
-      );
-    case MessageStatus.delivered:
-      return Icon(
-        Icons.done,
-        size: 12,
-        color: color,
-      );
-    case MessageStatus.failed:
-      return Tooltip(
-        message: 'УПТС-РК1 не подтвердил приём',
-        child: Icon(
-          Icons.error_outline,
-          size: 12,
-          color: scheme.error,
-        ),
-      );
-  }
-}
-
   /// Разрыв группы по времени: сообщения одного отправителя с паузой
   /// дольше этого интервала показываются как отдельные группы.
 const _groupGap = Duration(minutes: 5);
@@ -407,40 +303,6 @@ bool _breaksGroup(Message? prev, Message msg) {
   if (prev.isSystem || msg.isSystem) return true;
   if (!isSameDay(prev.timestamp, msg.timestamp)) return true;
   return msg.timestamp.difference(prev.timestamp).abs() > _groupGap;
-}
-
-Widget _buildDayDivider(String text, ColorScheme scheme) {
-  return Container(
-    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 3),
-    decoration: BoxDecoration(
-      color: scheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(10),
-    ),
-    child: Text(
-      text,
-      style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
-    ),
-  );
-}
-
-/// Служебное уведомление платы: центрированная строка-лог.
-Widget _buildSystemPill(BuildContext context, Message msg, ColorScheme scheme) {
-  final isDark = Theme.of(context).brightness == Brightness.dark;
-  return Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-    decoration: BoxDecoration(
-      color: scheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Text(
-      msg.text,
-      textAlign: TextAlign.center,
-      style: TextStyle(
-        fontSize: 12,
-        color: isDark ? Colors.amber[300] : Colors.amber[800],
-      ),
-    ),
-  );
 }
 
 /// Аватар собеседника: первая буква имени.
@@ -469,128 +331,6 @@ Widget _buildAvatar(Message msg, ColorScheme scheme) {
 // ============================
 // Виджеты экрана
 // ============================
-
-/// Полоса канала: точка статуса, подпись канала, имя, WiFi, кнопка
-/// «Подключить» при отсутствии связи.
-class _ChannelStrip extends StatelessWidget {
-  const _ChannelStrip({
-    required this.controller,
-    required this.scheme,
-    required this.stripColor,
-    required this.dotColor,
-    required this.channelText,
-    required this.isChannelState,
-  });
-
-  final ChatControllerContract controller;
-  final ColorScheme scheme;
-  final Color stripColor;
-  final Color dotColor;
-  final String channelText;
-  final bool isChannelState;
-
-  @override
-  Widget build(BuildContext context) {
-    final isConnected = controller.isConnected;
-    return Container(
-      padding:
-          const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      color: stripColor.withAlpha(26),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(
-                  color: dotColor,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: dotColor.withValues(alpha: 0.6),
-                      blurRadius: 5,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  channelText,
-                  style: isChannelState
-                      ? TextStyle(
-                          color: stripColor,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: 'monospace',
-                          letterSpacing: 1,
-                          fontSize: 13,
-                        )
-                      : TextStyle(
-                          color: stripColor,
-                          fontWeight: FontWeight.bold,
-                        ),
-                ),
-              ),
-              if (isConnected) ...[
-                Text(
-                  controller.myName,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-              if (controller.connectionStatus ==
-                      ConnectionStatus.error ||
-                  controller.connectionStatus ==
-                      ConnectionStatus.disconnected)
-                TextButton(
-                  style: TextButton.styleFrom(
-                    foregroundColor: stripColor,
-                    side: BorderSide(color: stripColor),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12),
-                    minimumSize: const Size(0, 48),
-                  ),
-                  onPressed: controller.isBusy
-                      ? null
-                      : () => controller.reconnect(),
-                  child: controller.isBusy
-                      ? SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: stripColor,
-                          ),
-                        )
-                      : const Text('Подключить'),
-                ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'WiFi: ${controller.currentWifiName}',
-            style: TextStyle(
-              fontSize: 12,
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-          if (controller.notificationsDenied)
-            Text(
-              'Уведомления запрещены: в фоне сообщения не видны',
-              style: TextStyle(
-                fontSize: 11,
-                color: scheme.error,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
 
 /// Список сообщений: пустое состояние или перевёрнутый ListView
 /// с группами, разделителями дней и строками-логами платы.
@@ -639,36 +379,22 @@ class _MessageListState extends State<_MessageList> {
     final scrollController = widget.scrollController;
     final scheme = widget.scheme;
     final isConnected = widget.isConnected;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return messages.isEmpty
-    ? Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.cell_tower,
-              size: 64,
-              color: scheme.onSurfaceVariant,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              isConnected ? 'Эфир пуст' : 'Нет подключения',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              isConnected
-                  ? 'Отправьте первое сообщение в эфир'
-                  : 'Подключитесь к УПТС-РК1',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: scheme.onSurfaceVariant),
-            ),
-          ],
+    ? EmptyChatState(
+        icon: Icons.cell_tower,
+        title: isConnected ? 'Эфир пуст' : 'Нет подключения',
+        subtitle: isConnected
+            ? 'Отправьте первое сообщение в эфир'
+            : 'Подключитесь к УПТС-РК1',
+        iconColor: scheme.onSurfaceVariant,
+        titleStyle: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: scheme.onSurfaceVariant,
         ),
+        subtitleStyle: TextStyle(color: scheme.onSurfaceVariant),
       )
     : ListView.builder(
         controller: scrollController,
@@ -701,10 +427,19 @@ class _MessageListState extends State<_MessageList> {
             return _Appear(
               key: ObjectKey(msg),
               animate: _fresh.remove(msg),
-              child: Padding(
+              child: SystemLine(
+                text: msg.text,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: isDark ? Colors.amber[300] : Colors.amber[800],
+                ),
                 padding: const EdgeInsets.only(top: 6, bottom: 2),
-                child: Center(
-                    child: _buildSystemPill(context, msg, scheme)),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                innerPadding: const EdgeInsets.symmetric(
+                    horizontal: 12, vertical: 5),
               ),
             );
           }
@@ -719,13 +454,17 @@ class _MessageListState extends State<_MessageList> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (dayChanged)
-                Padding(
-                  padding: const EdgeInsets.only(
-                      top: 6, bottom: 4),
-                  child: Center(
-                    child: _buildDayDivider(
-                        formatDay(msg.timestamp), scheme),
+                DayDivider(
+                  text: formatDay(msg.timestamp),
+                  style: TextStyle(
+                      fontSize: 11, color: scheme.onSurfaceVariant),
+                  padding: const EdgeInsets.only(top: 6, bottom: 4),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(10),
                   ),
+                  innerPadding: const EdgeInsets.symmetric(
+                      horizontal: 11, vertical: 3),
                 ),
               Padding(
                 padding: EdgeInsets.only(
@@ -837,140 +576,6 @@ class _AppearState extends State<_Appear> with SingleTickerProviderStateMixin {
   }
 }
 
-/// Поле ввода и кнопка отправки.
-class _Composer extends StatelessWidget {
-  const _Composer({
-    required this.textController,
-    required this.focusNode,
-    required this.isConnected,
-    required this.channelBusy,
-    required this.onSend,
-    required this.scheme,
-    required this.maxMessageLength,
-  });
-
-  final TextEditingController textController;
-  final FocusNode focusNode;
-  final bool isConnected;
-  final bool channelBusy;
-  final VoidCallback onSend;
-  final ColorScheme scheme;
-  final int maxMessageLength;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(12.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: TextField(
-              controller: textController,
-              focusNode: focusNode,
-              enabled: isConnected,
-              minLines: 1,
-              maxLines: 4,
-              // Сообщение — одна строка: переводы строк
-              // запрещены, длинные тексты переносятся визуально.
-              inputFormatters: [
-                FilteringTextInputFormatter.deny(
-                    RegExp(r'[\r\n]')),
-              ],
-              maxLength: maxMessageLength,
-              maxLengthEnforcement: MaxLengthEnforcement.enforced,
-              // Счётчик — внутри поля, а не под ним: иначе поле
-              // выше видимой рамки и кнопка не по центру рамки.
-              buildCounter: (
-                context, {
-                required currentLength,
-                required isFocused,
-                maxLength,
-              }) {
-                return const SizedBox.shrink();
-              },
-              textInputAction: TextInputAction.send,
-              keyboardType: TextInputType.text,
-              decoration: InputDecoration(
-                hintText: isConnected
-                    ? 'Сообщение в эфир...'
-                    : 'Нет связи с УПТС-РК1',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                // Суффикс Flutter показывает только когда «всплывает»
-                // подпись поля, а подписи у поля нет и пустое
-                // неактивное поле не всплывает никогда — без этого
-                // суффикс остаётся с прозрачностью 0 и не виден.
-                floatingLabelBehavior:
-                    FloatingLabelBehavior.always,
-                suffix: ValueListenableBuilder<TextEditingValue>(
-                  valueListenable: textController,
-                  builder: (context, value, child) {
-                    return Text(
-                      '${value.text.characters.length}/$maxMessageLength',
-                      style: const TextStyle(fontSize: 11),
-                    );
-                  },
-                ),
-              ),
-              // A chat send is not the end of editing. The default
-              // send action unfocuses the field before onSubmitted.
-              onEditingComplete: textController.clearComposing,
-              onSubmitted: (_) => onSend(),
-            ),
-          ),
-          const SizedBox(width: 10),
-          _buildSendButton(),
-        ],
-      ),
-    );
-  }
-
-  /// Круглая кнопка отправки — «тангента»: при занятом канале янтарная
-  /// и неактивна, без связи — серая.
-  Widget _buildSendButton() {
-    final Color bg;
-    final Color fg;
-    final String tooltip;
-    if (!isConnected) {
-      bg = scheme.surfaceContainerHighest;
-      fg = scheme.onSurfaceVariant;
-      tooltip = 'Нет связи с УПТС-РК1';
-    } else if (channelBusy) {
-      bg = Colors.amber;
-      fg = Colors.black87;
-      tooltip = 'Канал занят';
-    } else {
-      bg = scheme.primary;
-      fg = scheme.onPrimary;
-      tooltip = 'Отправить';
-    }
-    return Tooltip(
-      message: tooltip,
-      child: SizedBox(
-        width: 52,
-        height: 52,
-        child: Material(
-          color: bg,
-          shape: const CircleBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            // Кнопка остаётся рабочей и при занятом канале: send() сам
-            // решает — команды BCL проходят, остальное отклоняется.
-            onTap: !isConnected ? null : onSend,
-            child: Icon(Icons.send, color: fg, size: 24),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// Пузырь сообщения. У последнего в группе один угол прямой —
 /// «хвостик» группы, как в мессенджерах.
 class _Bubble extends StatelessWidget {
@@ -1027,7 +632,12 @@ class _Bubble extends StatelessWidget {
               ),
               if (msg.isMe) ...[
                 const SizedBox(width: 4),
-                _buildStatusIcon(msg, scheme),
+                StatusIcon(
+                  message: msg,
+                  color:
+                      scheme.onPrimaryContainer.withValues(alpha: 0.7),
+                  errorColor: scheme.error,
+                ),
               ],
             ],
           ),
@@ -1036,6 +646,3 @@ class _Bubble extends StatelessWidget {
     );
   }
 }
-
-/// Пункты меню ⋮ в шапке: цвет, имя, «О приложении», выход.
-enum _MenuAction { color, design, rename, info, exit }
