@@ -592,7 +592,6 @@ class MessageComposer extends StatelessWidget {
     required this.focusNode,
     required this.enabled,
     required this.maxLength,
-    required this.hintText,
     required this.decoration,
     required this.onSend,
     this.sendButton,
@@ -606,7 +605,6 @@ class MessageComposer extends StatelessWidget {
   final FocusNode focusNode;
   final bool enabled;
   final int maxLength;
-  final String hintText;
   final InputDecoration decoration;
   final VoidCallback onSend;
   final Widget? sendButton;
