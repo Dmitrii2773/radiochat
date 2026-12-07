@@ -566,7 +566,7 @@ class _AppearState extends State<_Appear> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     return SizeTransition(
       sizeFactor: _curve,
-      axisAlignment: -1,
+      alignment: Alignment.topCenter,
       child: FadeTransition(
         opacity: _curve,
         child: SlideTransition(position: _offset, child: widget.child),
