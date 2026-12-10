@@ -7,9 +7,9 @@ void main() {
     AppDesign.current.value = AppDesign.defaultDesign;
   });
 
-  test('fromName: неизвестное имя — дизайн по умолчанию «Эфир»', () {
-    expect(AppDesign.fromName(null), AppDesign.efir);
-    expect(AppDesign.fromName('bogus'), AppDesign.efir);
+  test('fromName: неизвестное имя — дизайн по умолчанию «Классика»', () {
+    expect(AppDesign.fromName(null), AppDesign.classic);
+    expect(AppDesign.fromName('bogus'), AppDesign.classic);
     expect(AppDesign.fromName('efir'), AppDesign.efir);
   });
 
@@ -37,3 +37,4 @@ void main() {
     expect(AppDesign.current.value, AppDesign.racia);
   });
 }
+

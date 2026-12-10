@@ -17,7 +17,7 @@ enum AppDesign {
 
   final String label;
 
-  static const AppDesign defaultDesign = AppDesign.efir;
+  static const AppDesign defaultDesign = AppDesign.classic;
   static const _prefKey = 'app_design';
 
   /// Текущий дизайн; MaterialApp перестраивается при изменении.
@@ -76,3 +76,4 @@ Future<void> showDesignDialog(BuildContext context) {
     },
   );
 }
+
