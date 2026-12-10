@@ -35,10 +35,9 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
     this.handshakeTimeout = const Duration(seconds: 8),
     this.closeTimeout = const Duration(seconds: 8),
     this.cancelTimeout = const Duration(seconds: 2),
-    // Держать в синхроне с MessageStore.echoTimeout: таймаут покрывает
-    // ожидание BCL на прошивке (BCL_TIMEOUT_MS=30000 +
-    // BCL_BACKOFF_MAX_MS=1500 из main/afsk_common.h репозитория esp)
-    // и передачу первого блока (~7 с).
+    // Держать в синхроне с MessageStore.echoTimeout: BCL до 30 с + backoff до 1,5 с + шаг опроса
+    // ~0,1 с ≈ 31,6 с; 38,5 с — с запасом ~7 с. Эхо — при старте первого блока, его передача в путь
+    // до эха не входит.
     this.echoTimeout = const Duration(milliseconds: 38500),
     this.maxMessages = 500,
     this.maxPendingEcho = 16,
