@@ -23,8 +23,8 @@ export 'chat_connection.dart';
 /// Бизнес-логика радиочата: соединение, список сообщений, уведомления,
 /// звук, Wi-Fi опрос и сверка эха.
 ///
-/// Вынесена из [ChatScreen] ([screen_pro.dart]), чтобы UI отвечал только
-/// за отрисовку, а состояние можно было тестировать и переиспользовать.
+/// UI (экраны дизайнов через [ChatHome] и [ChatScreenBase]) отвечает
+/// только за отрисовку; состояние можно тестировать и переиспользовать.
 class ChatController extends ChangeNotifier implements ChatControllerContract {
   ChatController({
     http.Client? httpClient,
@@ -806,3 +806,4 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
     return false;
   }
 }
+

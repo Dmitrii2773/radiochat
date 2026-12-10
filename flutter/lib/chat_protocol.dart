@@ -69,7 +69,7 @@ class IncomingFrame {
 }
 
 /// Максимальная длина WS-кадра, которую принимает прошивка
-/// (WS_MAX_FRAME_LEN в wifi_common.h:27). Считается в байтах UTF-8,
+/// (WS_MAX_FRAME_LEN в wifi_common.h). Считается в байтах UTF-8,
 /// а не в символах: кириллица занимает по два байта.
 const int kMaxFrameBytes = 1024;
 
@@ -88,7 +88,7 @@ bool isBclCommand(String text) =>
     text == kBclToggleCommand || text == kBclStatusCommand;
 
 /// Префикс, которым прошивка помечает досланные из буфера сообщения
-/// (history_send_to в wifi_history.c:44).
+/// (history_send_to в wifi_history.c).
 const String kHistoryPrefix = 'hist:';
 
 /// Текст уведомления платы об отклонении отправки после ожидания BCL
@@ -141,8 +141,9 @@ String buildMessageFrame(String name, String text, {String? id}) {
 /// Кадр регистрации имени.
 String buildSetNameFrame(String name) => 'setName:$name';
 
-/// Предел имени в прошивке (WS_NAME_MAX в wifi_common.h:14, включая '\0'),
+/// Предел имени в прошивке (WS_NAME_MAX в wifi_common.h, включая '\0'),
 /// в байтах UTF-8: более длинное имя плата молча обрежет.
+/// UI ограничивает имя сильнее — maxNameLength = 7 символов.
 const int kMaxNameBytes = 31;
 
 /// Служебные префиксы кадров платы: такие имена запрещены
@@ -237,3 +238,4 @@ IncomingFrame parseIncomingFrame(String raw) {
     );
   }
 }
+
