@@ -86,14 +86,16 @@ _Static_assert(BCL_HOLD_MS > BLOCK_GAP_MS,
  * half a second of margin for clock tolerance. A timeout shorter than the
  * block itself releases the transmitter mid-transmission and the next block
  * is dropped (with ESP_LOGW warnings in wait_idle(), send_block() and
- * main.c:277), which is why this is computed, not a constant. */
+ * main.c:272), which is why this is computed, not a constant. */
 #define TX_IDLE_TIMEOUT_MS (BLOCK_AIR_MS + BLOCK_AIR_MS / 2 + PTT_OVERHEAD_MS + 500)
 
 /* Diagnostic chatter: preamble progress, idle level meter, per-block RX
- * report, full WS frame and TX block text. 0 gives a quiet log with CRC
- * failures and assembled-message headers only. Comes from menuconfig
- * (CONFIG_AFSK_VERBOSE_LOG, see sdkconfig.defaults.release); a -DAFSK_VERBOSE=N
- * compiler flag overrides it. */
+ * report, full WS frame and TX block text. 0 disables only this verbose
+ * chatter: unconditional ESP_LOGI calls (e.g. in main.c) still print.
+ * Comes from menuconfig (CONFIG_AFSK_VERBOSE_LOG, see
+ * sdkconfig.defaults.release); verbose is on by default (default y),
+ * so a quiet build is not the default. A -DAFSK_VERBOSE=N compiler
+ * flag overrides it. */
 #ifndef AFSK_VERBOSE
 #ifdef CONFIG_AFSK_VERBOSE_LOG
 #define AFSK_VERBOSE 1

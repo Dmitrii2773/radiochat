@@ -34,7 +34,8 @@
 #define HISTORY_SIZE 20
 #define HISTORY_MAX_LEN (WS_MAX_FRAME_LEN + WS_NAME_MAX + 8)
 
-// Общий минимум между сообщениями одного клиента (WS-кадры и POST /send)
+// Минимум между сообщениями одного WS-клиента; POST /send троттлится
+// глобально одним счётчиком на всех (s_last_post_ms, wifi_http.c:26)
 #define WS_MIN_MSG_INTERVAL_MS 100
 
 #define WIFI_AP_IP "192.168.4.1"

@@ -400,8 +400,12 @@ class ChatHeaderTitle extends StatelessWidget {
 
 /// Кнопка «Подключить» при отсутствии связи: спиннер, пока
 /// `controller.isBusy` — то есть и при подключении, и при отключении
-/// (`isBusy => _isConnecting || _isDisconnecting`). Цвет — параметром,
-/// рамка — флагом [side].
+/// (`ChatControllerContract.isBusy => _connection.isBusy ||
+/// _isConnectAttemptRunning`, где `_connection.isBusy =>
+/// _isConnecting || _isDisconnecting`). Флаг `_isConnectAttemptRunning`
+/// ставится и на время привязки к Wi-Fi и ping'а платы до вызова
+/// `_connection.connect()` — спиннер показывается и в этой фазе.
+/// Цвет — параметром, рамка — флагом [side].
 class ReconnectButton extends StatelessWidget {
   const ReconnectButton({
     super.key,
@@ -465,7 +469,8 @@ class NotificationsDeniedWarning extends StatelessWidget {
 
 /// Полоса канала: обязательно — точка и текст канала/статуса;
 /// условно — имя (только `isConnected && showMyName`), WiFi
-/// (только при непустом `wifiText`), предупреждение про уведомления
+/// (только при `wifiText != null` — проверяется null, а не пустота:
+/// пустая строка тоже отрисовалась бы), предупреждение про уведомления
 /// (только при `notificationsDenied`), кнопка «Подключить»
 /// (только при `error`/`disconnected`).
 ///

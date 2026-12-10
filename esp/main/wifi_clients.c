@@ -48,8 +48,9 @@ static ws_client_t *client_slot_locked(int fd) {
     return NULL;
 }
 
-// Слот заводится сразу после рукопожатия: троттлинг работает по слоту,
-// поэтому клиент, не присылающий setName:, иначе не был бы ограничен
+// Слот заводится сразу после рукопожатия (раннее создание слота):
+// client_check_rate() сам заводит слот при первом кадре, поэтому
+// троттлинг работал бы и без регистрации
 void client_register(int fd) {
     xSemaphoreTake(s_ws_mutex, portMAX_DELAY);
     if (!client_slot_locked(fd)) {

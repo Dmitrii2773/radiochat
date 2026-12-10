@@ -358,7 +358,7 @@ static void ws_handle_frame(httpd_req_t *req, char *payload) {
         strlcpy(from, "Unknown", sizeof(from));
     }
 
-    // BCL-команды: точное совпадение, в эфир не уходят, в историю не попадают
+    // BCL-команды: точное совпадение после отрезания пробелов по краям (bcl_trim), в эфир не уходят, в историю не попадают
     bcl_cmd_t bcl_cmd = bcl_parse_command(text);
     if (bcl_cmd != BCL_CMD_NONE) {
         const char *status = bcl_apply_command(bcl_cmd, from);

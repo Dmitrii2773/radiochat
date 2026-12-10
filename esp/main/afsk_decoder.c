@@ -176,8 +176,11 @@ static void reset_frame_state(afsk_decoder_t *dec) {
 }
 
 /* Give up on the frame being acquired and go back to hunting for a preamble.
- * Every abort is reported: a block lost here never reaches the CRC check, so
- * without this it disappears from the log entirely. */
+ * Every abort is counted (frames_aborted) and reported only in verbose
+ * builds: AFSK_DIAG is a no-op at AFSK_VERBOSE=0, and the counter is
+ * printed only in the verbose stats block (main.c:500-515). A block lost
+ * here never reaches the CRC check, so without this it disappears from
+ * the log entirely. */
 static void abort_frame(afsk_decoder_t *dec, const char *reason) {
     (void)reason;
     dec->frames_aborted++;
