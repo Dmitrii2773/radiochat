@@ -37,4 +37,3 @@ void main() {
     expect(AppDesign.current.value, AppDesign.racia);
   });
 }
-

@@ -138,7 +138,7 @@ static void rx_assembly_finish(void) {
 
     /* Генерируем id для сообщения, принятого с эфира: клиент
        ожидает кадр Remote:<id>:<text>. Префикс 'r' отличает id от
-       счётчика HTTP-сообщений в wifi_http.c:230. Копируем ровно assembly_len
+       счётчика HTTP-сообщений (post_id в wifi_http.c). Копируем ровно assembly_len
        байт — но это сохраняет их лишь до вызова broadcast: длины там
        считаются через strlen (wifi_link_broadcast) и strlcpy
        (history_add), поэтому встроенный '\0' в payload всё равно
@@ -190,7 +190,7 @@ static void tx_send_message(const tx_queue_item_t *item) {
     /* CRC32 всего сообщения печатается и здесь, и приёмником в FULL MESSAGE:
        тест сверяет содержимое, не печатая тело из rx_task — в тихой сборке;
        при AFSK_VERBOSE rx_task тоже печатает тело каждого блока
-       (main.c:508) */
+       (блок «[RX] --- Text ---» ниже в этом же файле) */
     static uint8_t tx_seq = 0;
     afsk_block_hdr_t hdr = {.seq = tx_seq++, .block_no = 0, .total = (uint8_t)blocks};
     uint32_t crc = esp_rom_crc32_le(0, (const uint8_t *)text, len);
@@ -575,8 +575,8 @@ void app_main(void) {
 
     /* Build the shared NCO table before any task can touch the decoder.
      * (A lazy init would not race: CAS 0→1 + spin-wait to state 2,
-     * see afsk_decoder.c:100-110; lines 96-99 are the comment about
-     * thread safety itself.) */
+     * see afsk_decoder_tables_init() in afsk_decoder.c and the comment
+     * above it about thread safety.) */
     afsk_decoder_tables_init();
 
     tx_ad9851_init();

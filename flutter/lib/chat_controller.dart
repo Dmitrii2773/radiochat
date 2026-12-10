@@ -806,4 +806,3 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
     return false;
   }
 }
-

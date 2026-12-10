@@ -86,7 +86,7 @@ _Static_assert(BCL_HOLD_MS > BLOCK_GAP_MS,
  * half a second of margin for clock tolerance. A timeout shorter than the
  * block itself releases the transmitter mid-transmission and the next block
  * is dropped (with ESP_LOGW warnings in wait_idle(), send_block() and
- * main.c:272), which is why this is computed, not a constant. */
+ * the "Failed to send block" path in main.c), which is why this is computed, not a constant. */
 #define TX_IDLE_TIMEOUT_MS (BLOCK_AIR_MS + BLOCK_AIR_MS / 2 + PTT_OVERHEAD_MS + 500)
 
 /* Diagnostic chatter: preamble progress, idle level meter, per-block RX
