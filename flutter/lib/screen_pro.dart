@@ -9,8 +9,6 @@ class ChatScreen extends StatefulWidget {
   final bool isLinux;
   final ChatControllerContract Function()? controllerFactory;
 
-  /// Общий контроллер и черновик из [ChatHome]: переживают смену дизайна.
-  /// Если заданы, экран их не инициализирует и не уничтожает.
   final ChatControllerContract? sharedController;
   final TextEditingController? sharedDraft;
 
@@ -62,8 +60,9 @@ class _ChatScreenState extends State<ChatScreen>
       handleMenuAction(context, action,
           onRename: showChangeNameDialog, onExit: confirmExit);
 
-  /// Круглая кнопка отправки — «тангента»: при занятом канале янтарная
-  /// и неактивна, без связи — серая.
+  /// Круглая кнопка отправки — «тангента»: при занятом канале янтарная,
+  /// но активна; неактивна только без связи
+  /// (`onTap: !isConnected ? null : send`), тогда серая.
   Widget _buildSendButton(
       bool isConnected, bool channelBusy, ColorScheme scheme) {
     final Color bg;
@@ -102,9 +101,6 @@ class _ChatScreenState extends State<ChatScreen>
     );
   }
 
-  // ============================
-  // Actions
-  // ============================
 
   // ============================
   // Build
@@ -249,10 +245,6 @@ class _ChatScreenState extends State<ChatScreen>
                       horizontal: 16,
                       vertical: 12,
                     ),
-                    // Суффикс Flutter показывает только когда «всплывает»
-                    // подпись поля, а подписи у поля нет и пустое
-                    // неактивное поле не всплывает никогда — без этого
-                    // суффикс остаётся с прозрачностью 0 и не виден.
                     floatingLabelBehavior:
                         FloatingLabelBehavior.always,
                     suffix: ValueListenableBuilder<TextEditingValue>(
@@ -290,8 +282,8 @@ class _ChatScreenState extends State<ChatScreen>
 // Чистые помощники экрана (без состояния)
 // ============================
 
-  /// Разрыв группы по времени: сообщения одного отправителя с паузой
-  /// дольше этого интервала показываются как отдельные группы.
+/// Разрыв группы по времени: сообщения одного отправителя с паузой
+/// дольше этого интервала показываются как отдельные группы.
 const _groupGap = Duration(minutes: 5);
 
 /// Начинает ли [msg] новую группу после [prev]: другой отправитель,
@@ -332,7 +324,7 @@ Widget _buildAvatar(Message msg, ColorScheme scheme) {
 // ============================
 
 /// Список сообщений: пустое состояние или перевёрнутый ListView
-/// с группами, разделителями дней и строками-логами платы.
+/// с группами, разделителями дней и плашками системных сообщений.
 class _MessageList extends StatefulWidget {
   const _MessageList({
     required this.messages,
@@ -416,12 +408,14 @@ class _MessageListState extends State<_MessageList> {
           final dayChanged = prev == null ||
               !isSameDay(prev.timestamp, msg.timestamp);
           // Имя и аватар — один раз на группу сообщений
-          // одного отправителя подряд (с паузой до 5 минут).
+          // одного отправителя подряд (с паузой до 5 минут);
+          // у своих сообщений имени и аватара нет никогда.
           final showHeader = _breaksGroup(prev, msg);
           final isLastInGroup =
               next == null || _breaksGroup(msg, next);
 
-          // Служебное уведомление платы — строкой-логом.
+          // Служебное уведомление платы — центрированной плашкой
+          // (`SystemLine` с `decoration` и `innerPadding`).
           if (msg.isSystem) {
             return _Appear(
               key: ObjectKey(msg),
@@ -575,8 +569,8 @@ class _AppearState extends State<_Appear> with SingleTickerProviderStateMixin {
   }
 }
 
-/// Пузырь сообщения. У последнего в группе один угол прямой —
-/// «хвостик» группы, как в мессенджерах.
+/// Пузырь сообщения. У последнего в группе один угол менее скруглён
+/// (радиус 4.0 против 16.0) — «хвостик» группы, как в мессенджерах.
 class _Bubble extends StatelessWidget {
   const _Bubble({
     required this.msg,

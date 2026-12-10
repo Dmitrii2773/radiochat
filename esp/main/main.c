@@ -69,7 +69,7 @@ static bool s_slot_filled[RX_MAX_BLOCKS];
 static uint8_t s_cur_seq = 0;
 static uint8_t s_cur_total = 0;
 static uint32_t s_blocks_received = 0;  /* уникальных блоков текущего seq */
-static uint32_t s_assembly_dropped = 0; /* кадров с CRC FAIL за время сборки */
+static uint32_t s_assembly_dropped = 0; /* отброшенных при сборке кадров (CRC FAIL и BAD HEADER); кадры вне сборки не считаются */
 static bool s_assembling = false;
 
 static void rx_assembly_reset(void) {
@@ -88,7 +88,7 @@ static void rx_assembly_start(uint8_t seq, uint8_t total) {
 }
 
 /* Завершает сборку текущего seq: полное сообщение уходит в чат, неполное —
-   только служебным уведомлением. Тело в UART не печатается (см. AGENTS.md). */
+   только служебным уведомлением. Тело в UART не печатается. */
 static void rx_assembly_finish(void) {
     if (!s_assembling) {
         return;
@@ -138,7 +138,7 @@ static void rx_assembly_finish(void) {
 
     /* Генерируем id для сообщения, принятого с эфира: клиент
        ожидает кадр Remote:<id>:<text>. Префикс 'r' отличает id от
-       счётчика HTTP-сообщений в wifi_link.c. Копируем ровно assembly_len
+       счётчика HTTP-сообщений в wifi_http.c:230. Копируем ровно assembly_len
        байт, чтобы встроенный '\0' в payload не обрезал broadcast. */
     static uint32_t rx_msg_id = 0;
     char id_buf[16];
@@ -239,7 +239,7 @@ static void tx_send_message(const tx_queue_item_t *item) {
     /* Эхо клиентам — при старте первого блока, а не после последнего:
        если передача оборвётся посередине, delivered уже будет выставлен.
        При таймауте BCL сюда не доходим: клиент получает "failed"
-       по echoTimeout и System-уведомление "Канал занят". */
+       по echoTimeout и System-уведомление "Канал занят, сообщение не отправлено". */
     if (item->echo_text) {
         wifi_link_broadcast(item->from, item->echo_text);
     }
@@ -568,8 +568,9 @@ void app_main(void) {
     }
     ESP_ERROR_CHECK(ret);
 
-    /* Build the shared NCO table before any task can touch the decoder:
-     * a lazy init inside rx_task would race with a second decoder user. */
+    /* Build the shared NCO table before any task can touch the decoder.
+     * (A lazy init would not race: CAS 0→1 + spin-wait to state 2,
+     * see afsk_decoder.c:96-99.) */
     afsk_decoder_tables_init();
 
     tx_ad9851_init();

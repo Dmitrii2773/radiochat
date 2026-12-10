@@ -71,7 +71,6 @@ void client_set_name(int fd, const char *name) {
     xSemaphoreGive(s_ws_mutex);
 }
 
-// Копирует имя клиента в out. Возвращает false, если setName: не приходил
 bool client_get_name(int fd, char *out, size_t out_size) {
     bool found = false;
 

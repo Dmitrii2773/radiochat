@@ -122,7 +122,7 @@ static esp_err_t send_post_handler(httpd_req_t *req) {
     esp_err_t result = ESP_FAIL;
     char from[64] = {0};
 
-    // Оба буфера в куче: стек задачи httpd всего несколько килобайт
+    // Три буфера в куче (body, text, id_text): стек задачи httpd всего несколько килобайт
     char *body = (char *)malloc(POST_BUF_SIZE);
     char *text = (char *)calloc(1, POST_BUF_SIZE);
     char *id_text = (char *)malloc(POST_BUF_SIZE + 32);
@@ -149,7 +149,7 @@ static esp_err_t send_post_handler(httpd_req_t *req) {
         if (ret <= 0) {
             break;
         }
-        timeouts = 0;  // пришли данные: клиент жив, счётчик подряд идущих таймаутов сбрасываем
+        timeouts = 0;
         total += ret;
     }
     body[total] = '\0';

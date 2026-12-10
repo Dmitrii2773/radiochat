@@ -15,7 +15,6 @@ enum AppDesign {
 
   const AppDesign(this.label);
 
-  /// Название в списке выбора.
   final String label;
 
   static const AppDesign defaultDesign = AppDesign.efir;

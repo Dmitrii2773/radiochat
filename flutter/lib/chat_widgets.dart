@@ -182,7 +182,6 @@ class HeaderIconButton extends StatelessWidget {
   }
 }
 
-/// Кнопка звука в шапке: колокольчик вкл/выкл.
 class SoundButton extends StatelessWidget {
   const SoundButton({
     super.key,
@@ -212,8 +211,8 @@ class SoundButton extends StatelessWidget {
 }
 
 /// Плашка окна на Linux: «Radiochat Core» + свернуть/закрыть.
-/// Цвета — параметрами: светлые дизайны берут цвета темы,
-/// «Рация» — свои тёмные.
+/// Цвета — параметрами: «Классика»/«Эфир»/«Минимал» берут цвета
+/// `ColorScheme` и следуют теме, включая тёмную; «Рация» — свои тёмные.
 class LinuxTitleBar extends StatelessWidget {
   const LinuxTitleBar({
     super.key,
@@ -304,7 +303,8 @@ class StatusDot extends StatelessWidget {
   }
 }
 
-/// Заголовок шапки: точка статуса + «Радиочат» + «УПТС-РК1 • IP».
+/// Заголовок шапки: точка статуса + «Радиочат» + «УПТС-РК1»
+/// (при известном IP — «УПТС-РК1 • IP»).
 /// «Классика» заголовок не использует: у неё название по центру.
 class ChatHeaderTitle extends StatelessWidget {
   const ChatHeaderTitle({
@@ -359,9 +359,11 @@ class ChatHeaderTitle extends StatelessWidget {
 // ============================
 
 /// Текст и цвет статуса подключения по состоянию контроллера.
-/// Тексты одинаковые во всех дизайнах, цвета — параметрами:
-/// «Эфир» берёт тёмные оттенки на светлой теме, остальные — голые
-/// Colors.red/orange/green. «Классика» дополнительно передаёт
+/// Текст `connected` («Подключено к УПТС-РК1») — только в «Классике»;
+/// в остальных дизайнах при связи показывается свой текст канала,
+/// а `status.text` используется только когда связи нет. Цвета —
+/// параметрами: «Эфир» берёт тёмные оттенки на светлой теме, остальные —
+/// голые Colors.red/orange/green. «Классика» дополнительно передаёт
 /// [connectedBusyText]/[connectedBusyColor]: при занятом канале
 /// у неё «Канал занят» вместо «Подключено к УПТС-РК1».
 ({String text, Color color}) connectionStatusLabel(
@@ -396,8 +398,10 @@ class ChatHeaderTitle extends StatelessWidget {
   }
 }
 
-/// Кнопка «Подключить» при отсутствии связи: спиннер, пока идёт
-/// попытка подключения. Цвет — параметром, рамка — флагом [side].
+/// Кнопка «Подключить» при отсутствии связи: спиннер, пока
+/// `controller.isBusy` — то есть и при подключении, и при отключении
+/// (`isBusy => _isConnecting || _isDisconnecting`). Цвет — параметром,
+/// рамка — флагом [side].
 class ReconnectButton extends StatelessWidget {
   const ReconnectButton({
     super.key,
@@ -439,7 +443,6 @@ class ReconnectButton extends StatelessWidget {
   }
 }
 
-/// Предупреждение «Уведомления запрещены: в фоне сообщения не видны».
 class NotificationsDeniedWarning extends StatelessWidget {
   const NotificationsDeniedWarning({
     super.key,
@@ -460,8 +463,11 @@ class NotificationsDeniedWarning extends StatelessWidget {
   }
 }
 
-/// Полоса канала: точка, текст канала/статуса, имя, WiFi,
-/// предупреждение про уведомления, кнопка «Подключить».
+/// Полоса канала: обязательно — точка и текст канала/статуса;
+/// условно — имя (только `isConnected && showMyName`), WiFi
+/// (только при непустом `wifiText`), предупреждение про уведомления
+/// (только при `notificationsDenied`), кнопка «Подключить»
+/// (только при `error`/`disconnected`).
 ///
 /// Это обобщение полосы «Эфира»: «Рация» и «Минимал» пользуются
 /// той же разметкой со своими цветами, текстами и отступами.
@@ -669,7 +675,8 @@ class MessageComposer extends StatelessWidget {
 
 /// Иконка статуса доставки своего сообщения.
 /// [deliveredIcon]: «Эфир» и «Классика» — done, «Минимал» — done_all.
-/// «Рация» иконку не использует: у неё текстовые галочки в строке лога.
+/// «Рация» иконку не использует: статусы — текстовыми знаками
+/// в строке лога (для неудачной отправки — « ✕» красным, а не галочка).
 class StatusIcon extends StatelessWidget {
   const StatusIcon({
     super.key,
@@ -714,7 +721,8 @@ class StatusIcon extends StatelessWidget {
 
 /// Разделитель дней: центрированная подпись, опционально плашкой
 /// ([decoration] + [innerPadding] — «Эфир») или капсом ([uppercase] —
-/// «Рация»). Внешний отступ — [padding]: «Эфир» 6/4, остальные 8/6.
+/// «Рация»). Внешний отступ — [padding]: «Эфир» 6/4, остальные
+/// (кроме «Классики», которая `DayDivider` не использует) — 8/6.
 class DayDivider extends StatelessWidget {
   const DayDivider({
     super.key,
@@ -791,8 +799,9 @@ class SystemLine extends StatelessWidget {
 }
 
 /// Пустое состояние списка: иконка, заголовок, опционально подзаголовок.
-/// «Классика» обе строки передаёт одним [title] с «\n», остальные —
-/// заголовок и подзаголовок раздельно.
+/// «Классика» обе строки передаёт одним [title] с «\n», «Минимал» —
+/// только [title]; заголовок и подзаголовок раздельно —
+/// у остальных дизайнов.
 class EmptyChatState extends StatelessWidget {
   const EmptyChatState({
     super.key,
@@ -843,7 +852,7 @@ class EmptyChatState extends StatelessWidget {
 }
 
 /// Перевёрнутый список сообщений с пустым состоянием.
-/// Вычисляет сбой дня ([dayChanged] через [isSameDay]) и отдаёт
+/// Вычисляет смену дня ([dayChanged] через [isSameDay]) и отдаёт
 /// отрисовку строки в [itemBuilder]: (сообщение, предыдущее,
 /// сменился ли день). «Эфир» список не использует: там свой
 /// _MessageList с группировкой и анимацией появления.

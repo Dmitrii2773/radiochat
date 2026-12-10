@@ -4,7 +4,6 @@ import 'package:json5/json5.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'svg_icon.dart';
 
-/// Элемент инструкции с заголовком и текстом.
 class ManualItem {
   final String title;
   final String text;
@@ -22,7 +21,7 @@ class ManualItem {
   }
 }
 
-/// Содержимое окна «О приложении», загружаемое из assets/info.json.
+/// Содержимое окна «О приложении», загружаемое из assets/info.json5.
 class AppInfo {
   final String title;
   final List<String> credits;
@@ -59,7 +58,7 @@ class AppInfo {
   }
 }
 
-/// Кнопка «i» (жирный курсив) для leading в AppBar.
+/// Кнопка «i» (SVG-иконка) для leading в AppBar.
 class InfoButton extends StatelessWidget {
   final Color color;
 

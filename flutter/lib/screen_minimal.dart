@@ -9,8 +9,6 @@ class MinimalScreen extends StatefulWidget {
   final bool isLinux;
   final ChatControllerContract Function()? controllerFactory;
 
-  /// Общий контроллер и черновик из [ChatHome]: переживают смену дизайна.
-  /// Если заданы, экран их не инициализирует и не уничтожает.
   final ChatControllerContract? sharedController;
   final TextEditingController? sharedDraft;
 
@@ -105,8 +103,9 @@ class _MinimalScreenState extends State<MinimalScreen>
     );
   }
 
-  /// Маленькая круглая контурная кнопка отправки: при занятом канале
-  /// или без связи неактивна и серая.
+  /// Маленькая круглая контурная кнопка отправки: неактивна только
+  /// без связи (`onTap: isConnected ? send : null`); при занятом
+  /// канале активна, `enabled` управляет только цветом.
   Widget _buildSendButton(ColorScheme scheme) {
     final channelBusy = controller.channelBusy;
     final isConnected = controller.isConnected;
@@ -144,9 +143,6 @@ class _MinimalScreenState extends State<MinimalScreen>
       handleMenuAction(context, action,
           onRename: showChangeNameDialog, onExit: confirmExit);
 
-  // ============================
-  // Actions
-  // ============================
 
   // ============================
   // Build
@@ -168,8 +164,9 @@ class _MinimalScreenState extends State<MinimalScreen>
     );
     final statusColor = status.color;
 
-    // Строка статуса: при связи — только СВОБОДЕН/ЗАНЯТ. Без частоты
-    // и без номера канала: канал один, а частоту приложение не знает.
+    // Строка статуса: при связи — «Канал занят» / «Канал свободен».
+    // Без частоты и без номера канала: канал один, а частоту
+    // приложение не знает.
     final channelBusy = controller.channelBusy;
     final isChannelState =
         controller.connectionStatus == ConnectionStatus.connected;

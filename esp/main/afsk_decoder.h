@@ -35,7 +35,7 @@ typedef struct {
     int start_dropout;       /* consecutive unusable bits while awaiting START */
     int preamble_glitches;   /* bad bits seen in the current preamble          */
     int preamble_best;       /* highest preamble score reached, for diagnostics */
-    uint32_t frames_aborted; /* frames lost before a byte was ever decoded     */
+    uint32_t frames_aborted; /* frames aborted: before any byte was decoded, or mid-frame (payload overflow, up to 254 bytes decoded; truncated frame, up to 2 CRC bytes decoded) */
     uint8_t current_byte;
     uint8_t rx_buffer[MAX_MESSAGE_LEN];
     uint8_t rx_index;

@@ -36,7 +36,6 @@ enum AppColor {
   /// Тема: по системе для цветов радуги, фиксированная для белого/чёрного.
   final ThemeMode themeMode;
 
-  /// Цвет шапки.
   Color get barColor => _barColor ?? swatch[900]!;
 
   /// Фон экрана для белого/чёрного; null — по теме.

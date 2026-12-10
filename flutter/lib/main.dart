@@ -102,7 +102,6 @@ class MyApp extends StatelessWidget {
       darkTheme: ThemeData(
         brightness: Brightness.dark,
         // Чёрный AppColor — чисто чёрный фон, иначе 0xFF121212.
-        // «Рация» тёмная всегда: фон 0xFF16181C независимо от цвета.
         scaffoldBackgroundColor: appDesign == AppDesign.racia
             ? const Color(0xFF16181C)
             : (appColor.background ?? const Color(0xFF121212)),
@@ -117,8 +116,8 @@ class MyApp extends StatelessWidget {
         ),
       ),
 
-      // Автоматически переключается в зависимости от системы
-      themeMode: appColor.themeMode, // было ThemeMode.system
+      // Тема следует системе только для 7 цветов радуги; белый и чёрный фиксируют тему.
+      themeMode: appColor.themeMode,
 
       // Для десктопа – стильные скроллбары
       builder: (context, child) {

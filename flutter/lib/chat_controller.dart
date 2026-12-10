@@ -130,7 +130,9 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
   bool get hasPendingEcho => _store.hasPendingEcho;
 
   /// Канал занят (плата отклонила отправку): полоса канала показывает
-  /// «ЗАНЯТ», а кнопка отправки неактивна, пока флаг не снимется сам.
+  /// «ЗАНЯТ». Кнопка отправки при этом активна; отправка отклоняется
+  /// guard'ом в приложении. Флаг снимается досрочно при разрыве
+  /// соединения и при выключении BCL.
   @override
   bool get channelBusy => _channelBusy;
 
@@ -653,7 +655,11 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
         if (frame.isChannelBusy) {
           // Плата отклонила первое ожидающее сообщение (очередь TX
           // разбирается по порядку): помечаем сразу, не дожидаясь
-          // таймаута эха.
+          // таймаута эха. Верно только при одном активном отправителе:
+          // уведомление «Канал занят» рассылается всем клиентам, а
+          // TX-очередь общая — при нескольких отправителях каждый
+          // пометит неудачным своё первое ожидающее, хотя отброшен
+          // был только головной элемент очереди одного отправителя.
           _store.failFirstPending();
           _markChannelBusy();
         } else if (frame.isTxQueueFull) {

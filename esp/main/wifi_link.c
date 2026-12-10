@@ -31,8 +31,10 @@ char s_ssid[33] = {0};
 // К префиксу добавляются последние два байта MAC точки доступа:
 // так несколько плат рядом не дают одинаковый SSID
 #define WIFI_SSID_PREFIX "AFSK-TRX-"
-// Пароль точки доступа задаётся в menuconfig (AFSK Wi-Fi Access Point),
-// чтобы он не лежал в исходниках и не был одинаковым на всех платах
+// Пароль точки доступа можно переопределить в menuconfig
+// (AFSK Wi-Fi Access Point); по умолчанию — "afsk12345"
+// (Kconfig.projbuild, config AFSK_AP_PASSWORD), из коробки
+// одинаковый на всех платах
 #define WIFI_PASS CONFIG_AFSK_AP_PASSWORD
 #define WIFI_CHANNEL 1
 #define WIFI_MAX_STA 4

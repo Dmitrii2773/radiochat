@@ -22,8 +22,6 @@ class RaciaScreen extends StatefulWidget {
   final bool isLinux;
   final ChatControllerContract Function()? controllerFactory;
 
-  /// Общий контроллер и черновик из [ChatHome]: переживают смену дизайна.
-  /// Если заданы, экран их не инициализирует и не уничтожает.
   final ChatControllerContract? sharedController;
   final TextEditingController? sharedDraft;
 
@@ -75,7 +73,8 @@ class _RaciaScreenState extends State<RaciaScreen>
   // UI helpers
   // ============================
 
-  /// Статус доставки своего сообщения — текстовыми галочками в строке лога.
+  /// Статус доставки своего сообщения — текстовыми знаками в строке лога:
+  /// отправляется — « ✓», доставлено — « ✓✓», не доставлено — « ✕» красным.
   TextSpan _buildStatusSuffix(Message msg) {
     switch (msg.status) {
       case MessageStatus.sending:
@@ -191,9 +190,6 @@ class _RaciaScreenState extends State<RaciaScreen>
       handleMenuAction(context, action,
           onRename: showChangeNameDialog, onExit: confirmExit);
 
-  // ============================
-  // Actions
-  // ============================
 
   // ============================
   // Build
@@ -398,10 +394,6 @@ class _RaciaScreenState extends State<RaciaScreen>
                       horizontal: 14,
                       vertical: 12,
                     ),
-                    // Суффикс Flutter показывает только когда «всплывает»
-                    // подпись поля, а подписи у поля нет и пустое
-                    // неактивное поле не всплывает никогда — без этого
-                    // суффикс остаётся с прозрачностью 0 и не виден.
                     floatingLabelBehavior:
                         FloatingLabelBehavior.always,
                     suffix: ValueListenableBuilder<TextEditingValue>(

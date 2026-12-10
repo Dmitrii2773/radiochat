@@ -32,7 +32,7 @@ _Static_assert(CONFIG_PIN_FQ_UD < 32 && CONFIG_PIN_W_CLK < 32 &&
 #define PTT_ACTIVE_LEVEL 1 /* level that keys the radio */
 
 /* One block must fit in the ring with a free slot to spare, otherwise
- * afsk_serialize_block() would drop bits (a truncated frame on the air). */
+ * afsk_serialize_block_ring() would drop bits (a truncated frame on the air). */
 #define TX_BIT_BUFFER_SIZE 4096
 _Static_assert(TX_BIT_BUFFER_SIZE > BLOCK_BITS + 1,
                "TX_BIT_BUFFER_SIZE must hold a full block: raise it after "

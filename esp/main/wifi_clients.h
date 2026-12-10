@@ -13,6 +13,6 @@ bool client_get_name(int fd, char *out, size_t out_size);
 void client_forget(int fd);
 bool client_check_rate(int fd, uint32_t now_ms);
 
-// Имя без ':' (разделитель кадра), не "System" и не префикс служебного
-// кадра (hist/ping/pong): иначе клиент смог бы подделать служебные кадры
+// Имя без ':' (разделитель кадра), не с префиксом "System" и не
+// равное hist/ping/pong: иначе клиент смог бы подделать служебные кадры
 bool name_is_valid(const char *name);
