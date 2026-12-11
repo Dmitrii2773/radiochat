@@ -47,7 +47,7 @@ PC817, кабель Kenwood). Схема — в папке `hardware/` (исхо
 | `radiochat-privacy/` | Политика конфиденциальности для магазинов приложений |
 | `hardware/` | Схема УПТС-РК1 v1.0: исходник KiCad и PDF для просмотра |
 
-Лицензия — PolyForm Noncommercial 1.0.0, см. `LICENSE`.
+Код — PolyForm Noncommercial 1.0.0 (см. LICENSE). Схема и документация — CC BY-NC-SA 4.0 (см. hardware/LICENSE). Коммерческое использование запрещено без отдельного разрешения автора.
 
 ## Как это работает
 
