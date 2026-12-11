@@ -3,6 +3,11 @@ CONFIG_COMPILER_OPTIMIZATION_PERF=y
 CONFIG_HTTPD_WS_SUPPORT=y
 CONFIG_LWIP_MAX_SOCKETS=16
 
+# GPTimer ISR (AFSK TX bit timing) is IRAM_ATTR and calls gptimer_stop()
+# from the ISR; it must keep running while the flash cache is off (NVS writes).
+CONFIG_GPTIMER_ISR_IRAM_SAFE=y
+CONFIG_GPTIMER_CTRL_FUNC_IN_IRAM=y
+
 # GPIO layout of the ESP32-WROOM stand (see main/Kconfig.projbuild).
 # For ESP32-S3 the same symbols are overridden in sdkconfig.defaults.esp32s3.
 CONFIG_PIN_FQ_UD=18
