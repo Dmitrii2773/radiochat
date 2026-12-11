@@ -40,6 +40,10 @@ android {
     }
 
     signingConfigs {
+        getByName("debug") {
+            enableV1Signing = true
+            enableV2Signing = true
+        }
         if (hasReleaseKeystore) {
             create("release") {
                 storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
@@ -52,6 +56,12 @@ android {
 
     buildTypes {
         release {
+            // R8 ломает WorkManager: без keep-правил release падает на старте
+            // (WorkDatabase_Impl вырезается, Room грузит его через reflection).
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             signingConfig = if (hasReleaseKeystore) {
                 signingConfigs.getByName("release")
             } else {

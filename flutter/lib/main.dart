@@ -3,7 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'dart:io' show Platform;
 import 'package:window_manager/window_manager.dart';
 import 'app_color.dart';
-import 'screen_pro.dart';
+import 'app_design.dart';
+import 'chat_home.dart';
 import 'dart:async';
 
 void main() {
@@ -12,6 +13,7 @@ void main() {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
     await AppColor.load();
+    await AppDesign.load();
 
     // Глобальная обработка ошибок Flutter
     FlutterError.onError = (details) {
@@ -60,56 +62,73 @@ class MyApp extends StatelessWidget {
 
     return ValueListenableBuilder<AppColor>(
       valueListenable: AppColor.current,
-      builder: (context, appColor, _) => MaterialApp(
-        title: 'Radiochat Core',
-        debugShowCheckedModeBanner: false,
-        locale: const Locale('ru'),
-        supportedLocales: const [Locale('ru')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: ChatScreen(isLinux: isLinux),
-
-        // Светлая тема
-        theme: ThemeData(
-          brightness: Brightness.light,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: appColor.swatch,
-            brightness: Brightness.light,
-          ),
-          useMaterial3: true,
-          appBarTheme: const AppBarTheme(
-            centerTitle: true,
-            elevation: 2,
-          ),
-        ),
-
-        // Тёмная тема
-        darkTheme: ThemeData(
-          brightness: Brightness.dark,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: appColor.swatch,
-            brightness: Brightness.dark,
-          ),
-          useMaterial3: true,
-          appBarTheme: const AppBarTheme(
-            centerTitle: true,
-            elevation: 2,
-          ),
-        ),
-
-        // Автоматически переключается в зависимости от системы
-        themeMode: appColor.themeMode, // было ThemeMode.system
-
-        // Для десктопа – стильные скроллбары
-        builder: (context, child) {
-          return ScrollConfiguration(
-            behavior: ScrollConfiguration.of(context).copyWith(
-              scrollbars:
-                  Platform.isLinux || Platform.isWindows || Platform.isMacOS,
-            ),
-            child: child!,
-          );
-        },
+      builder: (context, appColor, _) => ValueListenableBuilder<AppDesign>(
+        valueListenable: AppDesign.current,
+        builder: (context, appDesign, _) =>
+            _buildApp(appColor, appDesign, isLinux),
       ),
+    );
+  }
+
+  Widget _buildApp(AppColor appColor, AppDesign appDesign, bool isLinux) {
+    return MaterialApp(
+      title: 'Radiochat Core',
+      debugShowCheckedModeBanner: false,
+      locale: const Locale('ru'),
+      supportedLocales: const [Locale('ru')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      home: ChatHome(design: appDesign, isLinux: isLinux),
+
+      // Светлая тема
+      theme: ThemeData(
+        brightness: Brightness.light,
+        // Белый AppColor — чисто белый фон, иначе по теме (null).
+        // «Рация» тёмная всегда: фон 0xFF16181C независимо от цвета.
+        scaffoldBackgroundColor: appDesign == AppDesign.racia
+            ? const Color(0xFF16181C)
+            : appColor.background,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: appColor.swatch,
+          brightness: Brightness.light,
+        ),
+        useMaterial3: true,
+        appBarTheme: const AppBarTheme(
+          centerTitle: true,
+          elevation: 2,
+        ),
+      ),
+
+      // Тёмная тема
+      darkTheme: ThemeData(
+        brightness: Brightness.dark,
+        // Чёрный AppColor — чисто чёрный фон, иначе 0xFF121212.
+        scaffoldBackgroundColor: appDesign == AppDesign.racia
+            ? const Color(0xFF16181C)
+            : (appColor.background ?? const Color(0xFF121212)),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: appColor.swatch,
+          brightness: Brightness.dark,
+        ),
+        useMaterial3: true,
+        appBarTheme: const AppBarTheme(
+          centerTitle: true,
+          elevation: 2,
+        ),
+      ),
+
+      // Тема следует системе только для 7 цветов радуги; белый и чёрный фиксируют тему.
+      themeMode: appColor.themeMode,
+
+      // Для десктопа – стильные скроллбары
+      builder: (context, child) {
+        return ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(
+            scrollbars:
+                Platform.isLinux || Platform.isWindows || Platform.isMacOS,
+          ),
+          child: child!,
+        );
+      },
     );
   }
 }

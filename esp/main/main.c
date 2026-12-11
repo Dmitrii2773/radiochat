@@ -69,7 +69,7 @@ static bool s_slot_filled[RX_MAX_BLOCKS];
 static uint8_t s_cur_seq = 0;
 static uint8_t s_cur_total = 0;
 static uint32_t s_blocks_received = 0;  /* уникальных блоков текущего seq */
-static uint32_t s_assembly_dropped = 0; /* кадров с CRC FAIL за время сборки */
+static uint32_t s_assembly_dropped = 0; /* отброшенных при сборке кадров (CRC FAIL и BAD HEADER); кадры вне сборки не считаются */
 static bool s_assembling = false;
 
 static void rx_assembly_reset(void) {
@@ -88,7 +88,7 @@ static void rx_assembly_start(uint8_t seq, uint8_t total) {
 }
 
 /* Завершает сборку текущего seq: полное сообщение уходит в чат, неполное —
-   только служебным уведомлением. Тело в UART не печатается (см. AGENTS.md). */
+   только служебным уведомлением. Тело в UART не печатается. */
 static void rx_assembly_finish(void) {
     if (!s_assembling) {
         return;
@@ -138,8 +138,11 @@ static void rx_assembly_finish(void) {
 
     /* Генерируем id для сообщения, принятого с эфира: клиент
        ожидает кадр Remote:<id>:<text>. Префикс 'r' отличает id от
-       счётчика HTTP-сообщений в wifi_link.c. Копируем ровно assembly_len
-       байт, чтобы встроенный '\0' в payload не обрезал broadcast. */
+       счётчика HTTP-сообщений (post_id в wifi_http.c). Копируем ровно assembly_len
+       байт — но это сохраняет их лишь до вызова broadcast: длины там
+       считаются через strlen (wifi_link_broadcast) и strlcpy
+       (history_add), поэтому встроенный '\0' в payload всё равно
+       обрезает рассылку. */
     static uint32_t rx_msg_id = 0;
     char id_buf[16];
     snprintf(id_buf, sizeof(id_buf), "r%lx", (unsigned long)++rx_msg_id);
@@ -185,7 +188,9 @@ static void tx_send_message(const tx_queue_item_t *item) {
     }
 
     /* CRC32 всего сообщения печатается и здесь, и приёмником в FULL MESSAGE:
-       тест сверяет содержимое, не печатая тело из rx_task */
+       тест сверяет содержимое, не печатая тело из rx_task — в тихой сборке;
+       при AFSK_VERBOSE rx_task тоже печатает тело каждого блока
+       (блок «[RX] --- Text ---» ниже в этом же файле) */
     static uint8_t tx_seq = 0;
     afsk_block_hdr_t hdr = {.seq = tx_seq++, .block_no = 0, .total = (uint8_t)blocks};
     uint32_t crc = esp_rom_crc32_le(0, (const uint8_t *)text, len);
@@ -239,7 +244,7 @@ static void tx_send_message(const tx_queue_item_t *item) {
     /* Эхо клиентам — при старте первого блока, а не после последнего:
        если передача оборвётся посередине, delivered уже будет выставлен.
        При таймауте BCL сюда не доходим: клиент получает "failed"
-       по echoTimeout и System-уведомление "Канал занят". */
+       по echoTimeout и System-уведомление "Канал занят, сообщение не отправлено". */
     if (item->echo_text) {
         wifi_link_broadcast(item->from, item->echo_text);
     }
@@ -568,8 +573,10 @@ void app_main(void) {
     }
     ESP_ERROR_CHECK(ret);
 
-    /* Build the shared NCO table before any task can touch the decoder:
-     * a lazy init inside rx_task would race with a second decoder user. */
+    /* Build the shared NCO table before any task can touch the decoder.
+     * (A lazy init would not race: CAS 0→1 + spin-wait to state 2,
+     * see afsk_decoder_tables_init() in afsk_decoder.c and the comment
+     * above it about thread safety.) */
     afsk_decoder_tables_init();
 
     tx_ad9851_init();

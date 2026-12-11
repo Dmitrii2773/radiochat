@@ -20,7 +20,8 @@
 
 /* afsk_utf8_block_len() keeps multi-byte characters whole by shortening the
  * block; a block that cannot hold the longest UTF-8 sequence leaves it no
- * choice but to split one, so the payload has to be at least 4 bytes. */
+ * choice but to split one, so MAX_BLOCK_LEN must hold the longest UTF-8
+ * character (4 bytes). */
 _Static_assert(MAX_BLOCK_LEN >= 4,
                "MAX_BLOCK_LEN must hold the longest UTF-8 character (4 bytes), "
                "or afsk_utf8_block_len() splits it across blocks");
@@ -84,14 +85,17 @@ _Static_assert(BCL_HOLD_MS > BLOCK_GAP_MS,
  * the bit ring: the whole block on the air plus PTT lead/tail, plus 50% and
  * half a second of margin for clock tolerance. A timeout shorter than the
  * block itself releases the transmitter mid-transmission and the next block
- * is silently dropped, which is why this is computed, not a constant. */
+ * is dropped (with ESP_LOGW warnings in wait_idle(), send_block() and
+ * the "Failed to send block" path in main.c), which is why this is computed, not a constant. */
 #define TX_IDLE_TIMEOUT_MS (BLOCK_AIR_MS + BLOCK_AIR_MS / 2 + PTT_OVERHEAD_MS + 500)
 
 /* Diagnostic chatter: preamble progress, idle level meter, per-block RX
- * report, full WS frame and TX block text. 0 gives a quiet log with CRC
- * failures and assembled-message headers only. Comes from menuconfig
- * (CONFIG_AFSK_VERBOSE_LOG, see sdkconfig.defaults.release); a -DAFSK_VERBOSE=N
- * compiler flag overrides it. */
+ * report, full WS frame and TX block text. 0 disables only this verbose
+ * chatter: unconditional ESP_LOGI calls (e.g. in main.c) still print.
+ * Comes from menuconfig (CONFIG_AFSK_VERBOSE_LOG, see
+ * sdkconfig.defaults.release); verbose is on by default (default y),
+ * so a quiet build is not the default. A -DAFSK_VERBOSE=N compiler
+ * flag overrides it. */
 #ifndef AFSK_VERBOSE
 #ifdef CONFIG_AFSK_VERBOSE_LOG
 #define AFSK_VERBOSE 1

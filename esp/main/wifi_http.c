@@ -122,7 +122,7 @@ static esp_err_t send_post_handler(httpd_req_t *req) {
     esp_err_t result = ESP_FAIL;
     char from[64] = {0};
 
-    // Оба буфера в куче: стек задачи httpd всего несколько килобайт
+    // Три буфера в куче (body, text, id_text): стек задачи httpd всего несколько килобайт
     char *body = (char *)malloc(POST_BUF_SIZE);
     char *text = (char *)calloc(1, POST_BUF_SIZE);
     char *id_text = (char *)malloc(POST_BUF_SIZE + 32);
@@ -149,7 +149,7 @@ static esp_err_t send_post_handler(httpd_req_t *req) {
         if (ret <= 0) {
             break;
         }
-        timeouts = 0;  // пришли данные: клиент жив, счётчик подряд идущих таймаутов сбрасываем
+        timeouts = 0;
         total += ret;
     }
     body[total] = '\0';
@@ -190,7 +190,8 @@ static esp_err_t send_post_handler(httpd_req_t *req) {
         goto cleanup;
     }
 
-    // BCL-команды: точное совпадение, в эфир не уходят, в историю не попадают.
+    // BCL-команды: точное совпадение после отрезания пробелов по краям
+    // (bcl_trim), в эфир не уходят, в историю не попадают.
     // Проверяем до rate limit: команда не сообщение, троттлить её не нужно.
     bcl_cmd_t bcl_cmd = bcl_parse_command(text);
     if (bcl_cmd != BCL_CMD_NONE) {
@@ -254,9 +255,10 @@ static esp_err_t send_post_handler(httpd_req_t *req) {
     snprintf(item.air_text, air_len + 1, "%s: %s", from, text);
     strlcpy(item.from, from, sizeof(item.from));
 
-    // В чат сообщение попадает только после того, как встало в очередь
-    // на передачу, иначе клиент видел бы "отправлено" для того,
-    // что в эфир не ушло
+    // В чат сообщение попадает сразу после постановки в очередь на
+    // передачу (wifi_link_broadcast ниже) — ещё до начала передачи:
+    // при BCL-таймауте или ошибке блока оно отбрасывается уже после
+    // показа. Очередь — ещё не эфир.
     if (xQueueSend(tx_queue, &item, pdMS_TO_TICKS(100)) != pdPASS) {
         free(item.air_text);
         ESP_LOGW(TAG, "TX queue full, POST message dropped");

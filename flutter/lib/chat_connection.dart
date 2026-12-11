@@ -58,7 +58,8 @@ class ChatConnection {
   final Duration closeTimeout;
   final Duration cancelTimeout;
 
-  /// Пришёл кадр из эфира.
+  /// Пришёл кадр от платы по WebSocket (эхо, история, `System:`-уведомления,
+  /// локальный чат — «из эфира» лишь один из источников).
   void Function(String frame)? onFrame;
 
   /// Изменились [status] или [lastError] — самое время перерисовать UI.
@@ -109,8 +110,9 @@ class ChatConnection {
       // ready может висеть до системного TCP-таймаута
       await socket.ready.timeout(handshakeTimeout);
 
-      // Пока шло рукопожатие, соединение могли закрыть
-      if (_socket != socket) {
+      // Пока шло рукопожатие, поток мог завершиться. Проверяем и владение
+      // сокетом, и статус: одного совпадения ссылки недостаточно.
+      if (_socket != socket || _status != ConnectionStatus.connecting) {
         throw StateError('Соединение закрыто во время рукопожатия');
       }
 
@@ -124,8 +126,13 @@ class ChatConnection {
       return true;
     } catch (e) {
       debugPrint('Не удалось подключиться: $e');
+      // Не затираем более точную причину, уже установленную обработчиком
+      // обрыва потока во время рукопожатия.
+      final error = _status == ConnectionStatus.error && _lastError.isNotEmpty
+          ? _lastError
+          : 'Не удалось подключиться';
       await _teardown();
-      _setStatus(ConnectionStatus.error, 'Не удалось подключиться');
+      _setStatus(ConnectionStatus.error, error);
       return false;
     } finally {
       _isConnecting = false;
@@ -170,7 +177,8 @@ class ChatConnection {
     }
   }
 
-  /// Возвращает false, если кадр не удалось отдать сокету.
+  /// Возвращает false, если нет сокета, статус не `connected`
+  /// или кадр не удалось отдать сокету.
   bool send(String frame) {
     final socket = _socket;
     if (socket == null || _status != ConnectionStatus.connected) return false;

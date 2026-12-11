@@ -48,7 +48,6 @@ _Static_assert(BLOCK_GAP_MS + PTT_OVERHEAD_MS < SIGNAL_TIMEOUT_MS,
 #define LEVEL_REPORT_MS 5000u
 #endif
 
-/* Preamble progress print interval, in bits. */
 #define PREAMBLE_LOG_EVERY (PREAMBLE_DETECT / 8)
 
 /* Declare the preamble a bit before all its bits are counted: with clock
@@ -70,7 +69,7 @@ _Static_assert(BLOCK_GAP_MS + PTT_OVERHEAD_MS < SIGNAL_TIMEOUT_MS,
 /* Detection lands before the preamble ends, so a long run of mark bits is
  * expected while waiting for START. A dropout in that run is not a reason to
  * discard the frame either - only a sustained one is. */
-#define START_DROPOUT_TOLERANCE 32 /* bits, ~107 ms at 300 baud */
+#define START_DROPOUT_TOLERANCE 32 /* bits, ~160 ms at 200 baud */
 
 #if AFSK_VERBOSE
 #define AFSK_DIAG(fmt, ...) printf(fmt "\n", ##__VA_ARGS__)
@@ -88,7 +87,7 @@ _Static_assert(BLOCK_GAP_MS + PTT_OVERHEAD_MS < SIGNAL_TIMEOUT_MS,
 #define SINE_TABLE_BITS 10
 #define SINE_TABLE_SIZE (1 << SINE_TABLE_BITS) /* 1024 */
 #define SINE_TABLE_MASK (SINE_TABLE_SIZE - 1)
-#define SINE_TABLE_QUARTER (SINE_TABLE_SIZE / 4) /* 90 deg phase shift */
+#define SINE_TABLE_QUARTER (SINE_TABLE_SIZE / 4)
 
 static float sine_table[SINE_TABLE_SIZE];
 static uint32_t sine_table_state = 0; /* 0=empty, 1=building, 2=ready */
@@ -177,8 +176,11 @@ static void reset_frame_state(afsk_decoder_t *dec) {
 }
 
 /* Give up on the frame being acquired and go back to hunting for a preamble.
- * Every abort is reported: a block lost here never reaches the CRC check, so
- * without this it disappears from the log entirely. */
+ * Every abort is counted (frames_aborted) and reported only in verbose
+ * builds: AFSK_DIAG is a no-op at AFSK_VERBOSE=0, and the counter is
+ * printed only in the verbose stats block in main.c. A block lost
+ * here never reaches the CRC check, so without this it disappears from
+ * the log entirely. */
 static void abort_frame(afsk_decoder_t *dec, const char *reason) {
     (void)reason;
     dec->frames_aborted++;
@@ -236,9 +238,9 @@ static bool process_bit(afsk_decoder_t *dec, bool bit, float max_power,
     case WAITING_FOR_START:
         /* The bit-clock only re-locks on a mark<->space transition, so at
          * the (transition-free) preamble->start boundary the sampling phase
-         * can still land on a trailing preamble mark. Tolerate a few extra
-         * mark bits and wait for the actual START (space) instead of
-         * discarding the frame. */
+         * can still land on a trailing preamble mark. Tolerate up to 640
+         * extra mark bits (3.2 s) and wait for the actual START (space)
+         * instead of discarding the frame. */
         if (usable) {
             dec->start_dropout = 0;
             if (!bit) {

@@ -21,7 +21,7 @@
 #define NETWORK_SOCKET_RESERVE 2
 
 // Кадр длиннее WS_MAX_FRAME_LEN вычитывается и игнорируется: на 200 бод
-// столько данных всё равно уходит в эфир десятки секунд.
+// кадр 1024 байта уходит в эфир ≈ 145 с (21 блок × 6,9 с).
 // Кадр длиннее WS_HARD_MAX_LEN вычитывать не пытаемся — рвём сессию,
 // иначе придётся выделять произвольный объём памяти по запросу клиента.
 #define WS_MAX_FRAME_LEN 1024
@@ -34,14 +34,16 @@
 #define HISTORY_SIZE 20
 #define HISTORY_MAX_LEN (WS_MAX_FRAME_LEN + WS_NAME_MAX + 8)
 
-// Общий минимум между сообщениями одного клиента (WS-кадры и POST /send)
+// Минимум между сообщениями одного WS-клиента; POST /send троттлится
+// глобально одним счётчиком на всех (s_last_post_ms в wifi_http.c)
 #define WS_MIN_MSG_INTERVAL_MS 100
 
 #define WIFI_AP_IP "192.168.4.1"
 
 // Один мьютекс на всё Wi-Fi состояние: слоты клиентов, история и
-// s_last_post. Делить его нельзя: broadcast держит мьютекс и пишет
-// в историю, разделение потребовало бы аудита порядка захвата.
+// s_last_post. Делить его нельзя: wifi_link_broadcast() мьютекс
+// не берёт, его берёт внутри себя history_add() при записи в историю;
+// разделение потребовало бы аудита порядка захвата.
 extern SemaphoreHandle_t s_ws_mutex;
 extern httpd_handle_t s_http_server;
 extern httpd_handle_t s_ws_server;

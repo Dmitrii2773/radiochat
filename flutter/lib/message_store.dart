@@ -12,6 +12,11 @@ class Message {
   final DateTime timestamp;
   MessageStatus status;
 
+  /// Служебное уведомление платы ("System:<текст>"): показывается
+  /// центрированной плашкой в «Эфире» и строкой-логом в остальных
+  /// дизайнах, а не пузырём.
+  final bool isSystem;
+
   Message(
     this.id,
     this.from,
@@ -19,6 +24,7 @@ class Message {
     this.isMe, {
     DateTime? timestamp,
     this.status = MessageStatus.delivered,
+    this.isSystem = false,
   }) : timestamp = timestamp ?? DateTime.now();
 }
 
@@ -28,7 +34,8 @@ enum IngestOutcome {
   /// Кадр — эхо нашего сообщения, оно помечено доставленным.
   echoConfirmed,
 
-  /// Повтор из буфера прошивки, в список не добавлен.
+  /// Повтор из буфера прошивки или позднее эхо собственного сообщения,
+  /// чей статус уже не `failed`; в список не добавлен.
   duplicateIgnored,
 
   /// Досланное из буфера сообщение: показывается молча.
@@ -49,18 +56,18 @@ class _PendingEcho {
 
 /// Список сообщений чата и учёт подтверждений.
 ///
-/// Вынесено из ChatScreen: сверка эха, дедупликация истории и статусы
-/// доставки — единственная часть клиента, которую можно проверить без
-/// Wi-Fi, платы и виджетов.
+/// Сверка эха, дедупликация истории и статусы доставки — одна из
+/// тестируемых без UI частей клиента (protocol / store / connection).
 class MessageStore {
   MessageStore({
     this.maxMessages = 500,
     this.maxPendingEcho = 16,
-    // echoTimeout покрывает ожидание Busy Channel Lockout на прошивке,
-    // поэтому заведомо больше времени передачи одного блока.
-    // Значения продублированы из main/afsk_common.h репозитория esp:
-    // BCL_TIMEOUT_MS=30000, BCL_BACKOFF_MAX_MS=1500, плюс ~7 с на
-    // передачу первого блока (BLOCK_TIME_MS ≈ 6850 мс при 200 бод).
+    // echoTimeout покрывает ожидание BCL на прошивке: до 30 с, пока канал занят (BCL_TIMEOUT_MS),
+    // плюс случайная пауза до 1,5 с (BCL_BACKOFF_MAX_MS) и шаг опроса ~0,1 с — итого ~31,6 с для
+    // одиночного сообщения. Эхо приходит при старте первого блока (main.c), поэтому время передачи
+    // блока сюда не входит; 38,5 с — это 31,6 с плюс запас ~7 с (≈ один BLOCK_TIME_MS = 6900 мс).
+    // Сообщение, стоящее в очереди TX за другими, может ждать дольше: фиксированный таймаут этот
+    // случай не покрывает.
     this.echoTimeout = const Duration(milliseconds: 38500),
   });
 
@@ -101,6 +108,20 @@ class MessageStore {
   void markFailed(Message message) {
     message.status = MessageStatus.failed;
     _pendingEcho.removeWhere((pending) => pending.message == message);
+  }
+
+  /// Служебное уведомление платы ("System:<текст>"): добавляется в список
+  /// как центрированная плашка в «Эфире» и как строка-лог в остальных
+  /// дизайнах, без звука и уведомления.
+  void addSystem(String text, {DateTime? now}) {
+    _append(Message(
+      echoKeyFor('System', text),
+      'System',
+      text,
+      false,
+      timestamp: now,
+      isSystem: true,
+    ));
   }
 
   IngestOutcome ingest(
@@ -163,6 +184,26 @@ class MessageStore {
       pending.message.status = MessageStatus.failed;
     }
     _pendingEcho.clear();
+    return true;
+  }
+
+  /// Плата отклонила отправку после ожидания BCL: очередь TX на плате
+  /// разбирается по порядку, поэтому отклонено первое ожидающее
+  /// сообщение — то, которое плата пыталась передать. Верно только
+  /// при одном активном отправителе: уведомление broadcast-всем,
+  /// TX-очередь общая (WS, HTTP POST, консоль).
+  bool failFirstPending() {
+    if (_pendingEcho.isEmpty) return false;
+    _pendingEcho.removeAt(0).message.status = MessageStatus.failed;
+    return true;
+  }
+
+  /// Очередь передачи на плате переполнена: отклонён кадр, который
+  /// только что пытались поставить в очередь, — последнее ожидающее
+  /// сообщение.
+  bool failLastPending() {
+    if (_pendingEcho.isEmpty) return false;
+    _pendingEcho.removeLast().message.status = MessageStatus.failed;
     return true;
   }
 

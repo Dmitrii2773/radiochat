@@ -31,7 +31,7 @@ typedef struct {
 } afsk_block_hdr_t;
 
 /* Writes header + text into `out`; returns the frame length or 0 if it does
- * not fit. */
+ * not fit, if `total == 0`, or if `block_no >= total`. */
 size_t afsk_pack_block(uint8_t *out, size_t out_size,
                        const afsk_block_hdr_t *hdr,
                        const uint8_t *text, size_t text_len);

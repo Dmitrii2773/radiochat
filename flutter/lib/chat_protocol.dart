@@ -2,8 +2,8 @@ import 'dart:convert';
 
 /// Разбор и сборка кадров WebSocket-протокола ESP32.
 ///
-/// Логика вынесена из ChatScreen, потому что это единственная часть клиента,
-/// которую можно проверить тестами без Wi-Fi, плагинов и самой платы.
+/// Логика вынесена отдельно, потому что это одна из тестируемых без UI
+/// частей клиента (protocol / store / connection).
 enum IncomingKind {
   /// Пустой или неразбираемый кадр — игнорируем.
   ignore,
@@ -39,6 +39,19 @@ class IncomingFrame {
   /// переподключения. Показывается в чате, но без звука и уведомления.
   final bool isHistory;
 
+  /// Служебное уведомление "Канал занят, сообщение не отправлено":
+  /// плата отклонила отправку после ожидания BCL (см. main.c).
+  final bool isChannelBusy;
+
+  /// Служебное уведомление "Очередь передачи занята, сообщение не
+  /// отправлено": очередь TX на плате переполнена, кадр отклонён сразу.
+  final bool isTxQueueFull;
+
+  /// Служебное уведомление о выключенном BCL: статус «BCL выключен» или
+  /// broadcast «BCL выключен оператором X». Префикс, а не точное
+  /// совпадение: у тоггла есть суффикс с именем оператора.
+  final bool isBclDisabled;
+
   const IncomingFrame._(
     this.kind, {
     this.from = '',
@@ -46,6 +59,9 @@ class IncomingFrame {
     this.text = '',
     this.echoKey = '',
     this.isHistory = false,
+    this.isChannelBusy = false,
+    this.isTxQueueFull = false,
+    this.isBclDisabled = false,
   });
 
   static const IncomingFrame ignored = IncomingFrame._(IncomingKind.ignore);
@@ -53,7 +69,7 @@ class IncomingFrame {
 }
 
 /// Максимальная длина WS-кадра, которую принимает прошивка
-/// (WS_MAX_FRAME_LEN в main/wifi_link.c). Считается в байтах UTF-8,
+/// (WS_MAX_FRAME_LEN в wifi_common.h). Считается в байтах UTF-8,
 /// а не в символах: кириллица занимает по два байта.
 const int kMaxFrameBytes = 1024;
 
@@ -65,17 +81,37 @@ const int kMaxFrameBytes = 1024;
 const String kBclToggleCommand = '/*bcl*/';
 const String kBclStatusCommand = '/*bcl?*/';
 
-/// true, если текст — команда BCL.
+/// Точное совпадение без обрезки пробелов — в отличие от проверки
+/// платы, где сначала `bcl_trim`; живого эффекта нет — оба вызова
+/// сначала делают `trim()`.
 bool isBclCommand(String text) =>
     text == kBclToggleCommand || text == kBclStatusCommand;
 
 /// Префикс, которым прошивка помечает досланные из буфера сообщения
-/// (history_send_to в main/wifi_link.c).
+/// (history_send_to в wifi_history.c).
 const String kHistoryPrefix = 'hist:';
+
+/// Текст уведомления платы об отклонении отправки после ожидания BCL
+/// (wifi_link_notify_all("Канал занят, сообщение не отправлено") в
+/// esp/main/main.c). Сравнивается точно, а не через contains('занят'):
+/// подстрока ловила бы и другие уведомления.
+const String kChannelBusySystemText = 'Канал занят, сообщение не отправлено';
+
+/// Текст уведомления платы о переполнении очереди передачи
+/// (ws_notify в esp/main/wifi_ws.c): кадр отклонён сразу, до попытки
+/// передачи. Отклонённое сообщение — последнее отправленное.
+const String kTxQueueFullSystemText =
+    'Очередь передачи занята, сообщение не отправлено';
+
+/// Префикс уведомлений платы о выключенном BCL: ответ на `/*bcl?*/`
+/// («BCL выключен») и broadcast тоггла («BCL выключен оператором X»,
+/// bcl_apply_command в main/wifi_ws.c). Если BCL выключен, новых
+/// уведомлений о занятом канале не будет — флаг занятости можно снять.
+const String kBclDisabledSystemPrefix = 'BCL выключен';
 
 int _idCounter = 0;
 
-/// Все id — прошивки (`p<hex>`, `r<n>`) и клиента ([generateMessageId]) —
+/// Все id — прошивки (`p<hex>`, `r<hex>`) и клиента ([generateMessageId]) —
 /// состоят только из латинских букв и цифр. Всё остальное между первым и
 /// вторым ':' считается началом legacy-текста.
 final RegExp _idPattern = RegExp(r'^[A-Za-z0-9]{1,32}$');
@@ -105,17 +141,18 @@ String buildMessageFrame(String name, String text, {String? id}) {
 /// Кадр регистрации имени.
 String buildSetNameFrame(String name) => 'setName:$name';
 
-/// Предел имени в прошивке (WS_NAME_MAX в main/wifi_link.c, включая '\0'),
+/// Предел имени в прошивке (WS_NAME_MAX в wifi_common.h, включая '\0'),
 /// в байтах UTF-8: более длинное имя плата молча обрежет.
+/// UI ограничивает имя сильнее — maxNameLength = 7 символов.
 const int kMaxNameBytes = 31;
 
-/// Служебные префиксы кадров платы: такое имя парсер принял бы за
-/// историю или ping, а не за абонента.
+/// Служебные префиксы кадров платы: такие имена запрещены
+/// в name_is_valid() прошивки, иначе их можно было бы подделать.
 const Set<String> kReservedNames = {'hist', 'ping', 'pong'};
 
-/// Те же правила, что name_is_valid() в прошивке: не пустое, без ':',
-/// не начинается с "System" и не из kReservedNames (иначе можно подделать
-/// служебные кадры).
+/// Те же правила, что name_is_valid() в прошивке, плюс ограничение длины
+/// (его в прошивке нет: name_is_valid() длину не проверяет, длинное имя
+/// прошивка молча обрезает через strlcpy).
 /// Возвращает текст ошибки или null.
 String? validateName(String name) {
   if (name.isEmpty) return 'Имя не может быть пустым';
@@ -137,10 +174,9 @@ String echoKeyFor(String name, String text, {String? id}) {
   return '$name:$text';
 }
 
-/// Длина кадра в байтах — прошивка ограничивает именно её.
+/// Прошивка ограничивает именно длину кадра в байтах.
 int frameByteLength(String frame) => utf8.encode(frame).length;
 
-/// Помещается ли сообщение в кадр целиком.
 bool messageFitsFrame(String name, String text, {String? id}) =>
     frameByteLength(buildMessageFrame(name, text, id: id)) <= kMaxFrameBytes;
 
@@ -160,9 +196,13 @@ IncomingFrame parseIncomingFrame(String raw) {
   if (message == 'ping') return IncomingFrame.ping;
 
   if (message.startsWith('System:')) {
+    final text = message.substring(7).trim();
     return IncomingFrame._(
       IncomingKind.system,
-      text: message.substring(7).trim(),
+      text: text,
+      isChannelBusy: text == kChannelBusySystemText,
+      isTxQueueFull: text == kTxQueueFullSystemText,
+      isBclDisabled: text.startsWith(kBclDisabledSystemPrefix),
     );
   }
 
