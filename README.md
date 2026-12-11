@@ -123,7 +123,7 @@ flutter build apk --debug     # для проверки на телефоне
 flutter build apk --release   # production APK, подпись — см. android/SIGNING.md
 ```
 
-Текущая версия — **1.0.2+5** (`flutter/pubspec.yaml`). Перед запуском телефон
+Текущая версия — **1.0.3+6** (`flutter/pubspec.yaml`). Перед запуском телефон
 должен быть подключён к Wi-Fi платы.
 
 ## ⚠️ Важно перед первой передачей: две незакрытые вещи
