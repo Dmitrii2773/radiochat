@@ -11,3 +11,4 @@ sdkconfig.release
 sdkconfig.release.*
 sdkconfig.release.old
 .idea/
+test_host/test_crc16
