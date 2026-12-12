@@ -38,3 +38,13 @@ jobs:
           esp_idf_version: v6.0.1
           target: ${{ matrix.target }}
           path: esp
+      - name: Merge firmware binary
+        run: |
+          pip install --quiet esptool
+          cd esp/build
+          python -m esptool --chip ${{ matrix.target }} merge_bin -o ../merged-binary-${{ matrix.target }}.bin @flash_args
+      - name: Upload firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.target }}
+          path: esp/merged-binary-${{ matrix.target }}.bin
