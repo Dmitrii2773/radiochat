@@ -1,5 +1,7 @@
 # Радиочат
 
+[![CI](https://github.com/Dmitrii2773/radiochat/actions/workflows/ci.yml/badge.svg)](https://github.com/Dmitrii2773/radiochat/actions/workflows/ci.yml)
+
 Простой текст через один радиоканал — без меша, без APRS, без сотовой связи.
 Телефон подключается по Wi-Fi к **УПТС-РК1** — устройству передачи текстовых
 сообщений через радиоканал на базе ESP32. Устройство передаёт сообщение
