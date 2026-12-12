@@ -466,7 +466,7 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
           await _connection.disconnect();
         }
         _currentWifiName = 'Не подключено';
-        _networkHint = 'Подключитесь к WiFi УПТС-РК1';
+        _networkHint = 'Подключитесь к WiFi УПТС‑РК1';
         _notify();
         return;
       }
@@ -548,7 +548,7 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
     try {
       if (!await _bindToWifi()) {
         debugPrint('❌ Не удалось привязаться к Wi-Fi ESP32');
-        _networkHint = 'Подключитесь к WiFi УПТС-РК1';
+        _networkHint = 'Подключитесь к WiFi УПТС‑РК1';
         _notify();
         return;
       }
