@@ -29,7 +29,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [esp32, esp32s3]
+        include:
+          - target: esp32
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.defaults.release
+          - target: esp32s3
+            sdkconfig_defaults: sdkconfig.defaults;sdkconfig.defaults.esp32s3;sdkconfig.defaults.release
     steps:
       - uses: actions/checkout@v4
       - name: Build with ESP-IDF
@@ -38,6 +42,7 @@ jobs:
           esp_idf_version: v6.0.1
           target: ${{ matrix.target }}
           path: esp
+          command: idf.py -DSDKCONFIG_DEFAULTS="${{ matrix.sdkconfig_defaults }}" build
       - name: Merge firmware binary
         run: |
           pip install --quiet esptool
