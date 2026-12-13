@@ -48,7 +48,7 @@ Release-APK подписывается своим ключом из `android/key
 ## Как это работает
 
 ```
-ChatScreen (UI)
+Экраны чата (4 дизайна: Классика, Эфир, Рация, Минимал)
    └─ ChatController         бизнес-логика, опрос сети, уведомления, foreground service
         ├─ ChatConnection    WebSocket-транспорт, статусы, таймауты
         ├─ chat_protocol     сборка/разбор кадров
@@ -58,7 +58,14 @@ ChatScreen (UI)
 | Файл | Назначение |
 |---|---|
 | `lib/main.dart` | Точка входа, тема, `window_manager` для Linux |
-| `lib/screen_pro.dart` | Экран чата, диалоги имени/выхода, lifecycle |
+| `lib/chat_home.dart` | Выбор дизайна, переключение экранов |
+| `lib/app_design.dart` | Дизайны приложения (`AppDesign`), сохранение выбора |
+| `lib/screen_classic.dart` | Дизайн «Классика» |
+| `lib/screen_pro.dart` | Дизайн «Эфир» |
+| `lib/screen_racia.dart` | Дизайн «Рация» (всегда тёмная, лог-строки) |
+| `lib/screen_minimal.dart` | Дизайн «Минимал» |
+| `lib/chat_screen_base.dart` | Общая логика экранов: диалоги имени/выхода, lifecycle |
+| `lib/chat_widgets.dart` | Общие виджеты: шапка, полоса канала, поле ввода, список сообщений |
 | `lib/chat_controller.dart` | Опрос платы, bind к Wi-Fi, отправка, звук/уведомления, выход |
 | `lib/chat_connection.dart` | `ChatSocket`/`WebSocketChatSocket`, `ChatConnection`, `PollBackoff` |
 | `lib/chat_protocol.dart` | `buildMessageFrame`, `parseIncomingFrame`, лимит кадра |
@@ -151,41 +158,20 @@ flutter test test/message_store_test.dart
 
 ---
 
-## Публикация (Google Play и RuStore)
+## Публикация (RuStore)
 
-Один проект, один `applicationId` (`ru.dubinich.radiochat`), один release-ключ
-для обоих магазинов. Подпись настраивается один раз по `android/SIGNING.md`:
+Один проект, один `applicationId` (`ru.dubinich.radiochat`), один release-ключ. Подпись настраивается один раз по `android/SIGNING.md`:
 keystore лежит вне репозитория (например, `~/keys/radiochat-release.jks`),
 путь и пароли — в `android/key.properties` (в `.gitignore`).
 
 ### Перед каждым релизом
 
-1. Поднять версию в `pubspec.yaml`: `version: 1.0.1+2` — часть после `+`
+1. Поднять версию в `pubspec.yaml`: `version: 1.0.3+6` — часть после `+`
    (`versionCode`) должна быть строго больше предыдущей загруженной, иначе
    магазин отклонит сборку.
 2. Убедиться, что `android/key.properties` на месте и указывает на существующий
    keystore (иначе сборка тихо подпишется debug-ключом — в логе будет
    `key.properties не найден: release подписан debug-ключом`).
-
-### Google Play
-
-Требуется формат AAB:
-
-```bash
-flutter build appbundle --release
-# → build/app/outputs/bundle/release/app-release.aab
-```
-
-- В Play Console создать приложение, загрузить `.aab` во внутреннее тестирование
-  или production.
-- При первой загрузке Play включит **Play App Signing**: ваш ключ становится
-  ключом загрузки (upload key), а установленные из Play APK подписывает сам
-  Google своим ключом. Поэтому APK из Play и APK из RuStore/с сайта имеют разные
-  подписи и не обновляются поверх друг друга — это нормально.
-- Обязательно: ссылка на политику конфиденциальности (страница из
-  `flutter_info/privacy/index.html`, опубликованная через GitHub Pages),
-  описание (краткое ≤ 80, полное ≤ 4000 символов), минимум 2 скриншота
-  телефона, иконка 512×512, анкета «Безопасность данных» (данные не собираются).
 
 ### RuStore
 
@@ -201,8 +187,10 @@ flutter build apk --release
 - RuStore не переподписывает приложение: пользователи получают ваш ключ,
   поэтому APK из RuStore обновляется поверх APK, установленного вручную с той же
   подписью.
-- Тоже нужны ссылка на политику конфиденциальности, описание и скриншоты
-  (тексты те же, что для Play). В приложение интегрированы официальные SDK RuStore:
+- Нужны ссылка на политику конфиденциальности (страница
+  `../radiochat-privacy/index.html`, опубликованная через GitHub Pages:
+  https://dmitrii2773.github.io/radiochat/radiochat-privacy/), описание
+  и скриншоты. В приложение интегрированы официальные SDK RuStore:
   In-App Update (информирование о доступных обновлениях при запуске) и RuStore Push SDK
   (доставка системных уведомлений в канале app_updates при выходе новых версий).
 
