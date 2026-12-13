@@ -30,8 +30,12 @@ here, it grows with HF propagation. HF operation has not been tested yet
 - An **ESP32-WROOM** board (the main, tested variant). The firmware also
   supports the **ESP32-S3** — use it if you already have one; if building
   from scratch, take the WROOM
-- A DDS module **AD9851 (HC-SR08)** — transmitter
-- An ADC module **PCM1808** — receiver
+- A DDS module **AD9851 (HC-SR08) with a 125 MHz active oscillator** —
+  transmitter. The standard variant of this module with a 30 MHz
+  oscillator will not work: the tones will land at 288/528 Hz instead
+  of 1200/2200 and there will be no link
+- An ADC module **PCM1808 Type-C with a 12.288 MHz active oscillator** —
+  receiver. The purple PCM1808 module without a crystal does not fit
 - An optocoupler **PC817** — radio PTT key
 - A radio with a Kenwood 2-pin cable (microphone + speaker + PTT)
 - An Android phone with the app from `flutter/`
