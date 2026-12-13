@@ -108,7 +108,7 @@ command (it toggles BCL; status is `/*bcl?*/`); the device then does not
 wait for silence before transmitting.
 
 Technically: the echo at the start of transmission is broadcast to all
-WebSocket clients (`wifi_link_broadcast` in `esp/main/wifi_link.c`,
+WebSocket clients (`wifi_link_broadcast` in `esp/main/wifi_ws.c`,
 `WS_MAX_CLIENTS 4` in `esp/main/wifi_common.h`). The message still goes
 through the TX queue and BCL; the 75-character limit applies, messages
 are transmitted in queue. Range is the device's Wi-Fi range.
