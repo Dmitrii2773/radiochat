@@ -48,3 +48,13 @@ jobs:
         with:
           name: firmware-${{ matrix.target }}
           path: esp/merged-binary-${{ matrix.target }}.bin
+
+  host-tests:
+    name: Host tests (CRC16 + decoder)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd esp/test_host
+          gcc -O2 -Wall -Wextra -I stub -I ../main test_crc16.c ../main/afsk_protocol.c -o /tmp/t1 && /tmp/t1
+          gcc -O2 -Wall -Wextra -I stub -I ../main test_decoder.c ../main/afsk_decoder.c ../main/afsk_protocol.c -lm -o /tmp/t2 && /tmp/t2
