@@ -1,7 +1,7 @@
 
 # AFSK Transceiver для ESP32
 
-Прошивка `73g_tx_rx_mes_200b_filter_verbose_wifi` — AFSK модем/трансивер на базе ESP32.
+Прошивка УПТС-РК1 — AFSK модем/трансивер на базе ESP32.
 Клиент для телефона/ПК — Flutter-приложение в `../flutter` (см. его README).
 
 Передача: AD9851 DDS (1200/2200 Гц, 200 бод).
@@ -66,7 +66,7 @@ ESP32 (TX + AD9851) → рация TX → эфир → рация RX → ESP32 (
 Требуется **ESP-IDF v5.x-v6.x** (тестировалось на v6.0.1).
 
 ```bash
-cd 73g_tx_rx_mes_200b_filter_verbose_wifi
+cd esp
 . /path/to/esp-idf/export.sh
 
 # Для ESP32-WROOM:
