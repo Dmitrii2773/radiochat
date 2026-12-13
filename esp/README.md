@@ -86,7 +86,7 @@ idf.py -p /dev/ttyUSB0 flash monitor
 
 | Профиль | Что в UART | Когда |
 |---|---|---|
-| **verbose** (по умолчанию) | преамбула, уровни, каждый RX-блок с текстом и `Stats`, TX-блоки с текстом, полные WS-кадры | отладка, стенд, `afsk_serial_test.py` |
+| **verbose** (по умолчанию) | преамбула, уровни, каждый RX-блок с текстом и `Stats`, TX-блоки с текстом, полные WS-кадры | отладка, стенд, разбор лога скриптом |
 | **release** | CRC FAIL, заголовки собранных сообщений, номер/длина TX-блока, Wi-Fi события | поле, боевой комплект |
 
 Оба собираются из одного дерева в разные каталоги, не мешая друг другу:
@@ -131,8 +131,11 @@ idf.py -B build_release_s3 -DIDF_TARGET=esp32s3 -DSDKCONFIG=sdkconfig.release.s3
 cp build_release_s3/merged-binary.bin merge_bin/esp32s3/merged-binary.bin
 ```
 
-Готовые образы лежат в `merge_bin/esp32/` и `merge_bin/esp32s3/` (в репозиторий
-не коммитятся — `*.bin` в `.gitignore`). Проверка, под какой чип собран образ (таргет записывается при сборке):
+Локально собранные образы лежат в `merge_bin/esp32/` и `merge_bin/esp32s3/`
+и в репозиторий не коммитятся (`*.bin` в `.gitignore`). Готовый образ для
+ESP32, который отдаётся через веб-прошивку, закоммичен в
+`../radiochat-privacy/firmware/esp32/merged-binary.bin`; для ESP32-S3
+готового образа в репозитории нет. Проверка, под какой чип собран образ (таргет записывается при сборке):
 
 ```bash
 python3 -c "import json;print(json.load(open('build_release_esp32/project_description.json'))['target'])"   # esp32
@@ -144,7 +147,7 @@ python3 -c "import json;print(json.load(open('build_release_s3/project_descripti
 В ESP-IDF без `merge-bin` то же самое делается esptool (адреса — из `build/flasher_args.json`):
 
 ```bash
-cd build && esptool.py --chip esp32 merge_bin -o ../merge_esp32.bin @flash_args && cd ..
+cd build && python -m esptool --chip esp32 merge_bin -o ../merge_esp32.bin @flash_args && cd ..
 ```
 
 Образ записывается в Launchpad (вкладка DIY) по адресу **0x0** и подходит только
@@ -154,7 +157,7 @@ cd build && esptool.py --chip esp32 merge_bin -o ../merge_esp32.bin @flash_args 
 Проверка адреса и содержимого образа:
 
 ```bash
-esptool.py image_info --version 2 merge_esp32.bin
+python -m esptool image_info --version 2 merge_esp32.bin
 ```
 
 ---
@@ -339,8 +342,8 @@ BCL (Busy Channel Lockout) — ожидание тишины в канале п�
   и `WARNING: K block(s) lost`.
 - Обе стороны печатают CRC32 (zlib-совместимый, `esp_rom_crc32_le`) всего сообщения:
   TX — в `Message: N bytes, Blocks: B, CRC32: XXXXXXXX, Seq: S`, RX — в `FULL MESSAGE: ... CRC32: XXXXXXXX, seq S`.
-  `afsk_serial_test.py` сравнивает RX CRC32 с `zlib.crc32` отправленного текста — проверка
-  содержимого без печати тела из `rx_task`.
+  Сравнение RX CRC32 с `zlib.crc32` отправленного текста (например, скриптом
+  по UART-логу) проверяет содержимое без печати тела из `rx_task`.
 
 ---
 
@@ -361,8 +364,8 @@ UART 115200 бод ≈ 11.5 КБ/с, вывод блокирующий. DMA-бу
 
 `AFSK_VERBOSE` берётся из menuconfig → **AFSK Logging** (`CONFIG_AFSK_VERBOSE_LOG`,
 по умолчанию включено); флаг компилятора `-DAFSK_VERBOSE=0/1` имеет приоритет.
-Тестовые скрипты `afsk_serial_test.py` / `afsk_cyr600_test.py` разбирают строки
-`FULL MESSAGE`, `Stats:` и `[PREAMBLE]`, поэтому гонять их нужно на verbose-сборке.
+Строки `FULL MESSAGE`, `Stats:` и `[PREAMBLE]` в UART-логе предназначены для
+разбора тестовыми скриптами, поэтому гонять их нужно на verbose-сборке.
 **Никогда не печатайте тело сообщения целиком из `rx_task`** — это не включается
 даже в verbose-профиле.
 
@@ -404,7 +407,12 @@ idf.py -p /dev/ttyUSB0 monitor
 | `main/afsk_protocol.c` | Разбиение UTF-8 сообщений на блоки, CRC-16 |
 | `main/afsk_decoder.c` | Демодулятор: quadrature + matched filter + DPLL |
 | `main/tx_ad9851.c` | Управление DDS AD9851 и PTT |
-| `main/wifi_link.c` | Wi-Fi AP, HTTP и WebSocket серверы, история сообщений |
+| `main/wifi_link.c` | Инициализация Wi-Fi AP и серверов, очередь передачи, рассылка клиентам |
+| `main/wifi_http.c` | HTTP-сервер на :80 (`/ping`, `/info`, POST `/send`) |
+| `main/wifi_ws.c` | WebSocket-сервер на :81: рукопожатие, разбор кадров, рассылка |
+| `main/wifi_clients.c` | Слоты WS-клиентов: имена, троттлинг, проверка имён |
+| `main/wifi_history.c` | История сообщений (кольцевой буфер, досылка при подключении) |
+| `test_host/` | Хост-тест CRC-16 блока и его сериализации (gcc, без платы) |
 | `main/main.c` | FreeRTOS задачи TX, RX и UART-консоли |
 | `sdkconfig.defaults` | Пины для ESP32-WROOM |
 | `sdkconfig.defaults.esp32s3` | Пины для ESP32-S3 |
