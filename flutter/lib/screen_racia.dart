@@ -101,34 +101,48 @@ class _RaciaScreenState extends State<RaciaScreen>
     final time = formatTime(msg.timestamp);
     final name = msg.isMe ? 'Я' : msg.from.toUpperCase();
     final color = msg.isMe ? _raciaOwn : _raciaText;
+    // Время и имя — обычным текстом, выделяемым сделан только
+    // текст сообщения: копируется он один, без префикса лога.
     final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
-      child: SelectableText.rich(
-        TextSpan(
-          style: const TextStyle(
-            fontFamily: 'monospace',
-            fontSize: 13,
-            color: _raciaText,
-          ),
-          children: [
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Text.rich(
             TextSpan(
-              text: '$time ',
-              style: const TextStyle(color: _raciaMuted),
+              style: const TextStyle(
+                fontFamily: 'monospace',
+                fontSize: 13,
+                color: _raciaText,
+              ),
+              children: [
+                TextSpan(
+                  text: '$time ',
+                  style: const TextStyle(color: _raciaMuted),
+                ),
+                TextSpan(
+                  text: '$name: ',
+                  style: TextStyle(
+                    color: color,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
             ),
-            TextSpan(
-              text: '$name: ',
+          ),
+          Flexible(
+            child: SelectableText(
+              msg.text,
               style: TextStyle(
+                fontFamily: 'monospace',
+                fontSize: 13,
                 color: color,
-                fontWeight: FontWeight.bold,
               ),
             ),
-            TextSpan(
-              text: msg.text,
-              style: TextStyle(color: color),
-            ),
-            if (msg.isMe) _buildStatusSuffix(msg),
-          ],
-        ),
+          ),
+          if (msg.isMe) Text.rich(_buildStatusSuffix(msg)),
+        ],
       ),
     );
     if (msg.isMe && msg.status == MessageStatus.failed) {
