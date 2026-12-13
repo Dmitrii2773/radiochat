@@ -85,7 +85,10 @@ Phone (app) ──Wi-Fi──► ESP32 (access point AFSK-TRX-xxxx)
   (`Name: text`).
 - Change the access point password from the default before going on air:
   anyone who connects to the access point will be able to transmit
-  through `/send` (`menuconfig` → AFSK Wi-Fi Access Point).
+  through `/send` (`menuconfig` → AFSK Wi-Fi Access Point). The password
+  is shared by all participants on purpose: the model is a closed group
+  where everyone is trusted. If outsiders may be nearby, change the
+  password in menuconfig and share the new one only with your group.
 
 ## Local chat without a radio
 
@@ -229,8 +232,9 @@ But this is **not** a matter of moving the cable from a handheld:
   has not been tested on air yet: steady wideband noise does not hold
   BCL (adaptive threshold via min_env), but a narrowband tone, voice or
   CW in the passband holds it like a signal; a sharp noise burst can
-  also block transmission for a second while the threshold catches up
-  (~100 ms).
+  also block transmission for about a second: the threshold adapts
+  within ~100 ms, but the channel still counts as busy for a second
+  after triggering (BCL_HOLD_MS).
 
 Two-way on-air exchange was proven on VHF on 2026-12-06: two stations
 (User193 and User812) exchanged messages both ways, with delivery
