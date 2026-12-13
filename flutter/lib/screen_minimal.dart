@@ -91,7 +91,7 @@ class _MinimalScreenState extends State<MinimalScreen>
           ],
         ),
         const SizedBox(height: 2),
-        Text(
+        SelectableText(
           msg.text,
           textAlign: msg.isMe ? TextAlign.right : TextAlign.left,
           style: TextStyle(

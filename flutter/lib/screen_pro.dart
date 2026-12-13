@@ -604,7 +604,7 @@ class _Bubble extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          SelectableText(
             msg.text,
             style: TextStyle(
               color: msg.isMe ? scheme.onPrimaryContainer : scheme.onSurface,

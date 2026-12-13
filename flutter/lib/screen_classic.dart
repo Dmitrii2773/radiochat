@@ -290,7 +290,7 @@ class _ClassicScreenState extends State<ClassicScreen>
                                 crossAxisAlignment:
                                     CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  SelectableText(
                                     msg.text,
                                     style: TextStyle(
                                       color: msg.isMe

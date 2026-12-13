@@ -103,8 +103,8 @@ class _RaciaScreenState extends State<RaciaScreen>
     final color = msg.isMe ? _raciaOwn : _raciaText;
     final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
-      child: RichText(
-        text: TextSpan(
+      child: SelectableText.rich(
+        TextSpan(
           style: const TextStyle(
             fontFamily: 'monospace',
             fontSize: 13,
