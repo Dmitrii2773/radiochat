@@ -172,6 +172,37 @@ static void bcl_save(void) {
     nvs_close(handle);
 }
 
+// Отложенное сохранение флага BCL: запись в NVS делается через
+// BCL_SAVE_DELAY_MS после последнего переключения. Спам тогглами
+// превращается в одну запись вместо сотен (износ флеша, stall от
+// отключения кэша при записи). Если питание пропадёт раньше,
+// после перезагрузки вернётся предыдущее сохранённое значение.
+#define BCL_SAVE_DELAY_MS 5000
+
+static esp_timer_handle_t s_bcl_save_timer = NULL;
+
+static void bcl_save_timer_cb(void *arg) {
+    (void)arg;
+    bcl_save();
+}
+
+static void bcl_schedule_save(void) {
+    if (s_bcl_save_timer == NULL) {
+        const esp_timer_create_args_t args = {
+            .callback = bcl_save_timer_cb,
+            .name = "bcl_save",
+        };
+        if (esp_timer_create(&args, &s_bcl_save_timer) != ESP_OK) {
+            // Таймер не создался — сохраняем сразу, как раньше.
+            bcl_save();
+            return;
+        }
+    }
+    esp_timer_stop(s_bcl_save_timer);
+    esp_timer_start_once(s_bcl_save_timer,
+                         (uint64_t)BCL_SAVE_DELAY_MS * 1000);
+}
+
 void bcl_load(void) {
     nvs_handle_t handle;
     if (nvs_open(BCL_NVS_NAMESPACE, NVS_READONLY, &handle) != ESP_OK) {
@@ -242,9 +273,12 @@ const char *bcl_apply_command(bcl_cmd_t cmd, const char *from) {
     if (cmd == BCL_CMD_NONE) {
         return NULL;
     }
-    s_bcl_enabled = (cmd == BCL_CMD_TOGGLE) ? !s_bcl_enabled
-                                            : (cmd == BCL_CMD_ENABLE);
-    bcl_save();
+    bool new_value = (cmd == BCL_CMD_TOGGLE) ? !s_bcl_enabled
+                                             : (cmd == BCL_CMD_ENABLE);
+    if (new_value != s_bcl_enabled) {
+        s_bcl_enabled = new_value;
+        bcl_schedule_save();
+    }
     ESP_LOGI(TAG, "BCL %s by %s", s_bcl_enabled ? "enabled" : "disabled",
              from ? from : "?");
     char buf[128];
