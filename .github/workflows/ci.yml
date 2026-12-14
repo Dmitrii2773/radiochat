@@ -24,16 +24,23 @@ jobs:
       - run: flutter test
 
   firmware:
-    name: Firmware (${{ matrix.target }})
+    name: Firmware (${{ matrix.target }}, ${{ matrix.profile }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
           - target: esp32
+            profile: release
             sdkconfig_defaults: sdkconfig.defaults;sdkconfig.defaults.release
           - target: esp32s3
+            profile: release
             sdkconfig_defaults: sdkconfig.defaults;sdkconfig.defaults.esp32s3;sdkconfig.defaults.release
+          # Plain `idf.py build` (what the README tells builders to run) is
+          # the verbose profile; keep it compiling too.
+          - target: esp32
+            profile: verbose
+            sdkconfig_defaults: sdkconfig.defaults
     steps:
       - uses: actions/checkout@v4
       - name: Build with ESP-IDF
@@ -51,7 +58,7 @@ jobs:
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
         with:
-          name: firmware-${{ matrix.target }}
+          name: firmware-${{ matrix.target }}-${{ matrix.profile }}
           path: esp/merged-binary-${{ matrix.target }}.bin
 
   host-tests:
