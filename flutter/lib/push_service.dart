@@ -5,6 +5,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_rustore_push/flutter_rustore_push.dart';
 import 'package:flutter_rustore_push/pigeons/rustore_push.dart' as push;
 
+import 'l10n/l10n.dart';
+
 /// Сервис приема Push-уведомлений RuStore (например, о выходе новых версий).
 class PushService {
   static final PushService _instance = PushService._internal();
@@ -63,10 +65,10 @@ class PushService {
     try {
       final title = message.notification?.title ??
           message.data['title'] ??
-          'Доступно обновление';
+          AppLocale.strings.updateAvailable;
       final body = message.notification?.body ??
           message.data['body'] ??
-          'Вышла новая версия приложения в RuStore.';
+          AppLocale.strings.updateAvailableBody;
 
       _showSystemNotification(title, body);
     } catch (e) {
@@ -76,10 +78,10 @@ class PushService {
 
   Future<void> _showSystemNotification(String title, String body) async {
     try {
-      const details = AndroidNotificationDetails(
+      final details = AndroidNotificationDetails(
         'app_updates',
-        'Обновления приложения',
-        channelDescription: 'Уведомления о новых версиях приложения в RuStore',
+        AppLocale.strings.appUpdates,
+        channelDescription: AppLocale.strings.appUpdatesDescriptionPush,
         importance: Importance.high,
         priority: Priority.high,
         icon: '@mipmap/ic_launcher',
@@ -89,7 +91,7 @@ class PushService {
         2001,
         title,
         body,
-        const NotificationDetails(android: details),
+        NotificationDetails(android: details),
       );
     } catch (e) {
       debugPrint('Ошибка показа системного уведомления обновления: $e');

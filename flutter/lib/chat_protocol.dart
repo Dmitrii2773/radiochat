@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'l10n/l10n.dart';
+
 /// Разбор и сборка кадров WebSocket-протокола ESP32.
 ///
 /// Логика вынесена отдельно, потому что это одна из тестируемых без UI
@@ -155,12 +157,14 @@ const Set<String> kReservedNames = {'hist', 'ping', 'pong'};
 /// прошивка молча обрезает через strlcpy).
 /// Возвращает текст ошибки или null.
 String? validateName(String name) {
-  if (name.isEmpty) return 'Имя не может быть пустым';
-  if (name.contains(':')) return 'Имя не может содержать двоеточие';
-  if (name.startsWith('System')) return 'Имя не может начинаться с "System"';
-  if (kReservedNames.contains(name)) return 'Имя "$name" зарезервировано';
+  if (name.isEmpty) return AppLocale.strings.nameEmpty;
+  if (name.contains(':')) return AppLocale.strings.nameColon;
+  if (name.startsWith('System')) return AppLocale.strings.nameStartsSystem;
+  if (kReservedNames.contains(name)) {
+    return AppLocale.strings.nameReserved(name);
+  }
   if (utf8.encode(name).length > kMaxNameBytes) {
-    return 'Имя слишком длинное (до $kMaxNameBytes байт)';
+    return AppLocale.strings.nameTooLongBytes(kMaxNameBytes);
   }
   return null;
 }

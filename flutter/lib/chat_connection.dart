@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
+import 'l10n/l10n.dart';
+
 enum ConnectionStatus { disconnected, connecting, connected, error }
 
 /// Транспорт кадров чата. Абстракция нужна ради тестов: настоящий
@@ -101,8 +103,8 @@ class ChatConnection {
       _socket = socket;
       _subscription = socket.frames.listen(
         (frame) => onFrame?.call(frame.toString()),
-        onError: (error) => _handleBroken('WebSocket ошибка'),
-        onDone: () => _handleBroken('Соединение закрыто сервером'),
+        onError: (error) => _handleBroken(AppLocale.strings.websocketError),
+        onDone: () => _handleBroken(AppLocale.strings.connectionClosedServer),
         cancelOnError: true,
       );
 
@@ -113,14 +115,14 @@ class ChatConnection {
       // Пока шло рукопожатие, поток мог завершиться. Проверяем и владение
       // сокетом, и статус: одного совпадения ссылки недостаточно.
       if (_socket != socket || _status != ConnectionStatus.connecting) {
-        throw StateError('Соединение закрыто во время рукопожатия');
+        throw StateError(AppLocale.strings.connectionClosedHandshake);
       }
 
       _setStatus(ConnectionStatus.connected, '');
       await onConnected?.call();
 
       if (_socket != socket || _status != ConnectionStatus.connected) {
-        throw StateError('Соединение закрыто во время рукопожатия');
+        throw StateError(AppLocale.strings.connectionClosedHandshake);
       }
 
       return true;
@@ -130,7 +132,7 @@ class ChatConnection {
       // обрыва потока во время рукопожатия.
       final error = _status == ConnectionStatus.error && _lastError.isNotEmpty
           ? _lastError
-          : 'Не удалось подключиться';
+          : AppLocale.strings.connectFailed;
       await _teardown();
       _setStatus(ConnectionStatus.error, error);
       return false;

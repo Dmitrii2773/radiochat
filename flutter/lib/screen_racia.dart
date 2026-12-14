@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'chat_controller_contract.dart';
 import 'chat_screen_base.dart';
 import 'chat_widgets.dart';
+import 'l10n/l10n.dart';
 
 // Палитра «Рации»: тёмное железо, LCD-полоса, янтарь. Экран тёмный всегда,
 // цвета заданы явно и не зависят от системной темы.
@@ -99,7 +100,7 @@ class _RaciaScreenState extends State<RaciaScreen>
   /// «21:12 АНТОХА: текст», свои — янтарным.
   Widget _buildLogRow(Message msg) {
     final time = formatTime(msg.timestamp);
-    final name = msg.isMe ? 'Я' : msg.from.toUpperCase();
+    final name = msg.isMe ? context.l10n.me : msg.from.toUpperCase();
     final color = msg.isMe ? _raciaOwn : _raciaText;
     // Время и имя — обычным текстом, выделяемым сделан только
     // текст сообщения: копируется он один, без префикса лога.
@@ -147,7 +148,7 @@ class _RaciaScreenState extends State<RaciaScreen>
     );
     if (msg.isMe && msg.status == MessageStatus.failed) {
       return Tooltip(
-        message: 'УПТС-РК1 не подтвердил приём',
+        message: context.l10n.deviceNotConfirmed,
         child: row,
       );
     }
@@ -165,13 +166,13 @@ class _RaciaScreenState extends State<RaciaScreen>
     final String tooltip;
     if (!isConnected) {
       bg = _raciaDisabled;
-      tooltip = 'Нет связи с УПТС-РК1';
+      tooltip = context.l10n.noLink;
     } else if (channelBusy) {
       bg = _raciaDisabled;
-      tooltip = 'Канал занят';
+      tooltip = context.l10n.channelBusy;
     } else {
       bg = _raciaAmber;
-      tooltip = 'Отправить';
+      tooltip = context.l10n.send;
     }
     return Tooltip(
       message: tooltip,
@@ -231,7 +232,7 @@ class _RaciaScreenState extends State<RaciaScreen>
     final isChannelState =
         controller.connectionStatus == ConnectionStatus.connected;
     final channelText = isChannelState
-        ? (channelBusy ? 'КАНАЛ ЗАНЯТ' : 'КАНАЛ СВОБОДЕН')
+        ? (channelBusy ? context.l10n.channelBusyCaps : context.l10n.channelFreeCaps)
         : status.text;
     Color stripColor = statusColor;
     if (isChannelState && channelBusy) stripColor = _raciaAmberBright;
@@ -317,10 +318,10 @@ class _RaciaScreenState extends State<RaciaScreen>
                     scrollController: scrollController,
                     emptyState: EmptyChatState(
                       icon: Icons.cell_tower,
-                      title: isConnected ? 'ЭФИР ПУСТ' : 'НЕТ ПОДКЛЮЧЕНИЯ',
+                      title: isConnected ? context.l10n.airEmptyCaps : context.l10n.noConnectionCaps,
                       subtitle: isConnected
-                          ? 'Отправьте первое сообщение в эфир'
-                          : 'Подключитесь к УПТС-РК1',
+                          ? context.l10n.sendFirstAir
+                          : context.l10n.connectToDevice,
                       iconColor: _raciaMuted,
                       titleStyle: const TextStyle(
                         fontFamily: 'monospace',
@@ -384,8 +385,8 @@ class _RaciaScreenState extends State<RaciaScreen>
                   ),
                   decoration: InputDecoration(
                     hintText: isConnected
-                        ? 'Сообщение в эфир...'
-                        : 'Нет связи с УПТС-РК1',
+                        ? context.l10n.inputHintAir
+                        : context.l10n.noLink,
                     hintStyle: const TextStyle(color: _raciaMuted),
                     filled: true,
                     fillColor: _raciaLcd,

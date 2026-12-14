@@ -7,6 +7,7 @@ import 'app_design.dart';
 import 'chat_controller_contract.dart';
 import 'chat_screen_base.dart';
 import 'info_dialog.dart';
+import 'l10n/l10n.dart';
 import 'svg_icon.dart';
 
 /// Общие виджеты экранов чата («Эфир», «Классика», «Рация», «Минимал»).
@@ -48,18 +49,18 @@ extension MenuActionDetails on MenuAction {
     }
   }
 
-  String get label {
+  String localizedLabel(AppLocalizations l10n) {
     switch (this) {
       case MenuAction.color:
-        return 'Цвет приложения';
+        return l10n.appColor;
       case MenuAction.design:
-        return 'Дизайн';
+        return l10n.design;
       case MenuAction.rename:
-        return 'Изменить имя';
+        return l10n.changeName;
       case MenuAction.info:
-        return 'О приложении';
+        return l10n.aboutApp;
       case MenuAction.exit:
-        return 'Выйти';
+        return l10n.exit;
     }
   }
 }
@@ -93,7 +94,7 @@ class ChatMenu extends StatelessWidget {
         size: 20,
         color: iconColor,
       ),
-      tooltip: 'Меню',
+      tooltip: context.l10n.menu,
       color: menuColor,
       onSelected: onSelected,
       itemBuilder: (context) => [
@@ -104,7 +105,7 @@ class ChatMenu extends StatelessWidget {
               children: [
                 SvgIcon(action.iconName, size: 20, color: itemIconColor),
                 const SizedBox(width: 12),
-                Text(action.label, style: itemTextStyle),
+                Text(action.localizedLabel(context.l10n), style: itemTextStyle),
               ],
             ),
           ),
@@ -203,7 +204,7 @@ class SoundButton extends StatelessWidget {
       color: color,
       onPressed: controller.toggleSound,
       tooltip:
-          controller.soundEnabled ? 'Выключить звук' : 'Включить звук',
+          controller.soundEnabled ? context.l10n.soundOff : context.l10n.soundOn,
       constraints: constraints,
       visualDensity: visualDensity,
     );
@@ -332,7 +333,7 @@ class ChatHeaderTitle extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Радиочат',
+                context.l10n.appTitle,
                 style: TextStyle(
                   color: titleColor,
                   fontSize: 17,
@@ -380,11 +381,11 @@ class ChatHeaderTitle extends StatelessWidget {
       return (
         text: controller.networkHint.isNotEmpty
             ? controller.networkHint
-            : 'Нет подключения',
+            : AppLocale.strings.noConnection,
         color: disconnected,
       );
     case ConnectionStatus.connecting:
-      return (text: 'Подключение к УПТС-РК1...', color: connecting);
+      return (text: AppLocale.strings.connecting, color: connecting);
     case ConnectionStatus.connected:
       if (controller.channelBusy && connectedBusyText != null) {
         return (
@@ -392,7 +393,7 @@ class ChatHeaderTitle extends StatelessWidget {
           color: connectedBusyColor ?? connected,
         );
       }
-      return (text: 'Подключено к УПТС-РК1', color: connected);
+      return (text: AppLocale.strings.connected, color: connected);
     case ConnectionStatus.error:
       return (text: controller.connectionError, color: error);
   }
@@ -442,7 +443,7 @@ class ReconnectButton extends StatelessWidget {
                 color: color,
               ),
             )
-          : const Text('Подключить'),
+          : Text(context.l10n.connect),
     );
   }
 }
@@ -458,7 +459,7 @@ class NotificationsDeniedWarning extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      'Уведомления запрещены: в фоне сообщения не видны',
+      context.l10n.notificationsDenied,
       style: TextStyle(
         fontSize: 11,
         color: color,
@@ -713,7 +714,7 @@ class StatusIcon extends StatelessWidget {
         );
       case MessageStatus.failed:
         return Tooltip(
-          message: 'УПТС-РК1 не подтвердил приём',
+          message: context.l10n.deviceNotConfirmed,
           child: Icon(
             Icons.error_outline,
             size: 12,

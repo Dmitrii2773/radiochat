@@ -6,6 +6,7 @@ import 'chat_controller_contract.dart';
 import 'chat_screen_base.dart';
 import 'chat_widgets.dart';
 import 'info_dialog.dart';
+import 'l10n/l10n.dart';
 
 class ClassicScreen extends StatefulWidget {
   final bool isLinux;
@@ -77,7 +78,7 @@ class _ClassicScreenState extends State<ClassicScreen>
       connecting: Colors.orange,
       connected: Colors.green,
       error: Colors.red,
-      connectedBusyText: 'Канал занят',
+      connectedBusyText: context.l10n.channelBusy,
       connectedBusyColor: Colors.orange,
     );
     final statusText = status.text;
@@ -121,7 +122,7 @@ class _ClassicScreenState extends State<ClassicScreen>
               title: SizedBox(
                 width: double.infinity,
                 child: Text(
-                  'Радиочат',
+                  context.l10n.appTitle,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: appColor.onBar),
                 ),
@@ -138,7 +139,7 @@ class _ClassicScreenState extends State<ClassicScreen>
                   icon: 'theme',
                   color: headerColor,
                   onPressed: () => showColorDialog(context),
-                  tooltip: 'Цвет приложения',
+                  tooltip: context.l10n.appColor,
                   constraints: headerConstraints,
                   visualDensity: headerDensity,
                 ),
@@ -146,7 +147,7 @@ class _ClassicScreenState extends State<ClassicScreen>
                   icon: 'design',
                   color: headerColor,
                   onPressed: () => showDesignDialog(context),
-                  tooltip: 'Дизайн',
+                  tooltip: context.l10n.design,
                   constraints: headerConstraints,
                   visualDensity: headerDensity,
                 ),
@@ -154,7 +155,7 @@ class _ClassicScreenState extends State<ClassicScreen>
                   icon: 'rename',
                   color: headerColor,
                   onPressed: showChangeNameDialog,
-                  tooltip: 'Изменить имя',
+                  tooltip: context.l10n.changeName,
                   constraints: headerConstraints,
                   visualDensity: headerDensity,
                 ),
@@ -164,7 +165,7 @@ class _ClassicScreenState extends State<ClassicScreen>
                     icon: 'exit',
                     color: headerColor,
                     onPressed: confirmExit,
-                    tooltip: 'Выйти',
+                    tooltip: context.l10n.exit,
                     constraints: headerConstraints,
                     visualDensity: headerDensity,
                   ),
@@ -200,7 +201,7 @@ class _ClassicScreenState extends State<ClassicScreen>
                             ),
                             if (isConnected)
                               Text(
-                                'Ваше имя: ${controller.myName}',
+                                context.l10n.yourName(controller.myName),
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: scheme.onSurfaceVariant,
@@ -233,8 +234,8 @@ class _ClassicScreenState extends State<ClassicScreen>
                           ? Icons.chat_bubble_outline
                           : statusIcon,
                       title: isConnected
-                          ? 'Нет сообщений\nОтправьте первое сообщение'
-                          : 'Подключитесь к УПТС-РК1',
+                          ? context.l10n.noMessagesClassic
+                          : context.l10n.connectToDevice,
                       iconColor: scheme.onSurfaceVariant,
                       titleStyle:
                           TextStyle(color: scheme.onSurfaceVariant),
@@ -337,8 +338,8 @@ class _ClassicScreenState extends State<ClassicScreen>
                   maxLength: controller.maxMessageLength,
                   decoration: InputDecoration(
                     hintText: isConnected
-                        ? 'Введите сообщение...'
-                        : 'Нет связи с УПТС-РК1',
+                        ? context.l10n.inputHintClassic
+                        : context.l10n.noLink,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24),
                     ),

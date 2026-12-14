@@ -1,0 +1,139 @@
+{
+  "@@locale": "ru",
+  "appTitle": "Радиочат",
+  "appColor": "Цвет приложения",
+  "design": "Дизайн",
+  "changeName": "Изменить имя",
+  "aboutApp": "О приложении",
+  "exit": "Выйти",
+  "close": "Закрыть",
+  "cancel": "Отмена",
+  "save": "Сохранить",
+  "minimize": "Свернуть",
+  "menu": "Меню",
+  "soundOff": "Выключить звук",
+  "soundOn": "Включить звук",
+  "connect": "Подключить",
+  "noConnection": "Нет подключения",
+  "connecting": "Подключение к УПТС-РК1...",
+  "connected": "Подключено к УПТС-РК1",
+  "channelBusy": "Канал занят",
+  "channelBusyWait": "Канал занят, подождите",
+  "channelFree": "Канал свободен",
+  "channelBusyCaps": "КАНАЛ ЗАНЯТ",
+  "channelFreeCaps": "КАНАЛ СВОБОДЕН",
+  "channelNotBusyCaps": "КАНАЛ НЕ ЗАНЯТ",
+  "notificationsDenied": "Уведомления запрещены: в фоне сообщения не видны",
+  "deviceNotConfirmed": "УПТС-РК1 не подтвердил приём",
+  "today": "Сегодня",
+  "yesterday": "Вчера",
+  "yourNameInChat": "Ваше имя в чате",
+  "enterNewName": "Введите новое имя",
+  "currentName": "Текущее имя: {name}",
+  "@currentName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exitTitle": "Выйти из радиочата?",
+  "exitBodyAndroid": "«Выйти» — приложение закроется, соединение с УПТС-РК1 разорвётся, уведомление «Радиочат» будет снято, новые сообщения приходить не будут.\n\n«Свернуть» — приложение уйдёт в фон, связь с УПТС-РК1 сохранится, о новых сообщениях будут приходить уведомления.",
+  "exitBodyOther": "Соединение с УПТС-РК1 будет закрыто, уведомления сняты, новые сообщения приходить не будут.",
+  "nameEmpty": "Имя не может быть пустым",
+  "nameColon": "Имя не может содержать двоеточие",
+  "nameStartsSystem": "Имя не может начинаться с \"System\"",
+  "nameReserved": "Имя \"{name}\" зарезервировано",
+  "@nameReserved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nameTooLongBytes": "Имя слишком длинное (до {bytes} байт)",
+  "@nameTooLongBytes": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
+  "send": "Отправить",
+  "noLink": "Нет связи с УПТС-РК1",
+  "inputHintClassic": "Введите сообщение...",
+  "inputHint": "Сообщение...",
+  "inputHintAir": "Сообщение в эфир...",
+  "noMessagesClassic": "Нет сообщений\nОтправьте первое сообщение",
+  "connectToDevice": "Подключитесь к УПТС-РК1",
+  "yourName": "Ваше имя: {name}",
+  "@yourName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "me": "Я",
+  "airEmpty": "Эфир пуст",
+  "airEmptyCaps": "ЭФИР ПУСТ",
+  "noConnectionCaps": "НЕТ ПОДКЛЮЧЕНИЯ",
+  "sendFirstAir": "Отправьте первое сообщение в эфир",
+  "colorRed": "Красный",
+  "colorOrange": "Оранжевый",
+  "colorYellow": "Жёлтый",
+  "colorGreen": "Зелёный",
+  "colorLightBlue": "Голубой",
+  "colorBlue": "Синий",
+  "colorViolet": "Фиолетовый",
+  "colorWhite": "Белый",
+  "colorBlack": "Чёрный",
+  "designClassic": "Классика",
+  "designRacia": "Рация",
+  "designEfir": "Эфир",
+  "designMinimal": "Минимал",
+  "notConnected": "Не подключено",
+  "connectWifiHint": "Подключитесь к WiFi УПТС‑РК1",
+  "wifiError": "Ошибка получения WiFi",
+  "deviceNetwork": "Сеть УПТС-РК1",
+  "noConnectionSnack": "Нет соединения с УПТС-РК1",
+  "messageTooLongChars": "Сообщение не длиннее {maxLength} символов",
+  "@messageTooLongChars": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int"
+      }
+    }
+  },
+  "messageTooLongAir": "Сообщение слишком длинное для передачи",
+  "sendFailed": "Не удалось отправить",
+  "nameTooLongChars": "Имя не длиннее {maxLength} символов",
+  "@nameTooLongChars": {
+    "placeholders": {
+      "maxLength": {
+        "type": "int"
+      }
+    }
+  },
+  "websocketError": "WebSocket ошибка",
+  "connectionClosedServer": "Соединение закрыто сервером",
+  "connectionClosedHandshake": "Соединение закрыто во время рукопожатия",
+  "connectFailed": "Не удалось подключиться",
+  "openAction": "Открыть",
+  "appUpdates": "Обновления приложения",
+  "appUpdatesDescription": "Уведомления о новых версиях и обновлениях в RuStore",
+  "appUpdatesDescriptionPush": "Уведомления о новых версиях приложения в RuStore",
+  "chatMessages": "Сообщения чата",
+  "chatMessagesSilent": "Сообщения чата (без звука)",
+  "chatMessagesDescription": "Входящие сообщения из эфира",
+  "updateAvailable": "Доступно обновление",
+  "updateAvailableBody": "Вышла новая версия приложения в RuStore.",
+  "infoLoadFailed": "Не удалось загрузить info.json:\n{error}",
+  "@infoLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
+}

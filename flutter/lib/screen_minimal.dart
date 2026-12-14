@@ -4,6 +4,7 @@ import 'app_color.dart';
 import 'chat_controller_contract.dart';
 import 'chat_screen_base.dart';
 import 'chat_widgets.dart';
+import 'l10n/l10n.dart';
 
 class MinimalScreen extends StatefulWidget {
   final bool isLinux;
@@ -63,7 +64,7 @@ class _MinimalScreenState extends State<MinimalScreen>
   /// Строка сообщения: имя и время мелким капсом, текст — обычным.
   /// Без пузырей и аватаров; свои сообщения — справа, с галочками статуса.
   Widget _buildMessageRow(Message msg, ColorScheme scheme) {
-    final name = msg.isMe ? 'Я' : msg.from.toUpperCase();
+    final name = msg.isMe ? context.l10n.me : msg.from.toUpperCase();
     return Column(
       crossAxisAlignment:
           msg.isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
@@ -112,11 +113,11 @@ class _MinimalScreenState extends State<MinimalScreen>
     final enabled = isConnected && !channelBusy;
     final String tooltip;
     if (!isConnected) {
-      tooltip = 'Нет связи с УПТС-РК1';
+      tooltip = context.l10n.noLink;
     } else if (channelBusy) {
-      tooltip = 'Канал занят';
+      tooltip = context.l10n.channelBusy;
     } else {
-      tooltip = 'Отправить';
+      tooltip = context.l10n.send;
     }
     final color = enabled ? scheme.primary : scheme.onSurfaceVariant;
     return Tooltip(
@@ -171,7 +172,7 @@ class _MinimalScreenState extends State<MinimalScreen>
     final isChannelState =
         controller.connectionStatus == ConnectionStatus.connected;
     final statusLineText = isChannelState
-        ? (channelBusy ? 'Канал занят' : 'Канал свободен')
+        ? (channelBusy ? context.l10n.channelBusy : context.l10n.channelFree)
         : status.text;
     final Color statusDotColor;
     if (isChannelState) {
@@ -259,7 +260,7 @@ class _MinimalScreenState extends State<MinimalScreen>
                     emptyState: EmptyChatState(
                       icon: Icons.cell_tower,
                       title:
-                          isConnected ? 'Эфир пуст' : 'Нет подключения',
+                          isConnected ? context.l10n.airEmpty : context.l10n.noConnection,
                       iconColor: scheme.onSurfaceVariant,
                       titleStyle: TextStyle(
                         fontSize: 16,
@@ -310,8 +311,8 @@ class _MinimalScreenState extends State<MinimalScreen>
                   maxLength: controller.maxMessageLength,
                   decoration: InputDecoration(
                     hintText: isConnected
-                        ? 'Сообщение...'
-                        : 'Нет связи с УПТС-РК1',
+                        ? context.l10n.inputHint
+                        : context.l10n.noLink,
                     border: UnderlineInputBorder(
                       borderSide:
                           BorderSide(color: scheme.outlineVariant),

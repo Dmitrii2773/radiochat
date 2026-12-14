@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:json5/json5.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'l10n/l10n.dart';
 import 'svg_icon.dart';
 
 class ManualItem {
@@ -45,7 +46,7 @@ class AppInfo {
             .map((e) => ManualItem.fromJson(e as Map<String, dynamic>))
             .toList();
     return AppInfo(
-      title: json['title'] as String? ?? 'О приложении',
+      title: json['title'] as String? ?? AppLocale.strings.aboutApp,
       credits: strings('credits'),
       manualTitle: json['manualTitle'] as String? ?? '',
       manual: manualItems(),
@@ -69,7 +70,7 @@ class InfoButton extends StatelessWidget {
     return IconButton(
       padding: EdgeInsets.zero,
       constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-      tooltip: 'О приложении',
+      tooltip: context.l10n.aboutApp,
       onPressed: () => showInfoDialog(context),
       icon: SvgIcon('info', size: 20, color: color),
     );
@@ -103,12 +104,15 @@ class InfoDialog extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
                   child: FutureBuilder<AppInfo>(
-                    future: AppInfo.load(),
+                    future: AppInfo.load(
+                        asset: Localizations.localeOf(context).languageCode == 'en'
+                            ? 'assets/info.en.json5'
+                            : 'assets/info.json5'),
                     builder: (context, snapshot) {
                       if (snapshot.hasError) {
                         return Center(
                           child:
-                              Text('Не удалось загрузить info.json:\n${snapshot.error}'),
+                              Text(context.l10n.infoLoadFailed('${snapshot.error}')),
                         );
                       }
                       final info = snapshot.data;
@@ -128,7 +132,7 @@ class InfoDialog extends StatelessWidget {
                   children: [
                     ElevatedButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('Закрыть'),
+                      child: Text(context.l10n.close),
                     ),
                   ],
                 ),
