@@ -56,6 +56,9 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   String get appTitle;
 
+  /// No description provided for @deviceName.
+  String get deviceName;
+
   /// No description provided for @appColor.
   String get appColor;
 

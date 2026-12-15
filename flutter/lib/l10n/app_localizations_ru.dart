@@ -10,6 +10,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appTitle => 'Радиочат';
 
   @override
+  String get deviceName => 'УПТС-РК1';
+
+  @override
   String get appColor => 'Цвет приложения';
 
   @override

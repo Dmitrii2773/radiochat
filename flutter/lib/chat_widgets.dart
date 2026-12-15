@@ -351,7 +351,9 @@ class ChatHeaderTitle extends StatelessWidget {
                 ),
               ),
               Text(
-                deviceIp.isEmpty ? 'УПТС-РК1' : 'УПТС-РК1 • $deviceIp',
+                deviceIp.isEmpty
+                    ? context.l10n.deviceName
+                    : '${context.l10n.deviceName} • $deviceIp',
                 style: TextStyle(
                   color: subtitleColor,
                   fontSize: 11,

@@ -1,6 +1,7 @@
 {
   "@@locale": "ru",
   "appTitle": "Радиочат",
+  "deviceName": "УПТС-РК1",
   "appColor": "Цвет приложения",
   "design": "Дизайн",
   "changeName": "Изменить имя",

@@ -10,6 +10,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'RadioChat';
 
   @override
+  String get deviceName => 'UPTS-RK1';
+
+  @override
   String get appColor => 'App color';
 
   @override

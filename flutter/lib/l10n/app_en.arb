@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "RadioChat",
+  "deviceName": "UPTS-RK1",
   "appColor": "App color",
   "design": "Design",
   "changeName": "Change name",
