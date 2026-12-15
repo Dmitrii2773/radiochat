@@ -67,13 +67,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get channelFree => 'Channel free';
 
   @override
-  String get channelBusyCaps => 'CHANNEL BUSY';
+  String get channelBusyCaps => 'CH BUSY';
 
   @override
-  String get channelFreeCaps => 'CHANNEL FREE';
+  String get channelFreeCaps => 'CH FREE';
 
   @override
-  String get channelNotBusyCaps => 'CHANNEL NOT BUSY';
+  String get channelNotBusyCaps => 'CH FREE';
 
   @override
   String get notificationsDenied => 'Notifications are denied: messages are not visible in the background';
