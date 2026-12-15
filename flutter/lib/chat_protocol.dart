@@ -111,6 +111,51 @@ const String kTxQueueFullSystemText =
 /// уведомлений о занятом канале не будет — флаг занятости можно снять.
 const String kBclDisabledSystemPrefix = 'BCL выключен';
 
+/// Префикс уведомлений платы о включённом BCL — пара к
+/// [kBclDisabledSystemPrefix] («BCL включен», «BCL включен оператором X»).
+const String kBclEnabledSystemPrefix = 'BCL включен';
+
+/// Текст уведомления платы о слишком частой отправке (ws_notify в
+/// esp/main/wifi_ws.c): кадр отклонён троттлингом.
+const String kTooFastSystemText = 'Слишком быстро';
+
+/// Суффикс broadcast-уведомления о переключении BCL с именем оператора:
+/// «BCL включен оператором X» (snprintf в bcl_apply_command).
+const String _kBclByOperatorInfix = ' оператором ';
+
+/// Перевод служебного уведомления платы для показа в чате.
+///
+/// Прошивка шлёт System-тексты по-русски; известные шаблоны показываем на
+/// языке интерфейса, неизвестные — как есть. Перевод только при рендере:
+/// в истории хранится исходный текст, поэтому смена языка приложения
+/// переводит и старые уведомления. Сопоставление для логики (полоса
+/// канала, снятие флага занятости) идёт по исходному тексту в
+/// [parseIncomingFrame] и от перевода не зависит.
+String localizedSystemText(String raw, AppLocalizations l10n) {
+  switch (raw) {
+    case kChannelBusySystemText:
+      return l10n.systemChannelBusy;
+    case kTxQueueFullSystemText:
+      return l10n.systemTxQueueBusy;
+    case kTooFastSystemText:
+      return l10n.systemTooFast;
+    case kBclEnabledSystemPrefix:
+      return l10n.systemBclOn;
+    case kBclDisabledSystemPrefix:
+      return l10n.systemBclOff;
+  }
+  for (final (prefix, byOperator) in [
+    (kBclEnabledSystemPrefix, l10n.systemBclOnBy),
+    (kBclDisabledSystemPrefix, l10n.systemBclOffBy),
+  ]) {
+    final head = '$prefix$_kBclByOperatorInfix';
+    if (raw.startsWith(head) && raw.length > head.length) {
+      return byOperator(raw.substring(head.length));
+    }
+  }
+  return raw;
+}
+
 int _idCounter = 0;
 
 /// Все id — прошивки (`p<hex>`, `r<hex>`) и клиента ([generateMessageId]) —

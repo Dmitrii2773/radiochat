@@ -354,7 +354,8 @@ class _RaciaScreenState extends State<RaciaScreen>
                           // Служебное уведомление платы — строкой-логом.
                           if (msg.isSystem)
                             SystemLine(
-                              text: '— ${msg.text} —',
+                              text: msg.text,
+                              decorated: true,
                               style: const TextStyle(
                                 fontFamily: 'monospace',
                                 fontSize: 12,

@@ -284,4 +284,29 @@ class AppLocalizationsEn extends AppLocalizations {
     return 'Failed to load info.json:\n$error';
   }
 
+  @override
+  String get systemChannelBusy => 'Channel busy, message not sent';
+
+  @override
+  String get systemTxQueueBusy => 'Transmit queue busy, message not sent';
+
+  @override
+  String get systemTooFast => 'Too fast';
+
+  @override
+  String get systemBclOn => 'BCL on';
+
+  @override
+  String get systemBclOff => 'BCL off';
+
+  @override
+  String systemBclOnBy(String name) {
+    return 'BCL turned on by $name';
+  }
+
+  @override
+  String systemBclOffBy(String name) {
+    return 'BCL turned off by $name';
+  }
+
 }

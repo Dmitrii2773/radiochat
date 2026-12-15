@@ -6,6 +6,7 @@ import 'app_color.dart';
 import 'app_design.dart';
 import 'app_language.dart';
 import 'chat_controller_contract.dart';
+import 'chat_protocol.dart';
 import 'chat_screen_base.dart';
 import 'info_dialog.dart';
 import 'l10n/l10n.dart';
@@ -777,7 +778,9 @@ class DayDivider extends StatelessWidget {
 
 /// Служебное уведомление платы: центрированная строка, опционально
 /// плашкой ([decoration] + [innerPadding] — «Эфир»).
-/// Текст — как есть; «Рация» передаёт уже обёрнутый «— текст —».
+/// [text] — исходный текст платы; известные шаблоны переводятся на язык
+/// интерфейса при рендере ([localizedSystemText]). [decorated] — обёртка
+/// «— текст —» («Рация»).
 class SystemLine extends StatelessWidget {
   const SystemLine({
     super.key,
@@ -786,6 +789,7 @@ class SystemLine extends StatelessWidget {
     this.padding,
     this.decoration,
     this.innerPadding,
+    this.decorated = false,
   });
 
   final String text;
@@ -793,9 +797,11 @@ class SystemLine extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final BoxDecoration? decoration;
   final EdgeInsetsGeometry? innerPadding;
+  final bool decorated;
 
   @override
   Widget build(BuildContext context) {
+    final shown = localizedSystemText(text, context.l10n);
     return Padding(
       padding: padding ?? EdgeInsets.zero,
       child: Center(
@@ -803,7 +809,7 @@ class SystemLine extends StatelessWidget {
           padding: innerPadding,
           decoration: decoration,
           child: Text(
-            text,
+            decorated ? '— $shown —' : shown,
             textAlign: TextAlign.center,
             style: style,
           ),

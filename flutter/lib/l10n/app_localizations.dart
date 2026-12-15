@@ -317,6 +317,27 @@ abstract class AppLocalizations {
   /// No description provided for @infoLoadFailed.
   String infoLoadFailed(String error);
 
+  /// No description provided for @systemChannelBusy.
+  String get systemChannelBusy;
+
+  /// No description provided for @systemTxQueueBusy.
+  String get systemTxQueueBusy;
+
+  /// No description provided for @systemTooFast.
+  String get systemTooFast;
+
+  /// No description provided for @systemBclOn.
+  String get systemBclOn;
+
+  /// No description provided for @systemBclOff.
+  String get systemBclOff;
+
+  /// No description provided for @systemBclOnBy.
+  String systemBclOnBy(String name);
+
+  /// No description provided for @systemBclOffBy.
+  String systemBclOffBy(String name);
+
 }
 
 class _AppLocalizationsDelegate

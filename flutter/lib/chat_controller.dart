@@ -652,7 +652,7 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
         _connection.send('pong');
         return;
       case IncomingKind.system:
-        _setSnack(frame.text);
+        _setSnack(localizedSystemText(frame.text, AppLocale.strings));
         _store.addSystem(frame.text);
         onMessageAdded?.call();
         if (frame.isChannelBusy) {

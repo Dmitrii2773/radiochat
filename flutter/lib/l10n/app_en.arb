@@ -87,5 +87,26 @@
   "chatMessagesDescription": "Incoming messages from the air",
   "updateAvailable": "Update available",
   "updateAvailableBody": "A new version of the app is available in RuStore.",
-  "infoLoadFailed": "Failed to load info.json:\n{error}"
+  "infoLoadFailed": "Failed to load info.json:\n{error}",
+  "systemChannelBusy": "Channel busy, message not sent",
+  "systemTxQueueBusy": "Transmit queue busy, message not sent",
+  "systemTooFast": "Too fast",
+  "systemBclOn": "BCL on",
+  "systemBclOff": "BCL off",
+  "systemBclOnBy": "BCL turned on by {name}",
+  "@systemBclOnBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "systemBclOffBy": "BCL turned off by {name}",
+  "@systemBclOffBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

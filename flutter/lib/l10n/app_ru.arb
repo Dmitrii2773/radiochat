@@ -136,5 +136,26 @@
         "type": "String"
       }
     }
+  },
+  "systemChannelBusy": "Канал занят, сообщение не отправлено",
+  "systemTxQueueBusy": "Очередь передачи занята, сообщение не отправлено",
+  "systemTooFast": "Слишком быстро",
+  "systemBclOn": "BCL включен",
+  "systemBclOff": "BCL выключен",
+  "systemBclOnBy": "BCL включен оператором {name}",
+  "@systemBclOnBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "systemBclOffBy": "BCL выключен оператором {name}",
+  "@systemBclOffBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:radiochat/app_color.dart';
 import 'package:radiochat/app_language.dart';
+import 'package:radiochat/chat_protocol.dart';
 import 'package:radiochat/l10n/l10n.dart';
 
 void main() {
@@ -84,5 +85,43 @@ void main() {
     await tester.tap(find.text('Русский'));
     await tester.pumpAndSettle();
     expect(AppLanguage.current.value, AppLanguage.ru);
+  });
+
+  group('localizedSystemText', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final ru = lookupAppLocalizations(const Locale('ru'));
+
+    test('known firmware texts translate to English', () {
+      expect(localizedSystemText('Канал занят, сообщение не отправлено', en),
+          'Channel busy, message not sent');
+      expect(
+          localizedSystemText(
+              'Очередь передачи занята, сообщение не отправлено', en),
+          'Transmit queue busy, message not sent');
+      expect(localizedSystemText('Слишком быстро', en), 'Too fast');
+      expect(localizedSystemText('BCL включен', en), 'BCL on');
+      expect(localizedSystemText('BCL выключен', en), 'BCL off');
+    });
+
+    test('BCL by operator keeps the operator name', () {
+      expect(localizedSystemText('BCL включен оператором Антоха', en),
+          'BCL turned on by Антоха');
+      expect(localizedSystemText('BCL выключен оператором LINUX', en),
+          'BCL turned off by LINUX');
+    });
+
+    test('Russian locale shows firmware texts verbatim', () {
+      expect(localizedSystemText('Канал занят, сообщение не отправлено', ru),
+          'Канал занят, сообщение не отправлено');
+      expect(localizedSystemText('BCL выключен оператором Антоха', ru),
+          'BCL выключен оператором Антоха');
+    });
+
+    test('unknown system text passes through as-is', () {
+      expect(localizedSystemText('Что-то новое от прошивки', en),
+          'Что-то новое от прошивки');
+      expect(localizedSystemText('BCL включен оператором ', en),
+          'BCL включен оператором ');
+    });
   });
 }

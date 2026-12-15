@@ -284,4 +284,29 @@ class AppLocalizationsRu extends AppLocalizations {
     return 'Не удалось загрузить info.json:\n$error';
   }
 
+  @override
+  String get systemChannelBusy => 'Канал занят, сообщение не отправлено';
+
+  @override
+  String get systemTxQueueBusy => 'Очередь передачи занята, сообщение не отправлено';
+
+  @override
+  String get systemTooFast => 'Слишком быстро';
+
+  @override
+  String get systemBclOn => 'BCL включен';
+
+  @override
+  String get systemBclOff => 'BCL выключен';
+
+  @override
+  String systemBclOnBy(String name) {
+    return 'BCL включен оператором $name';
+  }
+
+  @override
+  String systemBclOffBy(String name) {
+    return 'BCL выключен оператором $name';
+  }
+
 }
