@@ -48,8 +48,7 @@ how to create it is in `android/SIGNING.md`. Without the file the APK is
 signed with the debug key.
 
 Before starting, the phone/laptop must be connected to the board's Wi-Fi
-(`AFSK-TRX-xxxx`, default password `afsk12345` — change it in the
-firmware before taking the board on air). The board is always at
+(`AFSK-TRX-xxxx`, default password `afsk12345`). The board is always at
 `192.168.4.1`.
 
 ---

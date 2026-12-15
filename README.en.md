@@ -87,13 +87,11 @@ Phone (app) ──Wi-Fi──► ESP32 (access point AFSK-TRX-xxxx)
 - A message received from the air arrives in the chat from the name
   `Remote`; the real author is embedded at the start of the text
   (`Name: text`).
-- The access point password is shared by all participants on purpose:
-  the model is a closed group where everyone is trusted. If outsiders
-  may be nearby, change it from the default before heading out
-  (`menuconfig` → AFSK Wi-Fi Access Point, then rebuild and reflash)
-  and share the new one only with your group: anyone who connects to
-  the access point can transmit through `/send`. The password cannot
-  be changed in the field — it is set in the firmware.
+- The access point password is shared by all participants: the model
+  is a closed group where everyone is trusted. To change the password,
+  set it in the firmware (`menuconfig` → AFSK Wi-Fi Access Point), then
+  rebuild and reflash. The password cannot be changed in the field —
+  it is set in the firmware.
 
 ## Local chat without a radio
 

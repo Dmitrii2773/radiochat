@@ -243,10 +243,8 @@ Each board raises an access point:
 
 - **SSID**: `AFSK-TRX-xxxx` (last 2 bytes of the MAC)
 - **IP**: `192.168.4.1`
-- **Default password**: `afsk12345` (changed in `menuconfig` →
-  **AFSK Wi-Fi Access Point**; change it from the default before taking
-  the board on air — anyone who joins the access point can transmit
-  through `/send`)
+- **Default password**: `afsk12345` (to change it: `menuconfig` →
+  **AFSK Wi-Fi Access Point**, then rebuild and reflash)
 
 ### HTTP (port 80)
 
