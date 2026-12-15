@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -148,4 +151,18 @@ void main() {
           'BCL включен оператором ');
     });
   });
+  test('ARB files have identical keys', () {
+    Set<String> keysOf(String path) {
+      final map = jsonDecode(File(path).readAsStringSync())
+          as Map<String, dynamic>;
+      return map.keys.where((k) => !k.startsWith('@')).toSet();
+    }
+
+    final ru = keysOf('lib/l10n/app_ru.arb');
+    final en = keysOf('lib/l10n/app_en.arb');
+    expect(en, ru,
+        reason: 'missing in en: ${ru.difference(en)}, '
+            'missing in ru: ${en.difference(ru)}');
+  });
+
 }
