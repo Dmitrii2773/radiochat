@@ -86,7 +86,8 @@ Phone (app) ──Wi-Fi──► ESP32 (access point AFSK-TRX-xxxx)
   on air.
 - A message received from the air arrives in the chat from the name
   `Remote`; the real author is embedded at the start of the text
-  (`Name: text`).
+  (`Name: text`). In local chat, messages carry the participants' real
+  names.
 - The access point password is shared by all participants: the model
   is a closed group where everyone is trusted. To change the password,
   set it in the firmware (`menuconfig` → AFSK Wi-Fi Access Point), then
