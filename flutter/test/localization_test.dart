@@ -117,6 +117,30 @@ void main() {
           'BCL выключен оператором Антоха');
     });
 
+    test('remaining firmware texts translate to English', () {
+      expect(localizedSystemText('Недопустимое имя', en), 'Invalid name');
+      expect(localizedSystemText('Сообщение слишком длинное для передачи', en),
+          'Message too long to transmit');
+      expect(localizedSystemText('Сообщение слишком длинное', en),
+          'Message too long');
+      expect(localizedSystemText('Передатчик недоступен', en),
+          'Transmitter unavailable');
+      expect(localizedSystemText('Недостаточно памяти', en), 'Out of memory');
+    });
+
+    test('incomplete reception keeps block counts', () {
+      expect(
+          localizedSystemText(
+              'Сообщение из эфира принято не полностью (получено блоков: 3 из 7)',
+              en),
+          'Message received incompletely (blocks received: 3 of 7)');
+      expect(
+          localizedSystemText(
+              'Сообщение из эфира принято не полностью (получено блоков: 3 из 7)',
+              ru),
+          'Сообщение из эфира принято не полностью (получено блоков: 3 из 7)');
+    });
+
     test('unknown system text passes through as-is', () {
       expect(localizedSystemText('Что-то новое от прошивки', en),
           'Что-то новое от прошивки');

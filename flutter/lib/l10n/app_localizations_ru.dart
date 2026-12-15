@@ -309,4 +309,25 @@ class AppLocalizationsRu extends AppLocalizations {
     return 'BCL выключен оператором $name';
   }
 
+  @override
+  String get systemInvalidName => 'Недопустимое имя';
+
+  @override
+  String get systemMessageTooLongToTransmit =>
+      'Сообщение слишком длинное для передачи';
+
+  @override
+  String get systemMessageTooLong => 'Сообщение слишком длинное';
+
+  @override
+  String get systemTransmitterUnavailable => 'Передатчик недоступен';
+
+  @override
+  String get systemOutOfMemory => 'Недостаточно памяти';
+
+  @override
+  String systemReceivedIncomplete(int received, int total) {
+    return 'Сообщение из эфира принято не полностью (получено блоков: $received из $total)';
+  }
+
 }

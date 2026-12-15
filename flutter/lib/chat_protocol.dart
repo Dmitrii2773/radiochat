@@ -123,6 +123,20 @@ const String kTooFastSystemText = 'Слишком быстро';
 /// «BCL включен оператором X» (snprintf в bcl_apply_command).
 const String _kBclByOperatorInfix = ' оператором ';
 
+/// Остальные служебные уведомления платы (ws_notify в esp/main/wifi_ws.c),
+/// сравниваются точно.
+const String kInvalidNameSystemText = 'Недопустимое имя';
+const String kMessageTooLongToTransmitSystemText =
+    'Сообщение слишком длинное для передачи';
+const String kMessageTooLongSystemText = 'Сообщение слишком длинное';
+const String kTransmitterUnavailableSystemText = 'Передатчик недоступен';
+const String kOutOfMemorySystemText = 'Недостаточно памяти';
+
+/// Уведомление о неполном приёме из эфира с числами блоков
+/// (snprintf в esp/main/main.c).
+final RegExp _kReceivedIncompletePattern = RegExp(
+    r'^Сообщение из эфира принято не полностью \(получено блоков: (\d+) из (\d+)\)$');
+
 /// Перевод служебного уведомления платы для показа в чате.
 ///
 /// Прошивка шлёт System-тексты по-русски; известные шаблоны показываем на
@@ -143,6 +157,23 @@ String localizedSystemText(String raw, AppLocalizations l10n) {
       return l10n.systemBclOn;
     case kBclDisabledSystemPrefix:
       return l10n.systemBclOff;
+    case kInvalidNameSystemText:
+      return l10n.systemInvalidName;
+    case kMessageTooLongToTransmitSystemText:
+      return l10n.systemMessageTooLongToTransmit;
+    case kMessageTooLongSystemText:
+      return l10n.systemMessageTooLong;
+    case kTransmitterUnavailableSystemText:
+      return l10n.systemTransmitterUnavailable;
+    case kOutOfMemorySystemText:
+      return l10n.systemOutOfMemory;
+  }
+  final incomplete = _kReceivedIncompletePattern.firstMatch(raw);
+  if (incomplete != null) {
+    return l10n.systemReceivedIncomplete(
+      int.parse(incomplete.group(1)!),
+      int.parse(incomplete.group(2)!),
+    );
   }
   for (final (prefix, byOperator) in [
     (kBclEnabledSystemPrefix, l10n.systemBclOnBy),

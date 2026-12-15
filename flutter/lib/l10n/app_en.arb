@@ -108,5 +108,21 @@
         "type": "String"
       }
     }
+  },
+  "systemInvalidName": "Invalid name",
+  "systemMessageTooLongToTransmit": "Message too long to transmit",
+  "systemMessageTooLong": "Message too long",
+  "systemTransmitterUnavailable": "Transmitter unavailable",
+  "systemOutOfMemory": "Out of memory",
+  "systemReceivedIncomplete": "Message received incompletely (blocks received: {received} of {total})",
+  "@systemReceivedIncomplete": {
+    "placeholders": {
+      "received": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

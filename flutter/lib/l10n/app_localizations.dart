@@ -338,6 +338,24 @@ abstract class AppLocalizations {
   /// No description provided for @systemBclOffBy.
   String systemBclOffBy(String name);
 
+  /// No description provided for @systemInvalidName.
+  String get systemInvalidName;
+
+  /// No description provided for @systemMessageTooLongToTransmit.
+  String get systemMessageTooLongToTransmit;
+
+  /// No description provided for @systemMessageTooLong.
+  String get systemMessageTooLong;
+
+  /// No description provided for @systemTransmitterUnavailable.
+  String get systemTransmitterUnavailable;
+
+  /// No description provided for @systemOutOfMemory.
+  String get systemOutOfMemory;
+
+  /// No description provided for @systemReceivedIncomplete.
+  String systemReceivedIncomplete(int received, int total);
+
 }
 
 class _AppLocalizationsDelegate

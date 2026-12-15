@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n/l10n.dart';
@@ -55,6 +56,17 @@ enum AppLanguage {
     current.value = language;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_prefKey, language.name);
+    // Постоянное уведомление сервиса читает выбор из тех же
+    // SharedPreferences; попросить его перерисоваться на новом языке.
+    // На платформах без сервиса канала нет — это не ошибка.
+    try {
+      await const MethodChannel('esp32/network')
+          .invokeMethod('refreshServiceNotification');
+    } on MissingPluginException {
+      // Нет нативной стороны (например, Linux) — перерисовывать нечего.
+    } on PlatformException {
+      // Сервис не поднят — уведомление подхватит язык при следующем старте.
+    }
   }
 }
 

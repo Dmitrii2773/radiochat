@@ -309,4 +309,25 @@ class AppLocalizationsEn extends AppLocalizations {
     return 'BCL turned off by $name';
   }
 
+  @override
+  String get systemInvalidName => 'Invalid name';
+
+  @override
+  String get systemMessageTooLongToTransmit =>
+      'Message too long to transmit';
+
+  @override
+  String get systemMessageTooLong => 'Message too long';
+
+  @override
+  String get systemTransmitterUnavailable => 'Transmitter unavailable';
+
+  @override
+  String get systemOutOfMemory => 'Out of memory';
+
+  @override
+  String systemReceivedIncomplete(int received, int total) {
+    return 'Message received incompletely (blocks received: $received of $total)';
+  }
+
 }

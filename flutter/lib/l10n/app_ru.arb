@@ -157,5 +157,21 @@
         "type": "String"
       }
     }
+  },
+  "systemInvalidName": "Недопустимое имя",
+  "systemMessageTooLongToTransmit": "Сообщение слишком длинное для передачи",
+  "systemMessageTooLong": "Сообщение слишком длинное",
+  "systemTransmitterUnavailable": "Передатчик недоступен",
+  "systemOutOfMemory": "Недостаточно памяти",
+  "systemReceivedIncomplete": "Сообщение из эфира принято не полностью (получено блоков: {received} из {total})",
+  "@systemReceivedIncomplete": {
+    "placeholders": {
+      "received": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }
