@@ -11,7 +11,7 @@ device sends your message on air through an ordinary handheld radio
 (AFSK 1200/2200 Hz, 200 baud) and receives replies from the air back into
 the chat.
 
-Up to four phones connected to one UPTS-RK1 over Wi-Fi can also message
+Up to four mobile devices connected to one UPTS-RK1 over Wi-Fi can also message
 each other without a radio (see "Local chat without a radio" below).
 
 **Who this is for.** People who already have a radio and want to add text
