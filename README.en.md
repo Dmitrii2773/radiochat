@@ -61,8 +61,8 @@ the schematic — check the physical A1/A5 boards.
 
 | Folder | What it is |
 |---|---|
-| `esp/` | ESP32 firmware: AFSK modem, DDS, Wi-Fi AP, HTTP + WebSocket API. Details — `esp/README.md` |
-| `flutter/` | Android (and Linux) app: chat, connection to the board over Wi-Fi. Details — `flutter/README.md` |
+| `esp/` | ESP32 firmware: AFSK modem, DDS, Wi-Fi AP, HTTP + WebSocket API. Details — `esp/README.en.md` |
+| `flutter/` | Android (and Linux) app: chat, connection to the board over Wi-Fi. Details — `flutter/README.en.md` |
 | `radiochat-privacy/` | Privacy policy for app stores |
 | `hardware/` | UPTS-RK1 v1.0 schematic: KiCad source and PDF for viewing |
 
@@ -182,7 +182,7 @@ FQ_UD→18, W_CLK→19) — correcting the schematic does not change the board
 itself.
 
 For the ESP32-S3 there is no schematic at all yet — only the firmware
-pinout in the table above and in `esp/README.md`.
+pinout in the table above and in `esp/README.en.md`.
 
 ### 2. Audio lines must be soldered, otherwise transmission is blocked
 
@@ -248,5 +248,5 @@ it has not been done yet.
 
 ## More
 
-- Firmware: `esp/README.md` — API, protocol, logging, merged binary for ESP Launchpad.
-- App: `flutter/README.md` — connection, WebSocket protocol, publishing to RuStore.
+- Firmware: `esp/README.en.md` — API, protocol, logging, merged binary for ESP Launchpad.
+- App: `flutter/README.en.md` — connection, WebSocket protocol, publishing to RuStore.
