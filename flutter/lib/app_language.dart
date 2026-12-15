@@ -1,0 +1,96 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'l10n/l10n.dart';
+
+/// Ручной выбор языка интерфейса: авто (язык телефона, поведение
+/// по умолчанию), русский или английский. Выбор применяется сразу,
+/// без перезапуска, и сохраняется между запусками.
+enum AppLanguage {
+  auto,
+  ru,
+  en;
+
+  static const AppLanguage defaultLanguage = AppLanguage.auto;
+  static const _prefKey = 'app_language';
+
+  /// Текущий выбор; MaterialApp перестраивается при изменении.
+  static final ValueNotifier<AppLanguage> current =
+      ValueNotifier(defaultLanguage);
+
+  /// Локаль для MaterialApp; null — язык телефона.
+  Locale? get locale {
+    switch (this) {
+      case AppLanguage.auto:
+        return null;
+      case AppLanguage.ru:
+        return const Locale('ru');
+      case AppLanguage.en:
+        return const Locale('en');
+    }
+  }
+
+  String localizedLabel(AppLocalizations l10n) {
+    switch (this) {
+      case AppLanguage.auto:
+        return l10n.languageAuto;
+      case AppLanguage.ru:
+        return 'Русский';
+      case AppLanguage.en:
+        return 'English';
+    }
+  }
+
+  static AppLanguage fromName(String? name) => AppLanguage.values.firstWhere(
+        (l) => l.name == name,
+        orElse: () => defaultLanguage,
+      );
+
+  static Future<void> load() async {
+    final prefs = await SharedPreferences.getInstance();
+    current.value = fromName(prefs.getString(_prefKey));
+  }
+
+  static Future<void> select(AppLanguage language) async {
+    current.value = language;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_prefKey, language.name);
+  }
+}
+
+/// Диалог выбора языка: список, текущий отмечен галочкой.
+/// Заголовок двуязычный, чтобы пункт находился при любом языке.
+Future<void> showLanguageDialog(BuildContext context) {
+  return showDialog<void>(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        title: const Text('Язык / Language'),
+        content: ValueListenableBuilder<AppLanguage>(
+          valueListenable: AppLanguage.current,
+          builder: (context, selected, _) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final l in AppLanguage.values)
+                  ListTile(
+                    key: ValueKey(l),
+                    title: Text(l.localizedLabel(context.l10n)),
+                    trailing:
+                        selected == l ? const Icon(Icons.check) : null,
+                    onTap: () => AppLanguage.select(l),
+                  ),
+              ],
+            );
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(context.l10n.close),
+          ),
+        ],
+      );
+    },
+  );
+}

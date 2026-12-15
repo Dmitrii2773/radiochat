@@ -4,6 +4,7 @@ import 'package:window_manager/window_manager.dart';
 
 import 'app_color.dart';
 import 'app_design.dart';
+import 'app_language.dart';
 import 'chat_controller_contract.dart';
 import 'chat_screen_base.dart';
 import 'info_dialog.dart';
@@ -31,7 +32,7 @@ import 'svg_icon.dart';
 /// Раньше enum определялся трижды — в «Эфире», «Минимале» (один в один)
 /// и в «Рации» (без цвета). Теперь один на всех; «Рация» просто не
 /// показывает пункт цвета, а «Классика» меню не использует вовсе.
-enum MenuAction { color, design, rename, info, exit }
+enum MenuAction { color, design, rename, language, info, exit }
 
 extension MenuActionDetails on MenuAction {
   String get iconName {
@@ -42,6 +43,8 @@ extension MenuActionDetails on MenuAction {
         return 'design';
       case MenuAction.rename:
         return 'rename';
+      case MenuAction.language:
+        return 'language';
       case MenuAction.info:
         return 'info';
       case MenuAction.exit:
@@ -57,6 +60,9 @@ extension MenuActionDetails on MenuAction {
         return l10n.design;
       case MenuAction.rename:
         return l10n.changeName;
+      case MenuAction.language:
+        // Двуязычная подпись при любом языке интерфейса.
+        return 'Язык / Language';
       case MenuAction.info:
         return l10n.aboutApp;
       case MenuAction.exit:
@@ -133,6 +139,9 @@ Future<void> handleMenuAction(
       break;
     case MenuAction.rename:
       await onRename();
+      break;
+    case MenuAction.language:
+      await showLanguageDialog(context);
       break;
     case MenuAction.info:
       await showInfoDialog(context);

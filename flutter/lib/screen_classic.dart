@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_color.dart';
 import 'app_design.dart';
+import 'app_language.dart';
 import 'chat_controller_contract.dart';
 import 'chat_screen_base.dart';
 import 'chat_widgets.dart';
@@ -156,6 +157,14 @@ class _ClassicScreenState extends State<ClassicScreen>
                   color: headerColor,
                   onPressed: showChangeNameDialog,
                   tooltip: context.l10n.changeName,
+                  constraints: headerConstraints,
+                  visualDensity: headerDensity,
+                ),
+                HeaderIconButton(
+                  icon: 'language',
+                  color: headerColor,
+                  onPressed: () => showLanguageDialog(context),
+                  tooltip: 'Язык / Language',
                   constraints: headerConstraints,
                   visualDensity: headerDensity,
                 ),

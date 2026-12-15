@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:window_manager/window_manager.dart';
 import 'app_color.dart';
 import 'app_design.dart';
+import 'app_language.dart';
 import 'chat_home.dart';
 import 'l10n/l10n.dart';
 import 'dart:async';
@@ -14,6 +15,7 @@ void main() {
     WidgetsFlutterBinding.ensureInitialized();
     await AppColor.load();
     await AppDesign.load();
+    await AppLanguage.load();
 
     // Глобальная обработка ошибок Flutter
     FlutterError.onError = (details) {
@@ -65,15 +67,21 @@ class MyApp extends StatelessWidget {
       builder: (context, appColor, _) => ValueListenableBuilder<AppDesign>(
         valueListenable: AppDesign.current,
         builder: (context, appDesign, _) =>
-            _buildApp(appColor, appDesign, isLinux),
+            ValueListenableBuilder<AppLanguage>(
+          valueListenable: AppLanguage.current,
+          builder: (context, appLanguage, _) =>
+              _buildApp(appColor, appDesign, appLanguage, isLinux),
+        ),
       ),
     );
   }
 
-  Widget _buildApp(AppColor appColor, AppDesign appDesign, bool isLinux) {
+  Widget _buildApp(AppColor appColor, AppDesign appDesign,
+      AppLanguage appLanguage, bool isLinux) {
     return MaterialApp(
       title: 'Radiochat Core',
       debugShowCheckedModeBanner: false,
+      locale: appLanguage.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       localeResolutionCallback: (locale, supportedLocales) {

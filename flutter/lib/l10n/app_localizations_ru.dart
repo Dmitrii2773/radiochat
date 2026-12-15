@@ -28,6 +28,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get close => 'Закрыть';
 
   @override
+  String get languageAuto => 'Авто (язык телефона)';
+
+  @override
   String get cancel => 'Отмена';
 
   @override

@@ -74,6 +74,9 @@ abstract class AppLocalizations {
   /// No description provided for @close.
   String get close;
 
+  /// No description provided for @languageAuto.
+  String get languageAuto;
+
   /// No description provided for @cancel.
   String get cancel;
 

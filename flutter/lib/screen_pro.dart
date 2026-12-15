@@ -181,6 +181,7 @@ class _ChatScreenState extends State<ChatScreen>
                     MenuAction.color,
                     MenuAction.design,
                     MenuAction.rename,
+                    MenuAction.language,
                     MenuAction.info,
                     MenuAction.exit,
                   ],

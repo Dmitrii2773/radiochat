@@ -220,6 +220,7 @@ class _MinimalScreenState extends State<MinimalScreen>
                     MenuAction.color,
                     MenuAction.design,
                     MenuAction.rename,
+                    MenuAction.language,
                     MenuAction.info,
                     MenuAction.exit,
                   ],

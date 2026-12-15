@@ -274,6 +274,7 @@ class _RaciaScreenState extends State<RaciaScreen>
                   actions: const [
                     MenuAction.rename,
                     MenuAction.design,
+                    MenuAction.language,
                     MenuAction.info,
                     MenuAction.exit,
                   ],
