@@ -4794,7 +4794,7 @@
 				)
 				(uuid "0211029c-de80-4644-8b14-8ce9b6f1c49a")
 			)
-			(table_cell "Mounted on the board for connecting WA."
+			(table_cell "Mounted on the board for connecting WA. Antenna selected by jumper: PCB or external."
 				(exclude_from_sim no)
 				(at 165.4 171.9 0)
 				(size 56.8 3.3)
