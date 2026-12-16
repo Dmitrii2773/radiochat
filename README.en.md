@@ -27,9 +27,7 @@ here, it grows with HF propagation. HF operation has not been tested yet
 
 ## What you need to build one
 
-- An **ESP32-WROOM** board (the main, tested variant). The firmware also
-  supports the **ESP32-S3** — use it if you already have one; if building
-  from scratch, take the WROOM
+- An **ESP32-WROOM** board — the main, tested variant
 - A DDS module **AD9851 (HC-SR08) with a 125 MHz active oscillator** —
   transmitter. The standard variant of this module with a 30 MHz
   oscillator will not work: the tones will land at 288/528 Hz instead
@@ -129,28 +127,24 @@ idf.py set-target esp32
 idf.py build
 idf.py -p /dev/ttyUSB0 flash monitor
 
-# ESP32-S3:
-# idf.py set-target esp32s3
-# idf.py build
-# idf.py -p /dev/ttyUSB0 flash monitor
 ```
 
 Pins are defined in `esp/main/Kconfig.projbuild` and taken by default
-from `esp/sdkconfig.defaults` (WROOM) or `esp/sdkconfig.defaults.esp32s3`
-(S3). Change them via `idf.py menuconfig` → AFSK Pin Configuration.
+from `esp/sdkconfig.defaults`. Change them via `idf.py menuconfig` → AFSK Pin Configuration.
 
 Default pins (firmware):
 
-| Signal | WROOM | S3 |
-|---|---|---|
-| AD9851 FQ_UD | GPIO18 | GPIO18 |
-| AD9851 W_CLK | GPIO19 | GPIO4 |
-| AD9851 DATA | GPIO21 | GPIO21 |
-| AD9851 RESET | GPIO16 | GPIO16 |
-| PTT | GPIO15 | GPIO15 |
-| I2S BCK | GPIO26 | GPIO5 |
-| I2S WS | GPIO25 | GPIO6 |
-| I2S DATA | GPIO22 | GPIO7 |
+| Signal | WROOM |
+|---|---|
+| AD9851 FQ_UD | GPIO18 |
+| AD9851 W_CLK | GPIO19 |
+| AD9851 DATA | GPIO21 |
+| AD9851 RESET | GPIO16 |
+| PTT | GPIO15 |
+| I2S BCK | GPIO26 |
+| I2S WS | GPIO25 |
+| I2S DATA | GPIO22 |
+
 
 ## Building the app
 
@@ -166,7 +160,7 @@ the phone must be connected to the board's Wi-Fi.
 
 ## ⚠️ Important before your first transmission: two open items
 
-### 1. DDS pins: schematic and firmware agree — check your board (WROOM only)
+### 1. DDS pins: schematic and firmware agree — check your board
 
 The UPTS-RK1 schematic (KiCad, corrected 2026-11-30) and the firmware
 defaults agree: FQ_UD→GPIO18, W_CLK→GPIO19, DATA→GPIO21. Everything else
@@ -179,9 +173,6 @@ do not use it. If your board is already soldered following the old PDF,
 the three DDS wires on it must be moved to match the firmware (DATA→21,
 FQ_UD→18, W_CLK→19) — correcting the schematic does not change the board
 itself.
-
-For the ESP32-S3 there is no schematic at all yet — only the firmware
-pinout in the table above and in `esp/README.en.md`.
 
 ### 2. Audio lines must be soldered, otherwise transmission is blocked
 

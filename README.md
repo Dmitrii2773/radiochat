@@ -26,9 +26,7 @@ AFSK 1200/2200 Гц на 200 бод влезает в полосу SSB (~2,5 к�
 
 ## Что нужно для сборки
 
-- Плата **ESP32-WROOM** (основной, проверенный вариант). **ESP32-S3**
-  прошивка тоже поддерживает — можно использовать, если уже есть в наличии;
-  если собирать с нуля, берите WROOM
+- Плата **ESP32-WROOM** — основной, проверенный вариант
 - Модуль DDS **AD9851 (HC-SR08) с активным генератором 125 МГц** —
   передатчик. Стандартный вариант этого модуля с генератором 30 МГц
   не подойдёт: тоны уйдут в 288/528 Гц вместо 1200/2200, и связи не будет
@@ -106,28 +104,25 @@ idf.py set-target esp32
 idf.py build
 idf.py -p /dev/ttyUSB0 flash monitor
 
-# ESP32-S3:
-# idf.py set-target esp32s3
-# idf.py build
-# idf.py -p /dev/ttyUSB0 flash monitor
 ```
 
 Пины задаются в `esp/main/Kconfig.projbuild` и по умолчанию берутся из
-`esp/sdkconfig.defaults` (WROOM) или `esp/sdkconfig.defaults.esp32s3` (S3).
+`esp/sdkconfig.defaults`.
 Менять — через `idf.py menuconfig` → AFSK Pin Configuration.
 
 Пины по умолчанию (прошивка):
 
-| Сигнал | WROOM | S3 |
-|---|---|---|
-| AD9851 FQ_UD | GPIO18 | GPIO18 |
-| AD9851 W_CLK | GPIO19 | GPIO4 |
-| AD9851 DATA | GPIO21 | GPIO21 |
-| AD9851 RESET | GPIO16 | GPIO16 |
-| PTT | GPIO15 | GPIO15 |
-| I2S BCK | GPIO26 | GPIO5 |
-| I2S WS | GPIO25 | GPIO6 |
-| I2S DATA | GPIO22 | GPIO7 |
+| Сигнал | WROOM |
+|---|---|
+| AD9851 FQ_UD | GPIO18 |
+| AD9851 W_CLK | GPIO19 |
+| AD9851 DATA | GPIO21 |
+| AD9851 RESET | GPIO16 |
+| PTT | GPIO15 |
+| I2S BCK | GPIO26 |
+| I2S WS | GPIO25 |
+| I2S DATA | GPIO22 |
+
 
 ## Сборка приложения
 
@@ -143,7 +138,7 @@ flutter build apk --release   # production APK, подпись — см. android
 
 ## ⚠️ Важно перед первой передачей: две незакрытые вещи
 
-### 1. Пины DDS: схема и прошивка совпадают — проверьте плату (только WROOM)
+### 1. Пины DDS: схема и прошивка совпадают — проверьте плату 
 
 Схема УПТС-РК1 (KiCad, исправлена 2026-11-30) и прошивка по умолчанию
 совпадают: FQ_UD→GPIO18, W_CLK→GPIO19, DATA→GPIO21. Остальное тоже
@@ -155,9 +150,6 @@ WS→GPIO25.
 его. Если плата уже спаяна по старому PDF, три провода DDS на ней надо
 переставить под прошивку (DATA→21, FQ_UD→18, W_CLK→19) — правка схемы
 саму плату не меняет.
-
-Для ESP32-S3 схемы пока нет вообще — есть только распиновка прошивки
-в таблице выше и в `esp/README.md`.
 
 ### 2. Аудиоцепи должны быть допаяны, иначе передача блокируется
 
