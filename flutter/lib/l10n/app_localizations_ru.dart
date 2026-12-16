@@ -216,10 +216,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notConnected => 'Не подключено';
 
   @override
-  String get connectWifiHint => 'Подключитесь к WiFi УПТС⁠-⁠РК1';
+  String get connectWifiHint => 'Подключитесь к Wi-Fi УПТС⁠-⁠РК1';
 
   @override
-  String get wifiError => 'Ошибка получения WiFi';
+  String get wifiError => 'Ошибка получения Wi-Fi';
 
   @override
   String get deviceNetwork => 'Сеть УПТС⁠-⁠РК1';

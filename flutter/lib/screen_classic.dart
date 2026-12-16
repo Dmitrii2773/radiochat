@@ -202,7 +202,7 @@ class _ClassicScreenState extends State<ClassicScreen>
                               ),
                             ),
                             Text(
-                              'WiFi: ${controller.currentWifiName} • IP: ${controller.deviceIp}',
+                              'Wi-Fi: ${controller.currentWifiName} • IP: ${controller.deviceIp}',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: scheme.onSurfaceVariant,

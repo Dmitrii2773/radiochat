@@ -212,7 +212,7 @@ class _ChatScreenState extends State<ChatScreen>
                   reconnectColor: stripColor,
                   warningColor: scheme.error,
                   backgroundColor: stripColor.withAlpha(26),
-                  wifiText: 'WiFi: ${controller.currentWifiName}',
+                  wifiText: 'Wi-Fi: ${controller.currentWifiName}',
                   wifiStyle: TextStyle(
                     fontSize: 12,
                     color: scheme.onSurfaceVariant,

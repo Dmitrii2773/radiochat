@@ -305,7 +305,7 @@ class _RaciaScreenState extends State<RaciaScreen>
                   padding: const EdgeInsets.symmetric(
                       horizontal: 14, vertical: 12),
                   wifiText:
-                      'WiFi: ${controller.currentWifiName} • ${controller.myName}',
+                      'Wi-Fi: ${controller.currentWifiName} • ${controller.myName}',
                   wifiStyle: const TextStyle(
                     fontFamily: 'monospace',
                     fontSize: 12,
