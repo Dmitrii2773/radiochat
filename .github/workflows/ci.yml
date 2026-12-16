@@ -89,8 +89,10 @@ jobs:
       # (see android/SIGNING.md). This checks that Kotlin and Android
       # resources compile; the RuStore APK is signed on the laptop.
       - run: flutter build apk --release
+      - run: ls -la build/app/outputs/flutter-apk/
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: radiochat-apk-debug-signed
-          path: flutter/build/app/outputs/flutter-apk/radiochat.apk
+          path: flutter/build/app/outputs/flutter-apk/*.apk
+          if-no-files-found: error
