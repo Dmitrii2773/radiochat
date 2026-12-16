@@ -70,3 +70,27 @@ jobs:
           cd esp/test_host
           gcc -O2 -Wall -Wextra -I stub -I ../main test_crc16.c ../main/afsk_protocol.c -o /tmp/t1 && /tmp/t1
           gcc -O2 -Wall -Wextra -I stub -I ../main test_decoder.c ../main/afsk_decoder.c ../main/afsk_protocol.c -lm -o /tmp/t2 && /tmp/t2
+
+  flutter-apk:
+    name: Flutter APK build (debug-signed)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.4'
+          cache: true
+      - run: flutter pub get
+      # No key.properties in CI: release falls back to the debug key
+      # (see android/SIGNING.md). This checks that Kotlin and Android
+      # resources compile; the RuStore APK is signed on the laptop.
+      - run: flutter build apk --release
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: radiochat-apk-debug-signed
+          path: flutter/build/app/outputs/flutter-apk/radiochat.apk
