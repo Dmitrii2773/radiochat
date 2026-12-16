@@ -78,23 +78,28 @@ Future<void> showLanguageDialog(BuildContext context) {
     builder: (context) {
       return AlertDialog(
         title: const Text('Язык / Language'),
-        content: ValueListenableBuilder<AppLanguage>(
-          valueListenable: AppLanguage.current,
-          builder: (context, selected, _) {
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final l in AppLanguage.values)
-                  ListTile(
-                    key: ValueKey(l),
-                    title: Text(l.localizedLabel(context.l10n)),
-                    trailing:
-                        selected == l ? const Icon(Icons.check) : null,
-                    onTap: () => AppLanguage.select(l),
-                  ),
-              ],
-            );
-          },
+        // Фиксированная ширина: иначе диалог меняет размер при смене
+        // языка, а «Auto (device language)» переносится на две строки.
+        content: SizedBox(
+          width: 320,
+          child: ValueListenableBuilder<AppLanguage>(
+            valueListenable: AppLanguage.current,
+            builder: (context, selected, _) {
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final l in AppLanguage.values)
+                    ListTile(
+                      key: ValueKey(l),
+                      title: Text(l.localizedLabel(context.l10n)),
+                      trailing:
+                          selected == l ? const Icon(Icons.check) : null,
+                      onTap: () => AppLanguage.select(l),
+                    ),
+                ],
+              );
+            },
+          ),
         ),
         actions: [
           TextButton(
