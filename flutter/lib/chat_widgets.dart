@@ -249,7 +249,7 @@ class LinuxTitleBar extends StatelessWidget {
                 padding: const EdgeInsets.only(left: 12),
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Radiochat Core',
+                  context.l10n.appTitle,
                   style: TextStyle(
                     color: textColor,
                     fontSize: 14,

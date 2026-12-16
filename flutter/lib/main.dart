@@ -79,7 +79,7 @@ class MyApp extends StatelessWidget {
   Widget _buildApp(AppColor appColor, AppDesign appDesign,
       AppLanguage appLanguage, bool isLinux) {
     return MaterialApp(
-      title: 'Radiochat Core',
+      onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
       locale: appLanguage.locale,
       supportedLocales: AppLocalizations.supportedLocales,
