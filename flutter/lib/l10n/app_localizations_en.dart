@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'RadioChat';
 
   @override
-  String get deviceName => 'UPTS-RK1';
+  String get deviceName => 'UPTS‑RK1';
 
   @override
   String get appColor => 'App color';
@@ -58,10 +58,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noConnection => 'No connection';
 
   @override
-  String get connecting => 'Connecting to UPTS-RK1...';
+  String get connecting => 'Connecting to UPTS‑RK1...';
 
   @override
-  String get connected => 'Connected to UPTS-RK1';
+  String get connected => 'Connected to UPTS‑RK1';
 
   @override
   String get channelBusy => 'Channel busy';
@@ -85,7 +85,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsDenied => 'Notifications are denied: messages are not visible in the background';
 
   @override
-  String get deviceNotConfirmed => 'UPTS-RK1 did not confirm receipt';
+  String get deviceNotConfirmed => 'UPTS‑RK1 did not confirm receipt';
 
   @override
   String get today => 'Today';
@@ -108,10 +108,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exitTitle => 'Exit RadioChat?';
 
   @override
-  String get exitBodyAndroid => '“Exit” closes the app, drops the connection to UPTS-RK1, removes the “RadioChat” notification, and new messages will not arrive.\n\n“Minimize” sends the app to the background; the connection to UPTS-RK1 stays up and new messages will arrive as notifications.';
+  String get exitBodyAndroid => '“Exit” closes the app, drops the connection to UPTS‑RK1, removes the “RadioChat” notification, and new messages will not arrive.\n\n“Minimize” sends the app to the background; the connection to UPTS‑RK1 stays up and new messages will arrive as notifications.';
 
   @override
-  String get exitBodyOther => 'The connection to UPTS-RK1 will be closed, notifications removed, and new messages will not arrive.';
+  String get exitBodyOther => 'The connection to UPTS‑RK1 will be closed, notifications removed, and new messages will not arrive.';
 
   @override
   String get nameEmpty => 'Name cannot be empty';
@@ -136,7 +136,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get send => 'Send';
 
   @override
-  String get noLink => 'No link to UPTS-RK1';
+  String get noLink => 'No link to UPTS‑RK1';
 
   @override
   String get inputHintClassic => 'Enter a message...';
@@ -151,7 +151,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noMessagesClassic => 'No messages\nSend the first message';
 
   @override
-  String get connectToDevice => 'Connect to UPTS-RK1';
+  String get connectToDevice => 'Connect to UPTS‑RK1';
 
   @override
   String yourName(String name) {
@@ -222,10 +222,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wifiError => 'Failed to get WiFi';
 
   @override
-  String get deviceNetwork => 'UPTS-RK1 network';
+  String get deviceNetwork => 'UPTS‑RK1 network';
 
   @override
-  String get noConnectionSnack => 'No connection to UPTS-RK1';
+  String get noConnectionSnack => 'No connection to UPTS‑RK1';
 
   @override
   String messageTooLongChars(int maxLength) {

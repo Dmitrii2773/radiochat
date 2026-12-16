@@ -10,7 +10,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appTitle => 'Радиочат';
 
   @override
-  String get deviceName => 'УПТС-РК1';
+  String get deviceName => 'УПТС‑РК1';
 
   @override
   String get appColor => 'Цвет приложения';
@@ -58,10 +58,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noConnection => 'Нет подключения';
 
   @override
-  String get connecting => 'Подключение к УПТС-РК1...';
+  String get connecting => 'Подключение к УПТС‑РК1...';
 
   @override
-  String get connected => 'Подключено к УПТС-РК1';
+  String get connected => 'Подключено к УПТС‑РК1';
 
   @override
   String get channelBusy => 'Канал занят';
@@ -85,7 +85,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notificationsDenied => 'Уведомления запрещены: в фоне сообщения не видны';
 
   @override
-  String get deviceNotConfirmed => 'УПТС-РК1 не подтвердил приём';
+  String get deviceNotConfirmed => 'УПТС‑РК1 не подтвердил приём';
 
   @override
   String get today => 'Сегодня';
@@ -108,10 +108,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get exitTitle => 'Выйти из радиочата?';
 
   @override
-  String get exitBodyAndroid => '«Выйти» — приложение закроется, соединение с УПТС-РК1 разорвётся, уведомление «Радиочат» будет снято, новые сообщения приходить не будут.\n\n«Свернуть» — приложение уйдёт в фон, связь с УПТС-РК1 сохранится, о новых сообщениях будут приходить уведомления.';
+  String get exitBodyAndroid => '«Выйти» — приложение закроется, соединение с УПТС‑РК1 разорвётся, уведомление «Радиочат» будет снято, новые сообщения приходить не будут.\n\n«Свернуть» — приложение уйдёт в фон, связь с УПТС‑РК1 сохранится, о новых сообщениях будут приходить уведомления.';
 
   @override
-  String get exitBodyOther => 'Соединение с УПТС-РК1 будет закрыто, уведомления сняты, новые сообщения приходить не будут.';
+  String get exitBodyOther => 'Соединение с УПТС‑РК1 будет закрыто, уведомления сняты, новые сообщения приходить не будут.';
 
   @override
   String get nameEmpty => 'Имя не может быть пустым';
@@ -136,7 +136,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get send => 'Отправить';
 
   @override
-  String get noLink => 'Нет связи с УПТС-РК1';
+  String get noLink => 'Нет связи с УПТС‑РК1';
 
   @override
   String get inputHintClassic => 'Введите сообщение...';
@@ -151,7 +151,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noMessagesClassic => 'Нет сообщений\nОтправьте первое сообщение';
 
   @override
-  String get connectToDevice => 'Подключитесь к УПТС-РК1';
+  String get connectToDevice => 'Подключитесь к УПТС‑РК1';
 
   @override
   String yourName(String name) {
@@ -222,10 +222,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get wifiError => 'Ошибка получения WiFi';
 
   @override
-  String get deviceNetwork => 'Сеть УПТС-РК1';
+  String get deviceNetwork => 'Сеть УПТС‑РК1';
 
   @override
-  String get noConnectionSnack => 'Нет соединения с УПТС-РК1';
+  String get noConnectionSnack => 'Нет соединения с УПТС‑РК1';
 
   @override
   String messageTooLongChars(int maxLength) {
