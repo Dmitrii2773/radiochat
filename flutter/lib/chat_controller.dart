@@ -487,7 +487,9 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
       _pollBackoff.onSuccess();
       _showNetworkHint = false;
 
-      if (ipChanged || _wifiNameState == _WifiNameState.notConnected) {
+      if (ipChanged ||
+          _wifiNameState == _WifiNameState.notConnected ||
+          _wifiNameState == _WifiNameState.wifiError) {
         await _updateWifiInfo();
       }
 
