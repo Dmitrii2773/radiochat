@@ -88,7 +88,11 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
   bool _notificationsReady = false;
   bool _notificationsDenied = false;
   bool _isForeground = true;
-  String _currentWifiName = AppLocale.strings.notConnected;
+  // Имя сети хранится состоянием, а не локализованной строкой: иначе
+  // после смены языка сравнение со строкой новой локали не срабатывает
+  // и имя не обновляется.
+  _WifiNameState _wifiNameState = _WifiNameState.notConnected;
+  String _wifiSsid = '';
   String _networkHint = '';
   String _deviceIp = '';
   bool _isConnectAttemptRunning = false;
@@ -142,7 +146,12 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
   @override
   bool get soundEnabled => _soundEnabled;
   @override
-  String get currentWifiName => _currentWifiName;
+  String get currentWifiName => switch (_wifiNameState) {
+        _WifiNameState.notConnected => AppLocale.strings.notConnected,
+        _WifiNameState.ssid => _wifiSsid,
+        _WifiNameState.deviceNetwork => AppLocale.strings.deviceNetwork,
+        _WifiNameState.wifiError => AppLocale.strings.wifiError,
+      };
   @override
   String get deviceIp => _deviceIp;
   @override
@@ -468,7 +477,7 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
         if (_connection.status != ConnectionStatus.disconnected) {
           await _connection.disconnect();
         }
-        _currentWifiName = AppLocale.strings.notConnected;
+        _wifiNameState = _WifiNameState.notConnected;
         _networkHint = AppLocale.strings.connectWifiHint;
         _notify();
         return;
@@ -477,7 +486,7 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
       _pollBackoff.onSuccess();
       _networkHint = '';
 
-      if (ipChanged || _currentWifiName == AppLocale.strings.notConnected) {
+      if (ipChanged || _wifiNameState == _WifiNameState.notConnected) {
         await _updateWifiInfo();
       }
 
@@ -487,7 +496,7 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
       }
     } catch (e) {
       debugPrint('Ошибка проверки WiFi: $e');
-      _currentWifiName = AppLocale.strings.wifiError;
+      _wifiNameState = _WifiNameState.wifiError;
       _notify();
     } finally {
       _scheduleConnectionCheck();
@@ -529,11 +538,16 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
           if (value.isNotEmpty) ssid = value;
         }
       }
-      _currentWifiName = ssid ?? AppLocale.strings.deviceNetwork;
+      if (ssid != null) {
+        _wifiSsid = ssid;
+        _wifiNameState = _WifiNameState.ssid;
+      } else {
+        _wifiNameState = _WifiNameState.deviceNetwork;
+      }
       _notify();
     } catch (e) {
       debugPrint('Ошибка получения имени сети от ESP32: $e');
-      _currentWifiName = AppLocale.strings.deviceNetwork;
+      _wifiNameState = _WifiNameState.deviceNetwork;
       _notify();
     }
   }
@@ -809,3 +823,7 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
     return false;
   }
 }
+
+/// Что показывать как имя Wi-Fi сети. Локализованный текст подставляет
+/// геттер `currentWifiName` по текущей локали.
+enum _WifiNameState { notConnected, ssid, deviceNetwork, wifiError }
