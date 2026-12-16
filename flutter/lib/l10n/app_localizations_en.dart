@@ -136,7 +136,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get send => 'Send';
 
   @override
-  String get noLink => 'No link to UPTS‑RK1';
+  String get noLink => 'Not connected to UPTS‑RK1';
 
   @override
   String get inputHintClassic => 'Enter a message...';
@@ -162,10 +162,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get me => 'Me';
 
   @override
-  String get airEmpty => 'The air is empty';
+  String get airEmpty => 'The channel is quiet';
 
   @override
-  String get airEmptyCaps => 'AIR IS EMPTY';
+  String get airEmptyCaps => 'CHANNEL IS QUIET';
 
   @override
   String get noConnectionCaps => 'NO CONNECTION';
@@ -216,10 +216,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notConnected => 'Not connected';
 
   @override
-  String get connectWifiHint => 'Connect to the UPTS‑RK1 WiFi';
+  String get connectWifiHint => 'Connect to the UPTS‑RK1 Wi-Fi';
 
   @override
-  String get wifiError => 'Failed to get WiFi';
+  String get wifiError => 'Failed to get Wi-Fi';
 
   @override
   String get deviceNetwork => 'UPTS‑RK1 network';
