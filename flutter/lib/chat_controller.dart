@@ -93,7 +93,7 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
   // и имя не обновляется.
   _WifiNameState _wifiNameState = _WifiNameState.notConnected;
   String _wifiSsid = '';
-  String _networkHint = '';
+  bool _showNetworkHint = false;
   String _deviceIp = '';
   bool _isConnectAttemptRunning = false;
 
@@ -155,7 +155,8 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
   @override
   String get deviceIp => _deviceIp;
   @override
-  String get networkHint => _networkHint;
+  String get networkHint =>
+      _showNetworkHint ? AppLocale.strings.connectWifiHint : '';
   @override
   bool get notificationsDenied => _notificationsDenied;
 
@@ -478,13 +479,13 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
           await _connection.disconnect();
         }
         _wifiNameState = _WifiNameState.notConnected;
-        _networkHint = AppLocale.strings.connectWifiHint;
+        _showNetworkHint = true;
         _notify();
         return;
       }
 
       _pollBackoff.onSuccess();
-      _networkHint = '';
+      _showNetworkHint = false;
 
       if (ipChanged || _wifiNameState == _WifiNameState.notConnected) {
         await _updateWifiInfo();
@@ -565,7 +566,7 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
     try {
       if (!await _bindToWifi()) {
         debugPrint('❌ Не удалось привязаться к Wi-Fi ESP32');
-        _networkHint = AppLocale.strings.connectWifiHint;
+        _showNetworkHint = true;
         _notify();
         return;
       }
