@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'l10n/l10n.dart';
+
 /// Разбор и сборка кадров WebSocket-протокола ESP32.
 ///
 /// Логика вынесена отдельно, потому что это одна из тестируемых без UI
@@ -109,6 +111,82 @@ const String kTxQueueFullSystemText =
 /// уведомлений о занятом канале не будет — флаг занятости можно снять.
 const String kBclDisabledSystemPrefix = 'BCL выключен';
 
+/// Префикс уведомлений платы о включённом BCL — пара к
+/// [kBclDisabledSystemPrefix] («BCL включен», «BCL включен оператором X»).
+const String kBclEnabledSystemPrefix = 'BCL включен';
+
+/// Текст уведомления платы о слишком частой отправке (ws_notify в
+/// esp/main/wifi_ws.c): кадр отклонён троттлингом.
+const String kTooFastSystemText = 'Слишком быстро';
+
+/// Суффикс broadcast-уведомления о переключении BCL с именем оператора:
+/// «BCL включен оператором X» (snprintf в bcl_apply_command).
+const String _kBclByOperatorInfix = ' оператором ';
+
+/// Остальные служебные уведомления платы (ws_notify в esp/main/wifi_ws.c),
+/// сравниваются точно.
+const String kInvalidNameSystemText = 'Недопустимое имя';
+const String kMessageTooLongToTransmitSystemText =
+    'Сообщение слишком длинное для передачи';
+const String kMessageTooLongSystemText = 'Сообщение слишком длинное';
+const String kTransmitterUnavailableSystemText = 'Передатчик недоступен';
+const String kOutOfMemorySystemText = 'Недостаточно памяти';
+
+/// Уведомление о неполном приёме из эфира с числами блоков
+/// (snprintf в esp/main/main.c).
+final RegExp _kReceivedIncompletePattern = RegExp(
+    r'^Сообщение из эфира принято не полностью \(получено блоков: (\d+) из (\d+)\)$');
+
+/// Перевод служебного уведомления платы для показа в чате.
+///
+/// Прошивка шлёт System-тексты по-русски; известные шаблоны показываем на
+/// языке интерфейса, неизвестные — как есть. Перевод только при рендере:
+/// в истории хранится исходный текст, поэтому смена языка приложения
+/// переводит и старые уведомления. Сопоставление для логики (полоса
+/// канала, снятие флага занятости) идёт по исходному тексту в
+/// [parseIncomingFrame] и от перевода не зависит.
+String localizedSystemText(String raw, AppLocalizations l10n) {
+  switch (raw) {
+    case kChannelBusySystemText:
+      return l10n.systemChannelBusy;
+    case kTxQueueFullSystemText:
+      return l10n.systemTxQueueBusy;
+    case kTooFastSystemText:
+      return l10n.systemTooFast;
+    case kBclEnabledSystemPrefix:
+      return l10n.systemBclOn;
+    case kBclDisabledSystemPrefix:
+      return l10n.systemBclOff;
+    case kInvalidNameSystemText:
+      return l10n.systemInvalidName;
+    case kMessageTooLongToTransmitSystemText:
+      return l10n.systemMessageTooLongToTransmit;
+    case kMessageTooLongSystemText:
+      return l10n.systemMessageTooLong;
+    case kTransmitterUnavailableSystemText:
+      return l10n.systemTransmitterUnavailable;
+    case kOutOfMemorySystemText:
+      return l10n.systemOutOfMemory;
+  }
+  final incomplete = _kReceivedIncompletePattern.firstMatch(raw);
+  if (incomplete != null) {
+    return l10n.systemReceivedIncomplete(
+      int.parse(incomplete.group(1)!),
+      int.parse(incomplete.group(2)!),
+    );
+  }
+  for (final (prefix, byOperator) in [
+    (kBclEnabledSystemPrefix, l10n.systemBclOnBy),
+    (kBclDisabledSystemPrefix, l10n.systemBclOffBy),
+  ]) {
+    final head = '$prefix$_kBclByOperatorInfix';
+    if (raw.startsWith(head) && raw.length > head.length) {
+      return byOperator(raw.substring(head.length));
+    }
+  }
+  return raw;
+}
+
 int _idCounter = 0;
 
 /// Все id — прошивки (`p<hex>`, `r<hex>`) и клиента ([generateMessageId]) —
@@ -155,12 +233,14 @@ const Set<String> kReservedNames = {'hist', 'ping', 'pong'};
 /// прошивка молча обрезает через strlcpy).
 /// Возвращает текст ошибки или null.
 String? validateName(String name) {
-  if (name.isEmpty) return 'Имя не может быть пустым';
-  if (name.contains(':')) return 'Имя не может содержать двоеточие';
-  if (name.startsWith('System')) return 'Имя не может начинаться с "System"';
-  if (kReservedNames.contains(name)) return 'Имя "$name" зарезервировано';
+  if (name.isEmpty) return AppLocale.strings.nameEmpty;
+  if (name.contains(':')) return AppLocale.strings.nameColon;
+  if (name.startsWith('System')) return AppLocale.strings.nameStartsSystem;
+  if (kReservedNames.contains(name)) {
+    return AppLocale.strings.nameReserved(name);
+  }
   if (utf8.encode(name).length > kMaxNameBytes) {
-    return 'Имя слишком длинное (до $kMaxNameBytes байт)';
+    return AppLocale.strings.nameTooLongBytes(kMaxNameBytes);
   }
   return null;
 }

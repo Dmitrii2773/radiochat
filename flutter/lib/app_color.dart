@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'l10n/l10n.dart';
+
 /// Фиксированные цвета, из которых пользователь выбирает основной цвет
 /// приложения (шапка, свои сообщения, тема): семь цветов радуги плюс
 /// белый (чёрные текст и иконки, светлая тема) и чёрный (белые текст и
@@ -28,6 +30,29 @@ enum AppColor {
 
   final String label;
   final MaterialColor swatch;
+
+  String localizedLabel(AppLocalizations l10n) {
+    switch (this) {
+      case AppColor.red:
+        return l10n.colorRed;
+      case AppColor.orange:
+        return l10n.colorOrange;
+      case AppColor.yellow:
+        return l10n.colorYellow;
+      case AppColor.green:
+        return l10n.colorGreen;
+      case AppColor.lightBlue:
+        return l10n.colorLightBlue;
+      case AppColor.blue:
+        return l10n.colorBlue;
+      case AppColor.violet:
+        return l10n.colorViolet;
+      case AppColor.white:
+        return l10n.colorWhite;
+      case AppColor.black:
+        return l10n.colorBlack;
+    }
+  }
   final Color? _barColor;
 
   /// Цвет текста и иконок в шапке.
@@ -73,7 +98,7 @@ Future<void> showColorDialog(BuildContext context) {
     context: context,
     builder: (context) {
       return AlertDialog(
-        title: const Text('Цвет приложения'),
+        title: Text(context.l10n.appColor),
         content: ValueListenableBuilder<AppColor>(
           valueListenable: AppColor.current,
           builder: (context, selected, _) {
@@ -83,7 +108,7 @@ Future<void> showColorDialog(BuildContext context) {
               children: [
                 for (final c in AppColor.values)
                   Tooltip(
-                    message: c.label,
+                    message: c.localizedLabel(context.l10n),
                     child: InkWell(
                       key: ValueKey(c),
                       borderRadius: BorderRadius.circular(24),
@@ -114,7 +139,7 @@ Future<void> showColorDialog(BuildContext context) {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Закрыть'),
+            child: Text(context.l10n.close),
           ),
         ],
       );

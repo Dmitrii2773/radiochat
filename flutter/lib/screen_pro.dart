@@ -4,6 +4,7 @@ import 'app_color.dart';
 import 'chat_controller_contract.dart';
 import 'chat_screen_base.dart';
 import 'chat_widgets.dart';
+import 'l10n/l10n.dart';
 
 class ChatScreen extends StatefulWidget {
   final bool isLinux;
@@ -71,15 +72,15 @@ class _ChatScreenState extends State<ChatScreen>
     if (!isConnected) {
       bg = scheme.surfaceContainerHighest;
       fg = scheme.onSurfaceVariant;
-      tooltip = 'Нет связи с УПТС-РК1';
+      tooltip = context.l10n.noLink;
     } else if (channelBusy) {
       bg = Colors.amber;
       fg = Colors.black87;
-      tooltip = 'Канал занят';
+      tooltip = context.l10n.channelBusy;
     } else {
       bg = scheme.primary;
       fg = scheme.onPrimary;
-      tooltip = 'Отправить';
+      tooltip = context.l10n.send;
     }
     return Tooltip(
       message: tooltip,
@@ -135,7 +136,7 @@ class _ChatScreenState extends State<ChatScreen>
     final isChannelState =
         controller.connectionStatus == ConnectionStatus.connected;
     final channelText = isChannelState
-        ? (channelBusy ? 'КАНАЛ ЗАНЯТ' : 'КАНАЛ НЕ ЗАНЯТ')
+        ? (channelBusy ? context.l10n.channelBusyCaps : context.l10n.channelNotBusyCaps)
         : statusText;
     Color stripColor = statusColor;
     if (isChannelState && channelBusy) {
@@ -180,6 +181,7 @@ class _ChatScreenState extends State<ChatScreen>
                     MenuAction.color,
                     MenuAction.design,
                     MenuAction.rename,
+                    MenuAction.language,
                     MenuAction.info,
                     MenuAction.exit,
                   ],
@@ -210,7 +212,7 @@ class _ChatScreenState extends State<ChatScreen>
                   reconnectColor: stripColor,
                   warningColor: scheme.error,
                   backgroundColor: stripColor.withAlpha(26),
-                  wifiText: 'WiFi: ${controller.currentWifiName}',
+                  wifiText: 'Wi-Fi: ${controller.currentWifiName}',
                   wifiStyle: TextStyle(
                     fontSize: 12,
                     color: scheme.onSurfaceVariant,
@@ -236,8 +238,8 @@ class _ChatScreenState extends State<ChatScreen>
                   maxLength: controller.maxMessageLength,
                   decoration: InputDecoration(
                     hintText: isConnected
-                        ? 'Сообщение в эфир...'
-                        : 'Нет связи с УПТС-РК1',
+                        ? context.l10n.inputHintAir
+                        : context.l10n.noLink,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24),
                     ),
@@ -375,10 +377,10 @@ class _MessageListState extends State<_MessageList> {
     return messages.isEmpty
     ? EmptyChatState(
         icon: Icons.cell_tower,
-        title: isConnected ? 'Эфир пуст' : 'Нет подключения',
+        title: isConnected ? context.l10n.airEmpty : context.l10n.noConnection,
         subtitle: isConnected
-            ? 'Отправьте первое сообщение в эфир'
-            : 'Подключитесь к УПТС-РК1',
+            ? context.l10n.sendFirstAir
+            : context.l10n.connectToDevice,
         iconColor: scheme.onSurfaceVariant,
         titleStyle: TextStyle(
           fontSize: 16,

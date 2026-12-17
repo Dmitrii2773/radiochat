@@ -121,9 +121,10 @@ class ChatForegroundService : Service() {
                 .setDefaults(Notification.DEFAULT_SOUND or Notification.DEFAULT_VIBRATE)
         }
 
+        val texts = texts()
         builder
-            .setContentTitle("Радиочат прерван")
-            .setContentText("Приложение закрыто, связь приостановлена")
+            .setContentTitle(texts.alertTitle)
+            .setContentText(texts.alertText)
             .setSmallIcon(android.R.drawable.stat_notify_error)
             .setAutoCancel(true)
 
@@ -199,13 +200,9 @@ class ChatForegroundService : Service() {
             Notification.Builder(this)
         }
 
-        val text = if (isConnected) {
-            "Соединение с УПТС-РК1 поддерживается"
-        } else {
-            "Соединение с УПТС-РК1 отсутствует — откройте приложение"
-        }
-
-        val title = if (isConnected) "Радиочат активен" else "Радиочат приостановлен"
+        val texts = texts()
+        val text = if (isConnected) texts.textConnected else texts.textDisconnected
+        val title = if (isConnected) texts.titleConnected else texts.titleDisconnected
 
         builder
             .setContentTitle(title)
@@ -216,8 +213,8 @@ class ChatForegroundService : Service() {
 
         @Suppress("DEPRECATION")
         builder
-            .addAction(android.R.drawable.ic_menu_view, "Открыть", contentIntent)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Выйти", exitIntent)
+            .addAction(android.R.drawable.ic_menu_view, texts.open, contentIntent)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, texts.exit, exitIntent)
 
         return builder.build()
     }
@@ -239,16 +236,18 @@ class ChatForegroundService : Service() {
 
         val manager =
             getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (manager.getNotificationChannel(CHANNEL_ID) != null) return
 
+        // Повторное создание с тем же id обновляет имя и описание канала:
+        // так они следуют за языком приложения
+        val texts = texts()
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Соединение с УПТС-РК1",
+            texts.channelName,
             // Постоянное уведомление сервиса не должно звучать: звук идёт
             // по каналу входящих сообщений
             NotificationManager.IMPORTANCE_LOW,
         )
-        channel.description = "Держит соединение с платой при погашенном экране"
+        channel.description = texts.channelDescription
         manager.createNotificationChannel(channel)
     }
 
@@ -256,16 +255,83 @@ class ChatForegroundService : Service() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
 
         val manager = notificationManager()
-        if (manager.getNotificationChannel(ALERT_CHANNEL_ID) != null) return
 
+        val texts = texts()
         val channel = NotificationChannel(
             ALERT_CHANNEL_ID,
-            "Прерывание радиочата",
+            texts.alertChannelName,
             NotificationManager.IMPORTANCE_HIGH,
         )
-        channel.description = "Сообщает, что чат перестал принимать сообщения"
+        channel.description = texts.alertChannelDescription
         channel.enableVibration(true)
         manager.createNotificationChannel(channel)
+    }
+
+    // Тексты уведомления на языке приложения: ручной выбор «Язык / Language»
+    // (SharedPreferences Flutter: файл FlutterSharedPreferences, ключ с
+    // префиксом flutter.) важнее языка телефона; авто — язык телефона,
+    // для остальных языков английский, как в localeResolutionCallback
+    private data class Texts(
+        val titleConnected: String,
+        val titleDisconnected: String,
+        val textConnected: String,
+        val textDisconnected: String,
+        val open: String,
+        val exit: String,
+        val alertTitle: String,
+        val alertText: String,
+        val channelName: String,
+        val channelDescription: String,
+        val alertChannelName: String,
+        val alertChannelDescription: String,
+    )
+
+    private fun texts(): Texts {
+        val choice = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+            .getString("flutter.app_language", "auto")
+        val language = when (choice) {
+            "ru", "en" -> choice
+            else -> {
+                val locale = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    resources.configuration.locales[0]
+                } else {
+                    @Suppress("DEPRECATION")
+                    resources.configuration.locale
+                }
+                if (locale?.language == "ru") "ru" else "en"
+            }
+        }
+        return if (language == "ru") {
+            Texts(
+                titleConnected = "Радиочат активен",
+                titleDisconnected = "Радиочат приостановлен",
+                textConnected = "Соединение с УПТС⁠-⁠РК1 поддерживается",
+                textDisconnected = "Соединение с УПТС⁠-⁠РК1 отсутствует — откройте приложение",
+                open = "Открыть",
+                exit = "Выйти",
+                alertTitle = "Радиочат прерван",
+                alertText = "Приложение закрыто, связь приостановлена",
+                channelName = "Соединение с УПТС⁠-⁠РК1",
+                channelDescription = "Держит соединение с платой при погашенном экране",
+                alertChannelName = "Прерывание радиочата",
+                alertChannelDescription = "Сообщает, что чат перестал принимать сообщения",
+            )
+        } else {
+            Texts(
+                titleConnected = "RadioChat active",
+                titleDisconnected = "RadioChat paused",
+                textConnected = "Connection to UPTS⁠-⁠RK1 is up",
+                textDisconnected = "No connection to UPTS⁠-⁠RK1 — open the app",
+                open = "Open",
+                exit = "Exit",
+                alertTitle = "RadioChat interrupted",
+                alertText = "The app was closed, connection paused",
+                channelName = "UPTS⁠-⁠RK1 connection",
+                channelDescription = "Keeps the connection to the device with the screen off",
+                alertChannelName = "RadioChat interruption",
+                alertChannelDescription = "Reports that the chat stopped receiving messages",
+            )
+        }
     }
 
     companion object {
@@ -332,6 +398,16 @@ class ChatForegroundService : Service() {
             if (exiting) return
             desiredConnected = isConnected
             instance?.updateNotification(isConnected)
+        }
+
+        // Язык приложения сменился при живом сервисе: перерисовать
+        // уведомление и имена каналов на новом языке
+        fun refreshNotification() {
+            if (exiting) return
+            val service = instance ?: return
+            service.createNotificationChannel()
+            service.createAlertChannel()
+            service.updateNotification(service.connected)
         }
     }
 }

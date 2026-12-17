@@ -58,6 +58,10 @@ class MainActivity : FlutterActivity() {
                         ChatForegroundService.setConnected(connected)
                         result.success(true)
                     }
+                    "refreshServiceNotification" -> {
+                        ChatForegroundService.refreshNotification()
+                        result.success(true)
+                    }
                     "moveToBackground" -> {
                         moveTaskToBack(true)
                         result.success(true)

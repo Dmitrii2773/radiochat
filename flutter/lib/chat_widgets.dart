@@ -4,9 +4,12 @@ import 'package:window_manager/window_manager.dart';
 
 import 'app_color.dart';
 import 'app_design.dart';
+import 'app_language.dart';
 import 'chat_controller_contract.dart';
+import 'chat_protocol.dart';
 import 'chat_screen_base.dart';
 import 'info_dialog.dart';
+import 'l10n/l10n.dart';
 import 'svg_icon.dart';
 
 /// Общие виджеты экранов чата («Эфир», «Классика», «Рация», «Минимал»).
@@ -30,7 +33,7 @@ import 'svg_icon.dart';
 /// Раньше enum определялся трижды — в «Эфире», «Минимале» (один в один)
 /// и в «Рации» (без цвета). Теперь один на всех; «Рация» просто не
 /// показывает пункт цвета, а «Классика» меню не использует вовсе.
-enum MenuAction { color, design, rename, info, exit }
+enum MenuAction { color, design, rename, language, info, exit }
 
 extension MenuActionDetails on MenuAction {
   String get iconName {
@@ -41,6 +44,8 @@ extension MenuActionDetails on MenuAction {
         return 'design';
       case MenuAction.rename:
         return 'rename';
+      case MenuAction.language:
+        return 'language';
       case MenuAction.info:
         return 'info';
       case MenuAction.exit:
@@ -48,18 +53,21 @@ extension MenuActionDetails on MenuAction {
     }
   }
 
-  String get label {
+  String localizedLabel(AppLocalizations l10n) {
     switch (this) {
       case MenuAction.color:
-        return 'Цвет приложения';
+        return l10n.appColor;
       case MenuAction.design:
-        return 'Дизайн';
+        return l10n.design;
       case MenuAction.rename:
-        return 'Изменить имя';
+        return l10n.changeName;
+      case MenuAction.language:
+        // Двуязычная подпись при любом языке интерфейса.
+        return 'Язык / Language';
       case MenuAction.info:
-        return 'О приложении';
+        return l10n.aboutApp;
       case MenuAction.exit:
-        return 'Выйти';
+        return l10n.exit;
     }
   }
 }
@@ -93,7 +101,7 @@ class ChatMenu extends StatelessWidget {
         size: 20,
         color: iconColor,
       ),
-      tooltip: 'Меню',
+      tooltip: context.l10n.menu,
       color: menuColor,
       onSelected: onSelected,
       itemBuilder: (context) => [
@@ -104,7 +112,7 @@ class ChatMenu extends StatelessWidget {
               children: [
                 SvgIcon(action.iconName, size: 20, color: itemIconColor),
                 const SizedBox(width: 12),
-                Text(action.label, style: itemTextStyle),
+                Text(action.localizedLabel(context.l10n), style: itemTextStyle),
               ],
             ),
           ),
@@ -132,6 +140,9 @@ Future<void> handleMenuAction(
       break;
     case MenuAction.rename:
       await onRename();
+      break;
+    case MenuAction.language:
+      await showLanguageDialog(context);
       break;
     case MenuAction.info:
       await showInfoDialog(context);
@@ -203,7 +214,7 @@ class SoundButton extends StatelessWidget {
       color: color,
       onPressed: controller.toggleSound,
       tooltip:
-          controller.soundEnabled ? 'Выключить звук' : 'Включить звук',
+          controller.soundEnabled ? context.l10n.soundOff : context.l10n.soundOn,
       constraints: constraints,
       visualDensity: visualDensity,
     );
@@ -238,7 +249,7 @@ class LinuxTitleBar extends StatelessWidget {
                 padding: const EdgeInsets.only(left: 12),
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Radiochat Core',
+                  context.l10n.appTitle,
                   style: TextStyle(
                     color: textColor,
                     fontSize: 14,
@@ -332,7 +343,7 @@ class ChatHeaderTitle extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Радиочат',
+                context.l10n.appTitle,
                 style: TextStyle(
                   color: titleColor,
                   fontSize: 17,
@@ -340,7 +351,9 @@ class ChatHeaderTitle extends StatelessWidget {
                 ),
               ),
               Text(
-                deviceIp.isEmpty ? 'УПТС-РК1' : 'УПТС-РК1 • $deviceIp',
+                deviceIp.isEmpty
+                    ? context.l10n.deviceName
+                    : '${context.l10n.deviceName} • $deviceIp',
                 style: TextStyle(
                   color: subtitleColor,
                   fontSize: 11,
@@ -380,11 +393,11 @@ class ChatHeaderTitle extends StatelessWidget {
       return (
         text: controller.networkHint.isNotEmpty
             ? controller.networkHint
-            : 'Нет подключения',
+            : AppLocale.strings.noConnection,
         color: disconnected,
       );
     case ConnectionStatus.connecting:
-      return (text: 'Подключение к УПТС-РК1...', color: connecting);
+      return (text: AppLocale.strings.connecting, color: connecting);
     case ConnectionStatus.connected:
       if (controller.channelBusy && connectedBusyText != null) {
         return (
@@ -392,7 +405,7 @@ class ChatHeaderTitle extends StatelessWidget {
           color: connectedBusyColor ?? connected,
         );
       }
-      return (text: 'Подключено к УПТС-РК1', color: connected);
+      return (text: AppLocale.strings.connected, color: connected);
     case ConnectionStatus.error:
       return (text: controller.connectionError, color: error);
   }
@@ -442,7 +455,7 @@ class ReconnectButton extends StatelessWidget {
                 color: color,
               ),
             )
-          : const Text('Подключить'),
+          : Text(context.l10n.connect),
     );
   }
 }
@@ -458,7 +471,7 @@ class NotificationsDeniedWarning extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      'Уведомления запрещены: в фоне сообщения не видны',
+      context.l10n.notificationsDenied,
       style: TextStyle(
         fontSize: 11,
         color: color,
@@ -713,7 +726,7 @@ class StatusIcon extends StatelessWidget {
         );
       case MessageStatus.failed:
         return Tooltip(
-          message: 'УПТС-РК1 не подтвердил приём',
+          message: context.l10n.deviceNotConfirmed,
           child: Icon(
             Icons.error_outline,
             size: 12,
@@ -767,7 +780,9 @@ class DayDivider extends StatelessWidget {
 
 /// Служебное уведомление платы: центрированная строка, опционально
 /// плашкой ([decoration] + [innerPadding] — «Эфир»).
-/// Текст — как есть; «Рация» передаёт уже обёрнутый «— текст —».
+/// [text] — исходный текст платы; известные шаблоны переводятся на язык
+/// интерфейса при рендере ([localizedSystemText]). [decorated] — обёртка
+/// «— текст —» («Рация»).
 class SystemLine extends StatelessWidget {
   const SystemLine({
     super.key,
@@ -776,6 +791,7 @@ class SystemLine extends StatelessWidget {
     this.padding,
     this.decoration,
     this.innerPadding,
+    this.decorated = false,
   });
 
   final String text;
@@ -783,9 +799,11 @@ class SystemLine extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final BoxDecoration? decoration;
   final EdgeInsetsGeometry? innerPadding;
+  final bool decorated;
 
   @override
   Widget build(BuildContext context) {
+    final shown = localizedSystemText(text, context.l10n);
     return Padding(
       padding: padding ?? EdgeInsets.zero,
       child: Center(
@@ -793,7 +811,7 @@ class SystemLine extends StatelessWidget {
           padding: innerPadding,
           decoration: decoration,
           child: Text(
-            text,
+            decorated ? '— $shown —' : shown,
             textAlign: TextAlign.center,
             style: style,
           ),

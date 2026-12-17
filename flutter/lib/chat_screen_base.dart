@@ -7,6 +7,7 @@ import 'package:window_manager/window_manager.dart';
 import 'chat_controller.dart';
 import 'chat_controller_contract.dart';
 import 'chat_protocol.dart';
+import 'l10n/l10n.dart';
 import 'update_service.dart';
 
 /// Насколько далеко от низа (в px) пользователь ещё считается «у низа»:
@@ -31,8 +32,8 @@ String formatDay(DateTime day) {
   final today = DateTime(now.year, now.month, now.day);
   final that = DateTime(day.year, day.month, day.day);
   final diff = today.difference(that).inDays;
-  if (diff == 0) return 'Сегодня';
-  if (diff == 1) return 'Вчера';
+  if (diff == 0) return AppLocale.strings.today;
+  if (diff == 1) return AppLocale.strings.yesterday;
   return '${day.day.toString().padLeft(2, '0')}.'
       '${day.month.toString().padLeft(2, '0')}.${day.year}';
 }
@@ -182,7 +183,7 @@ mixin ChatScreenBase<T extends StatefulWidget> on State<T> {
     // действием пользователя; флаг также снимается сам — таймером
     // _channelBusyHold 10 с и при разрыве соединения.
     if (controller.channelBusy && !isBclCommand(text)) {
-      showSnack('Канал занят, подождите');
+      showSnack(context.l10n.channelBusyWait);
       return;
     }
 
@@ -198,23 +199,23 @@ mixin ChatScreenBase<T extends StatefulWidget> on State<T> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Изменить имя'),
+          title: Text(context.l10n.changeName),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameController,
                 maxLength: controller.maxNameLength,
-                decoration: const InputDecoration(
-                  labelText: 'Ваше имя в чате',
-                  border: OutlineInputBorder(),
-                  hintText: 'Введите новое имя',
+                decoration: InputDecoration(
+                  labelText: context.l10n.yourNameInChat,
+                  border: const OutlineInputBorder(),
+                  hintText: context.l10n.enterNewName,
                 ),
                 autofocus: true,
               ),
               const SizedBox(height: 10),
               Text(
-                'Текущее имя: ${controller.myName}',
+                context.l10n.currentName(controller.myName),
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -224,7 +225,7 @@ mixin ChatScreenBase<T extends StatefulWidget> on State<T> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Отмена'),
+              child: Text(context.l10n.cancel),
             ),
             ElevatedButton(
               onPressed: () async {
@@ -237,7 +238,7 @@ mixin ChatScreenBase<T extends StatefulWidget> on State<T> {
                 if (!context.mounted) return;
                 Navigator.pop(context);
               },
-              child: const Text('Сохранить'),
+              child: Text(context.l10n.save),
             ),
           ],
         );
@@ -252,26 +253,20 @@ mixin ChatScreenBase<T extends StatefulWidget> on State<T> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Выйти из радиочата?'),
-          content: const Text(
-            '«Выйти» — приложение закроется, соединение с УПТС-РК1 '
-            'разорвётся, уведомление «Радиочат» будет снято, новые '
-            'сообщения приходить не будут.\n\n'
-            '«Свернуть» — приложение уйдёт в фон, связь с УПТС-РК1 '
-            'сохранится, о новых сообщениях будут приходить уведомления.',
-          ),
+          title: Text(context.l10n.exitTitle),
+          content: Text(context.l10n.exitBodyAndroid),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, _BackAction.cancel),
-              child: const Text('Отмена'),
+              child: Text(context.l10n.cancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, _BackAction.minimize),
-              child: const Text('Свернуть'),
+              child: Text(context.l10n.minimize),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(context, _BackAction.exit),
-              child: const Text('Выйти'),
+              child: Text(context.l10n.exit),
             ),
           ],
         );
@@ -296,19 +291,16 @@ mixin ChatScreenBase<T extends StatefulWidget> on State<T> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Выйти из радиочата?'),
-          content: const Text(
-            'Соединение с УПТС-РК1 будет закрыто, уведомления сняты, '
-            'новые сообщения приходить не будут.',
-          ),
+          title: Text(context.l10n.exitTitle),
+          content: Text(context.l10n.exitBodyOther),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Отмена'),
+              child: Text(context.l10n.cancel),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Выйти'),
+              child: Text(context.l10n.exit),
             ),
           ],
         );

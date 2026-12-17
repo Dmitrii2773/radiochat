@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'chat_controller_contract.dart';
 import 'chat_protocol.dart';
+import 'l10n/l10n.dart';
 import 'push_service.dart';
 
 export 'message_store.dart';
@@ -87,8 +88,12 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
   bool _notificationsReady = false;
   bool _notificationsDenied = false;
   bool _isForeground = true;
-  String _currentWifiName = 'Не подключено';
-  String _networkHint = '';
+  // Имя сети хранится состоянием, а не локализованной строкой: иначе
+  // после смены языка сравнение со строкой новой локали не срабатывает
+  // и имя не обновляется.
+  _WifiNameState _wifiNameState = _WifiNameState.notConnected;
+  String _wifiSsid = '';
+  bool _showNetworkHint = false;
   String _deviceIp = '';
   bool _isConnectAttemptRunning = false;
 
@@ -141,11 +146,17 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
   @override
   bool get soundEnabled => _soundEnabled;
   @override
-  String get currentWifiName => _currentWifiName;
+  String get currentWifiName => switch (_wifiNameState) {
+        _WifiNameState.notConnected => AppLocale.strings.notConnected,
+        _WifiNameState.ssid => _wifiSsid,
+        _WifiNameState.deviceNetwork => AppLocale.strings.deviceNetwork,
+        _WifiNameState.wifiError => AppLocale.strings.wifiError,
+      };
   @override
   String get deviceIp => _deviceIp;
   @override
-  String get networkHint => _networkHint;
+  String get networkHint =>
+      _showNetworkHint ? AppLocale.strings.connectWifiHint : '';
   @override
   bool get notificationsDenied => _notificationsDenied;
 
@@ -246,10 +257,10 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
 
   Future<void> _initNotifications() async {
     try {
-      const settings = InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      final settings = InitializationSettings(
+        android: const AndroidInitializationSettings('@mipmap/ic_launcher'),
         linux: LinuxInitializationSettings(
-          defaultActionName: 'Открыть',
+          defaultActionName: AppLocale.strings.openAction,
           defaultSuppressSound: true,
         ),
       );
@@ -262,10 +273,10 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
         final granted = await androidPlugin?.requestNotificationsPermission();
         _notificationsDenied = granted == false;
 
-        const updatesChannel = AndroidNotificationChannel(
+        final updatesChannel = AndroidNotificationChannel(
           'app_updates',
-          'Обновления приложения',
-          description: 'Уведомления о новых версиях и обновлениях в RuStore',
+          AppLocale.strings.appUpdates,
+          description: AppLocale.strings.appUpdatesDescription,
           importance: Importance.high,
         );
         await androidPlugin?.createNotificationChannel(updatesChannel);
@@ -285,8 +296,13 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
     try {
       final details = AndroidNotificationDetails(
         soundEnabled ? notificationChannelId : silentNotificationChannelId,
-        soundEnabled ? 'Сообщения чата' : 'Сообщения чата (без звука)',
-        channelDescription: 'Входящие сообщения из эфира',
+        soundEnabled
+            ? AppLocale.strings.chatMessages
+            : AppLocale.strings.chatMessagesSilent,
+        channelDescription: AppLocale.strings.chatMessagesDescription,
+        // Обновлять название канала: иначе в настройках Android оно
+        // останется на языке первого уведомления.
+        channelAction: AndroidNotificationChannelAction.update,
         importance: Importance.high,
         priority: Priority.high,
         playSound: soundEnabled,
@@ -465,16 +481,18 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
         if (_connection.status != ConnectionStatus.disconnected) {
           await _connection.disconnect();
         }
-        _currentWifiName = 'Не подключено';
-        _networkHint = 'Подключитесь к WiFi УПТС‑РК1';
+        _wifiNameState = _WifiNameState.notConnected;
+        _showNetworkHint = true;
         _notify();
         return;
       }
 
       _pollBackoff.onSuccess();
-      _networkHint = '';
+      _showNetworkHint = false;
 
-      if (ipChanged || _currentWifiName == 'Не подключено') {
+      if (ipChanged ||
+          _wifiNameState == _WifiNameState.notConnected ||
+          _wifiNameState == _WifiNameState.wifiError) {
         await _updateWifiInfo();
       }
 
@@ -484,7 +502,7 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
       }
     } catch (e) {
       debugPrint('Ошибка проверки WiFi: $e');
-      _currentWifiName = 'Ошибка получения WiFi';
+      _wifiNameState = _WifiNameState.wifiError;
       _notify();
     } finally {
       _scheduleConnectionCheck();
@@ -526,11 +544,16 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
           if (value.isNotEmpty) ssid = value;
         }
       }
-      _currentWifiName = ssid ?? 'Сеть УПТС-РК1';
+      if (ssid != null) {
+        _wifiSsid = ssid;
+        _wifiNameState = _WifiNameState.ssid;
+      } else {
+        _wifiNameState = _WifiNameState.deviceNetwork;
+      }
       _notify();
     } catch (e) {
       debugPrint('Ошибка получения имени сети от ESP32: $e');
-      _currentWifiName = 'Сеть УПТС-РК1';
+      _wifiNameState = _WifiNameState.deviceNetwork;
       _notify();
     }
   }
@@ -548,7 +571,7 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
     try {
       if (!await _bindToWifi()) {
         debugPrint('❌ Не удалось привязаться к Wi-Fi ESP32');
-        _networkHint = 'Подключитесь к WiFi УПТС‑РК1';
+        _showNetworkHint = true;
         _notify();
         return;
       }
@@ -649,7 +672,7 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
         _connection.send('pong');
         return;
       case IncomingKind.system:
-        _setSnack(frame.text);
+        _setSnack(localizedSystemText(frame.text, AppLocale.strings));
         _store.addSystem(frame.text);
         onMessageAdded?.call();
         if (frame.isChannelBusy) {
@@ -715,18 +738,18 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return false;
     if (!_connection.isConnected) {
-      _setSnack('Нет соединения с УПТС-РК1');
+      _setSnack(AppLocale.strings.noConnectionSnack);
       return false;
     }
     if (trimmed.characters.length > maxMessageLength) {
-      _setSnack('Сообщение не длиннее $maxMessageLength символов');
+      _setSnack(AppLocale.strings.messageTooLongChars(maxMessageLength));
       return false;
     }
 
     final id = generateMessageId();
 
     if (!messageFitsFrame(_myName, trimmed, id: id)) {
-      _setSnack('Сообщение слишком длинное для передачи');
+      _setSnack(AppLocale.strings.messageTooLongAir);
       return false;
     }
 
@@ -736,7 +759,7 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
     if (isBclCommand(trimmed)) {
       final outgoing = buildMessageFrame(_myName, trimmed, id: id);
       if (!_connection.send(outgoing)) {
-        _setSnack('Не удалось отправить');
+        _setSnack(AppLocale.strings.sendFailed);
         return false;
       }
       return true;
@@ -750,7 +773,7 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
     if (!_connection.send(outgoing)) {
       _store.markFailed(message);
       _notify();
-      _setSnack('Не удалось отправить');
+      _setSnack(AppLocale.strings.sendFailed);
       return false;
     }
 
@@ -770,7 +793,7 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
   Future<String?> setName(String newName) async {
     newName = newName.trim();
     if (newName.characters.length > maxNameLength) {
-      return 'Имя не длиннее $maxNameLength символов';
+      return AppLocale.strings.nameTooLongChars(maxNameLength);
     }
     final error = validateName(newName);
     if (error != null) return error;
@@ -806,3 +829,7 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
     return false;
   }
 }
+
+/// Что показывать как имя Wi-Fi сети. Локализованный текст подставляет
+/// геттер `currentWifiName` по текущей локали.
+enum _WifiNameState { notConnected, ssid, deviceNetwork, wifiError }

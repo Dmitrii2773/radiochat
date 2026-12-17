@@ -4,7 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:web_socket_channel/io.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
+import 'l10n/l10n.dart';
+
 enum ConnectionStatus { disconnected, connecting, connected, error }
+
+/// Причина ошибки соединения. Локализованный текст подставляет
+/// геттер `lastError` по текущей локали.
+enum ConnectionError { none, websocket, closedByServer, connectFailed }
 
 /// Транспорт кадров чата. Абстракция нужна ради тестов: настоящий
 /// IOWebSocketChannel требует сети и самой платы.
@@ -74,12 +80,20 @@ class ChatConnection {
   ChatSocket? _socket;
   StreamSubscription? _subscription;
   ConnectionStatus _status = ConnectionStatus.disconnected;
-  String _lastError = '';
+  ConnectionError _lastError = ConnectionError.none;
   bool _isConnecting = false;
   bool _isDisconnecting = false;
 
   ConnectionStatus get status => _status;
-  String get lastError => _lastError;
+  /// Текст ошибки по текущей локали; причина хранится состоянием,
+  /// чтобы смена языка не оставляла старый текст.
+  String get lastError => switch (_lastError) {
+        ConnectionError.none => '',
+        ConnectionError.websocket => AppLocale.strings.websocketError,
+        ConnectionError.closedByServer =>
+          AppLocale.strings.connectionClosedServer,
+        ConnectionError.connectFailed => AppLocale.strings.connectFailed,
+      };
   bool get isConnecting => _isConnecting;
   bool get isDisconnecting => _isDisconnecting;
   bool get isConnected => _status == ConnectionStatus.connected;
@@ -95,14 +109,14 @@ class ChatConnection {
       if (_socket != null || _subscription != null) {
         await disconnect();
       }
-      _setStatus(ConnectionStatus.connecting, '');
+      _setStatus(ConnectionStatus.connecting, ConnectionError.none);
 
       final socket = socketFactory();
       _socket = socket;
       _subscription = socket.frames.listen(
         (frame) => onFrame?.call(frame.toString()),
-        onError: (error) => _handleBroken('WebSocket ошибка'),
-        onDone: () => _handleBroken('Соединение закрыто сервером'),
+        onError: (error) => _handleBroken(ConnectionError.websocket),
+        onDone: () => _handleBroken(ConnectionError.closedByServer),
         cancelOnError: true,
       );
 
@@ -113,14 +127,14 @@ class ChatConnection {
       // Пока шло рукопожатие, поток мог завершиться. Проверяем и владение
       // сокетом, и статус: одного совпадения ссылки недостаточно.
       if (_socket != socket || _status != ConnectionStatus.connecting) {
-        throw StateError('Соединение закрыто во время рукопожатия');
+        throw StateError(AppLocale.strings.connectionClosedHandshake);
       }
 
-      _setStatus(ConnectionStatus.connected, '');
+      _setStatus(ConnectionStatus.connected, ConnectionError.none);
       await onConnected?.call();
 
       if (_socket != socket || _status != ConnectionStatus.connected) {
-        throw StateError('Соединение закрыто во время рукопожатия');
+        throw StateError(AppLocale.strings.connectionClosedHandshake);
       }
 
       return true;
@@ -128,9 +142,10 @@ class ChatConnection {
       debugPrint('Не удалось подключиться: $e');
       // Не затираем более точную причину, уже установленную обработчиком
       // обрыва потока во время рукопожатия.
-      final error = _status == ConnectionStatus.error && _lastError.isNotEmpty
-          ? _lastError
-          : 'Не удалось подключиться';
+      final error =
+          _status == ConnectionStatus.error && _lastError != ConnectionError.none
+              ? _lastError
+              : ConnectionError.connectFailed;
       await _teardown();
       _setStatus(ConnectionStatus.error, error);
       return false;
@@ -147,7 +162,7 @@ class ChatConnection {
       await onDisconnected?.call();
       await _teardown();
     } finally {
-      _setStatus(ConnectionStatus.disconnected, '');
+      _setStatus(ConnectionStatus.disconnected, ConnectionError.none);
       _isDisconnecting = false;
     }
   }
@@ -195,7 +210,7 @@ class ChatConnection {
 
   /// Канал оборвался сам (ошибка потока или закрытие платой): сразу
   /// закрываем сокет и уведомляем снаружи, не дожидаясь следующего опроса.
-  Future<void> _handleBroken(String error) async {
+  Future<void> _handleBroken(ConnectionError error) async {
     if (_status == ConnectionStatus.disconnected || _isDisconnecting) return;
     if (_isConnecting && _status != ConnectionStatus.connected) {
       // Обрыв во время рукопожатия: connect() сам сделает teardown
@@ -212,7 +227,7 @@ class ChatConnection {
     }
   }
 
-  void _setStatus(ConnectionStatus status, String error) {
+  void _setStatus(ConnectionStatus status, ConnectionError error) {
     if (_status == status && _lastError == error) return;
     _status = status;
     _lastError = error;
