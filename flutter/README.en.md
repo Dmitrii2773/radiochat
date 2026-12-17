@@ -207,7 +207,7 @@ flutter build apk --release
 - RuStore does not re-sign the app: users get your key, so an APK from
   RuStore updates over an APK installed manually with the same
   signature.
-- A privacy policy link is required (the `../radiochat-privacy/index.html`
+- A privacy policy link is required (the `../radiochat-privacy/index.en.html`
   page published through GitHub Pages:
   https://dmitrii2773.github.io/radiochat/radiochat-privacy/index.en.html), a
   description and screenshots. The official RuStore SDKs are integrated
