@@ -136,7 +136,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get send => 'Send';
 
   @override
-  String get noLink => 'Not connected to UPTS⁠-⁠RK1';
+  String get noLink => 'No link to UPTS⁠-⁠RK1';
 
   @override
   String get inputHintClassic => 'Enter a message...';

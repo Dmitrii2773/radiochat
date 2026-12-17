@@ -41,7 +41,7 @@
   "nameReserved": "Name \"{name}\" is reserved",
   "nameTooLongBytes": "Name is too long (up to {bytes} bytes)",
   "send": "Send",
-  "noLink": "Not connected to UPTS⁠-⁠RK1",
+  "noLink": "No link to UPTS⁠-⁠RK1",
   "inputHintClassic": "Enter a message...",
   "inputHint": "Message...",
   "inputHintAir": "Message on air...",
