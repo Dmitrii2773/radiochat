@@ -185,7 +185,7 @@ path and passwords are in `android/key.properties` (in `.gitignore`).
 
 ### Before each release
 
-1. Raise the version in `pubspec.yaml`: `version: 1.0.3+6` — the part
+1. Raise the version in `pubspec.yaml`: `version: 1.1.0+6` — the part
    after `+` (`versionCode`) must be strictly greater than the
    previously uploaded one, otherwise the store will reject the build.
 2. Make sure `android/key.properties` is in place and points to an

@@ -155,7 +155,7 @@ flutter build apk --debug     # for testing on a phone
 flutter build apk --release   # production APK, signing — see android/SIGNING.md
 ```
 
-Current version is **1.0.3+6** (`flutter/pubspec.yaml`). Before launching,
+Current version is **1.1.0+6** (`flutter/pubspec.yaml`). Before launching,
 the phone must be connected to the board's Wi-Fi.
 
 ## ⚠️ Important before your first transmission: two open items
