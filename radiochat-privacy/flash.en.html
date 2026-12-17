@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashing the UPTS-RK1 (RadioChat)</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.6; max-width: 820px; margin: 0 auto; padding: 16px; color: #1f2328; }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; margin-top: 2rem; }
+  h3 { font-size: 1.1rem; margin-top: 1.5rem; }
+  code { background: #f6f8fa; padding: 1px 4px; border-radius: 4px; }
+  pre { background: #f6f8fa; padding: 10px 12px; border-radius: 6px; overflow-x: auto; }
+  pre code { padding: 0; background: none; }
+  .note { border-left: 4px solid #d29922; background: #fff8e6; padding: 10px 14px; margin: 1rem 0; }
+  .danger { border-left: 4px solid #cf222e; background: #ffebe9; padding: 10px 14px; margin: 1rem 0; }
+  ol li, ul li { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<p><a href="flash.html">Русская версия</a></p>
+
+<h1>Flashing the UPTS-RK1</h1>
+<p>This guide describes updating the firmware of the UPTS-RK1, a device for transmitting text messages over a radio channel, using the <strong>ESP Launchpad</strong> web tool in <strong>DIY</strong> mode with the merged firmware file <code>merged-binary.bin</code>.</p>
+
+<div class="note">
+  <strong>Important:</strong> ESP Launchpad requires a browser with Web Serial API support — <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on a computer (Windows or Linux). Firefox and Safari are not supported.
+</div>
+
+<div class="danger">
+  <strong>Attention, ESP32-S3 owners:</strong> the ready-made
+  <code>merged-binary.bin</code> file is built only for the <strong>ESP32 (WROOM)</strong>.
+  Do not flash it onto an ESP32-S3 — the device will not start. There is no ready-made
+  image for the ESP32-S3: build the firmware for it from source
+  (see <a href="https://github.com/Dmitrii2773/radiochat/blob/main/esp/README.en.md">esp/README.en.md</a>).
+</div>
+
+<h2>What you need</h2>
+<ul>
+  <li>The UPTS-RK1 device.</li>
+  <li><strong>A USB data cable.</strong> Charge-only cables will not work — the computer will not see the board. Cables from smartphones or external drives usually work.</li>
+  <li>A computer with Chrome or Edge.</li>
+  <li>For Windows, USB serial drivers (CP210x, CH340, etc.) if needed. They usually install automatically.</li>
+  <li>The firmware file <code>merged-binary.bin</code>: <a href="firmware/esp32/merged-binary.bin" download>download for ESP32</a>.</li>
+</ul>
+
+<h2>Step by step</h2>
+<ol>
+  <li>
+    <strong>Connect the device.</strong><br>
+    Connect the UPTS-RK1 to the computer with a USB cable and make sure the device is powered on. To check in advance whether the computer sees the board, see “Troubleshooting” below.
+  </li>
+  <li>
+    <strong>Open ESP Launchpad.</strong><br>
+    In Chrome or Edge, go to <a href="https://espressif.github.io/esp-launchpad/" target="_blank" rel="noopener">espressif.github.io/esp-launchpad</a> and find the <strong>Connect</strong> button.
+  </li>
+  <li>
+    <strong>Connect to the device.</strong><br>
+    Click <strong>Connect</strong> — the browser will show the system port picker. Choose your port (for example <code>USB Serial (ttyUSB0)</code> or <code>COM3</code>) and click <strong>Connect</strong>. After connecting, chip information will appear — it must identify as ESP32. If it identifies as ESP32-S3, stop: this image is not for your board (see the warning above).
+    <div class="note">
+      <strong>If the port list is empty:</strong> the computer does not see the board. Check the cable (a data cable is required) and the drivers — see “Troubleshooting” below.
+    </div>
+  </li>
+  <li>
+    <strong>Switch to DIY mode.</strong><br>
+    ESP Launchpad has two modes: <strong>Quick Start</strong> (ready-made demos) and <strong>DIY</strong> (your own firmware). Choose <strong>DIY</strong> — a form with a <strong>Flash Address</strong> field and a file picker will appear.
+  </li>
+  <li>
+    <strong>Set the file and address.</strong><br>
+    In the <strong>Flash Address</strong> field, enter <code>0x0</code> — the standard address for a merged image (the file already contains the bootloader, partition table, and application). Click <strong>Add File</strong> and choose the downloaded <code>merged-binary.bin</code>.
+  </li>
+  <li>
+    <strong>Start flashing.</strong><br>
+    Click <strong>Program</strong>. The console will show write progress — wait for 100%.
+  </li>
+  <li>
+    <strong>Restart the device.</strong><br>
+    When it finishes (the <code>Leaving...</code> message), click <strong>Reset Device</strong> to start the new firmware. If the button is unavailable, unplug and reconnect the USB cable.
+  </li>
+</ol>
+
+<div class="danger">
+  <strong>Do not click “Erase Flash”!</strong> Erasing the flash memory completely wipes the device — it will not start until reflashed. Only the <strong>Program</strong> button is needed.
+</div>
+
+<div class="note">
+  <strong>Attention:</strong> do not disconnect the device or close the browser tab while flashing — this can damage the device.
+</div>
+
+<h2>Troubleshooting</h2>
+<ul>
+  <li>
+    <strong>How to check whether the computer sees the device?</strong><br>
+    <strong>Windows:</strong> right-click <strong>Start</strong> → <strong>Device Manager</strong> → <strong>Ports (COM &amp; LPT)</strong> — a new port should be listed there (for example <em>USB-SERIAL CH340 (COM3)</em> or <em>Silicon Labs CP210x (COM4)</em>).<br>
+    <strong>Linux:</strong> run <code>dmesg | tail</code> in a terminal — near the bottom there should be a line like <code>ch341-uart converter now attached to ttyUSB0</code>. That means the <code>/dev/ttyUSB0</code> port is ready.
+  </li>
+  <li>
+    <strong>The board is not detected, the port list is empty.</strong><br>
+    Check the USB cable — many cables are charge-only and carry no data. Try a cable you have definitely transferred files with (from a smartphone or external drive) and another USB port — preferably directly on the motherboard, without a hub.
+  </li>
+  <li>
+    <strong>Windows: the port does not appear (yellow exclamation mark in Device Manager).</strong><br>
+    Install USB serial drivers (CP210x, CH340, FTDI — depending on the board). They usually come with the board or can be downloaded from the chip manufacturer's website.
+  </li>
+  <li>
+    <strong>Linux: the port does not appear in the Connect list.</strong><br>
+    Your user needs serial port permissions. Add yourself to the <code>dialout</code> group:
+    <pre><code>sudo usermod -a -G dialout $USER</code></pre>
+    Then <strong>log out and back in</strong> (or reboot). Do not use <code>chmod 666</code> — that opens the port to all local users.<br>
+    On Arch Linux and derivatives the group is called <code>uucp</code>:
+    <pre><code>sudo usermod -a -G uucp $USER</code></pre>
+  </li>
+  <li>
+    <strong>You closed the port picker or clicked Cancel.</strong><br>
+    Just click <strong>Connect</strong> again — the prompt will reappear.
+  </li>
+  <li>
+    <strong>The device is not detected / flashing error.</strong><br>
+    Put the board into bootloader mode: <strong>press and hold BOOT</strong>, press and release <strong>RESET</strong> (EN), then release BOOT. If there is no RESET button, unplug USB, hold BOOT, plug USB back in, release BOOT. Then repeat flashing.
+  </li>
+  <li>
+    <strong>Flashing error (file).</strong><br>
+    Check that <code>merged-binary.bin</code> is not corrupted and matches your device model, and that the <strong>Flash Address</strong> field shows <code>0x0</code>.
+  </li>
+</ul>
+
+</body>
+</html>
