@@ -209,7 +209,7 @@ flutter build apk --release
   signature.
 - A privacy policy link is required (the `../radiochat-privacy/index.html`
   page published through GitHub Pages:
-  https://dmitrii2773.github.io/radiochat/radiochat-privacy/), a
+  https://dmitrii2773.github.io/radiochat/radiochat-privacy/index.en.html), a
   description and screenshots. The official RuStore SDKs are integrated
   into the app: In-App Update (informing about available updates at
   startup) and the RuStore Push SDK (delivering system notifications in
