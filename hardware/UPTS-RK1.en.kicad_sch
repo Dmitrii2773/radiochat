@@ -3756,9 +3756,7 @@
 			)
 		)
 		(column_widths 8.1 51.8 8 56.8)
-		(row_heights 7.3 2.8 2.8 2.8 2.8 4.9 6.6 2.8 2.8 2.8 2.8 2.8 2.8 2.8 2.8
-			3.3 2.8 2.8 2.8 2.8 2.8 2.8 2.8 2.8 2.8 2.8
-		)
+		(row_heights 7.3 2.8 2.8 2.8 4.9 4.9 6.6 2.8 4.9 2.8 2.8 2.8 2.8 2.8 2.8 3.3 2.8 2.8 2.8 2.8 2.8 2.8 2.8 2.8 2.8 2.8)
 		(uuid "e148f593-0bad-460f-bc4d-1cba3ba02c01")
 		(cells
 			(table_cell "Ref.\ndesig-\nnator"
@@ -4024,7 +4022,7 @@
 			(table_cell "A1"
 				(exclude_from_sim no)
 				(at 97.5 135.2 0)
-				(size 8.1 2.8)
+				(size 8.1 4.9)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
 				(fill
@@ -4040,7 +4038,7 @@
 			(table_cell "Attenuator with DC-blocking capacitor at the input"
 				(exclude_from_sim no)
 				(at 105.6 135.2 0)
-				(size 51.8 2.8)
+				(size 51.8 4.9)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
 				(fill
@@ -4057,7 +4055,7 @@
 			(table_cell "1"
 				(exclude_from_sim no)
 				(at 157.4 135.2 0)
-				(size 8 2.8)
+				(size 8 4.9)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
 				(fill
@@ -4073,7 +4071,7 @@
 			(table_cell ""
 				(exclude_from_sim no)
 				(at 165.4 135.2 0)
-				(size 56.8 2.8)
+				(size 56.8 4.9)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
 				(fill
@@ -4088,7 +4086,7 @@
 			)
 			(table_cell "A2"
 				(exclude_from_sim no)
-				(at 97.5 138 0)
+				(at 97.5 140.1 0)
 				(size 8.1 4.9)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4104,7 +4102,7 @@
 			)
 			(table_cell "Digital frequency synthesizer (DDS)\nHC-SR08 DDS_AD9850 module"
 				(exclude_from_sim no)
-				(at 105.6 138 0)
+				(at 105.6 140.1 0)
 				(size 51.8 4.9)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4121,7 +4119,7 @@
 			)
 			(table_cell "1"
 				(exclude_from_sim no)
-				(at 157.4 138 0)
+				(at 157.4 140.1 0)
 				(size 8 4.9)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4137,7 +4135,7 @@
 			)
 			(table_cell "Use only with AD9851 and an on-board 125 MHz oscillator !!!"
 				(exclude_from_sim no)
-				(at 165.4 138 0)
+				(at 165.4 140.1 0)
 				(size 56.8 4.9)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4156,7 +4154,7 @@
 			)
 			(table_cell "A3"
 				(exclude_from_sim no)
-				(at 97.5 142.9 0)
+				(at 97.5 145 0)
 				(size 8.1 6.6)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4172,7 +4170,7 @@
 			)
 			(table_cell "PC817 optocoupler module"
 				(exclude_from_sim no)
-				(at 105.6 142.9 0)
+				(at 105.6 145 0)
 				(size 51.8 6.6)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4189,7 +4187,7 @@
 			)
 			(table_cell "1"
 				(exclude_from_sim no)
-				(at 157.4 142.9 0)
+				(at 157.4 145 0)
 				(size 8 6.6)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4205,7 +4203,7 @@
 			)
 			(table_cell "The board has two independent optocouplers. Split it into two boards. Replace the 3k resistor (next to the LED) with 1k or solder one on top."
 				(exclude_from_sim no)
-				(at 165.4 142.9 0)
+				(at 165.4 145 0)
 				(size 56.8 6.6)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4222,7 +4220,7 @@
 			)
 			(table_cell "A4"
 				(exclude_from_sim no)
-				(at 97.5 149.5 0)
+				(at 97.5 151.6 0)
 				(size 8.1 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4238,7 +4236,7 @@
 			)
 			(table_cell "ESP32-WROOM-UE module"
 				(exclude_from_sim no)
-				(at 105.6 149.5 0)
+				(at 105.6 151.6 0)
 				(size 51.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4255,7 +4253,7 @@
 			)
 			(table_cell "1"
 				(exclude_from_sim no)
-				(at 157.4 149.5 0)
+				(at 157.4 151.6 0)
 				(size 8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4271,7 +4269,7 @@
 			)
 			(table_cell "No built-in WiFi antenna."
 				(exclude_from_sim no)
-				(at 165.4 149.5 0)
+				(at 165.4 151.6 0)
 				(size 56.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4288,8 +4286,8 @@
 			)
 			(table_cell "A5"
 				(exclude_from_sim no)
-				(at 97.5 152.3 0)
-				(size 8.1 2.8)
+				(at 97.5 154.4 0)
+				(size 8.1 4.9)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
 				(fill
@@ -4304,8 +4302,8 @@
 			)
 			(table_cell "Attenuator with DC-blocking capacitor at the input"
 				(exclude_from_sim no)
-				(at 105.6 152.3 0)
-				(size 51.8 2.8)
+				(at 105.6 154.4 0)
+				(size 51.8 4.9)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
 				(fill
@@ -4320,8 +4318,8 @@
 			)
 			(table_cell "1"
 				(exclude_from_sim no)
-				(at 157.4 152.3 0)
-				(size 8 2.8)
+				(at 157.4 154.4 0)
+				(size 8 4.9)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
 				(fill
@@ -4336,8 +4334,8 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 165.4 152.3 0)
-				(size 56.8 2.8)
+				(at 165.4 154.4 0)
+				(size 56.8 4.9)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
 				(fill
@@ -4352,7 +4350,7 @@
 			)
 			(table_cell "A6"
 				(exclude_from_sim no)
-				(at 97.5 155.1 0)
+				(at 97.5 159.3 0)
 				(size 8.1 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4368,7 +4366,7 @@
 			)
 			(table_cell "ADC_PCM1808 encoding module"
 				(exclude_from_sim no)
-				(at 105.6 155.1 0)
+				(at 105.6 159.3 0)
 				(size 51.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4385,7 +4383,7 @@
 			)
 			(table_cell "1"
 				(exclude_from_sim no)
-				(at 157.4 155.1 0)
+				(at 157.4 159.3 0)
 				(size 8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4401,7 +4399,7 @@
 			)
 			(table_cell "Must have a crystal oscillator !!!"
 				(exclude_from_sim no)
-				(at 165.4 155.1 0)
+				(at 165.4 159.3 0)
 				(size 56.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4420,7 +4418,7 @@
 			)
 			(table_cell "TP1"
 				(exclude_from_sim no)
-				(at 97.5 157.9 0)
+				(at 97.5 162.1 0)
 				(size 8.1 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4436,7 +4434,7 @@
 			)
 			(table_cell "USB Type-C"
 				(exclude_from_sim no)
-				(at 105.6 157.9 0)
+				(at 105.6 162.1 0)
 				(size 51.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4453,7 +4451,7 @@
 			)
 			(table_cell "1"
 				(exclude_from_sim no)
-				(at 157.4 157.9 0)
+				(at 157.4 162.1 0)
 				(size 8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4469,7 +4467,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 165.4 157.9 0)
+				(at 165.4 162.1 0)
 				(size 56.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4485,7 +4483,7 @@
 			)
 			(table_cell "TP2"
 				(exclude_from_sim no)
-				(at 97.5 160.7 0)
+				(at 97.5 164.9 0)
 				(size 8.1 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4501,7 +4499,7 @@
 			)
 			(table_cell "DC power connector 5.5x2.1 mm"
 				(exclude_from_sim no)
-				(at 105.6 160.7 0)
+				(at 105.6 164.9 0)
 				(size 51.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4518,7 +4516,7 @@
 			)
 			(table_cell "1"
 				(exclude_from_sim no)
-				(at 157.4 160.7 0)
+				(at 157.4 164.9 0)
 				(size 8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4534,7 +4532,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 165.4 160.7 0)
+				(at 165.4 164.9 0)
 				(size 56.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4550,7 +4548,7 @@
 			)
 			(table_cell "TS1"
 				(exclude_from_sim no)
-				(at 97.5 163.5 0)
+				(at 97.5 167.7 0)
 				(size 8.1 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4566,7 +4564,7 @@
 			)
 			(table_cell "Audio connector"
 				(exclude_from_sim no)
-				(at 105.6 163.5 0)
+				(at 105.6 167.7 0)
 				(size 51.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4583,7 +4581,7 @@
 			)
 			(table_cell "1"
 				(exclude_from_sim no)
-				(at 157.4 163.5 0)
+				(at 157.4 167.7 0)
 				(size 8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4599,7 +4597,7 @@
 			)
 			(table_cell "Mounted on board A6."
 				(exclude_from_sim no)
-				(at 165.4 163.5 0)
+				(at 165.4 167.7 0)
 				(size 56.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4616,7 +4614,7 @@
 			)
 			(table_cell "TS2"
 				(exclude_from_sim no)
-				(at 97.5 166.3 0)
+				(at 97.5 170.5 0)
 				(size 8.1 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4632,7 +4630,7 @@
 			)
 			(table_cell "USB Type-C"
 				(exclude_from_sim no)
-				(at 105.6 166.3 0)
+				(at 105.6 170.5 0)
 				(size 51.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4649,7 +4647,7 @@
 			)
 			(table_cell "1"
 				(exclude_from_sim no)
-				(at 157.4 166.3 0)
+				(at 157.4 170.5 0)
 				(size 8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4665,7 +4663,7 @@
 			)
 			(table_cell "Mounted on board A6."
 				(exclude_from_sim no)
-				(at 165.4 166.3 0)
+				(at 165.4 170.5 0)
 				(size 56.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4682,7 +4680,7 @@
 			)
 			(table_cell "WA"
 				(exclude_from_sim no)
-				(at 97.5 169.1 0)
+				(at 97.5 173.3 0)
 				(size 8.1 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4698,7 +4696,7 @@
 			)
 			(table_cell "External WiFi antenna 2.4 GHz"
 				(exclude_from_sim no)
-				(at 105.6 169.1 0)
+				(at 105.6 173.3 0)
 				(size 51.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4715,7 +4713,7 @@
 			)
 			(table_cell "1"
 				(exclude_from_sim no)
-				(at 157.4 169.1 0)
+				(at 157.4 173.3 0)
 				(size 8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4731,7 +4729,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 165.4 169.1 0)
+				(at 165.4 173.3 0)
 				(size 56.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4747,7 +4745,7 @@
 			)
 			(table_cell "WS"
 				(exclude_from_sim no)
-				(at 97.5 171.9 0)
+				(at 97.5 176.1 0)
 				(size 8.1 3.3)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4763,7 +4761,7 @@
 			)
 			(table_cell "RF connector"
 				(exclude_from_sim no)
-				(at 105.6 171.9 0)
+				(at 105.6 176.1 0)
 				(size 51.8 3.3)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4780,7 +4778,7 @@
 			)
 			(table_cell "1"
 				(exclude_from_sim no)
-				(at 157.4 171.9 0)
+				(at 157.4 176.1 0)
 				(size 8 3.3)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4796,7 +4794,7 @@
 			)
 			(table_cell "Mounted on the board for connecting WA."
 				(exclude_from_sim no)
-				(at 165.4 171.9 0)
+				(at 165.4 176.1 0)
 				(size 56.8 3.3)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4813,7 +4811,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 97.5 175.2 0)
+				(at 97.5 179.4 0)
 				(size 8.1 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4829,7 +4827,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 105.6 175.2 0)
+				(at 105.6 179.4 0)
 				(size 51.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4846,7 +4844,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 157.4 175.2 0)
+				(at 157.4 179.4 0)
 				(size 8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4862,7 +4860,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 165.4 175.2 0)
+				(at 165.4 179.4 0)
 				(size 56.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4878,7 +4876,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 97.5 178 0)
+				(at 97.5 182.2 0)
 				(size 8.1 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4894,7 +4892,7 @@
 			)
 			(table_cell "Board A1"
 				(exclude_from_sim no)
-				(at 105.6 178 0)
+				(at 105.6 182.2 0)
 				(size 51.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4910,7 +4908,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 157.4 178 0)
+				(at 157.4 182.2 0)
 				(size 8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4927,7 +4925,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 165.4 178 0)
+				(at 165.4 182.2 0)
 				(size 56.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4943,7 +4941,7 @@
 			)
 			(table_cell "C1"
 				(exclude_from_sim no)
-				(at 97.5 180.8 0)
+				(at 97.5 185 0)
 				(size 8.1 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4959,7 +4957,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 105.6 180.8 0)
+				(at 105.6 185 0)
 				(size 51.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4976,7 +4974,7 @@
 			)
 			(table_cell "1"
 				(exclude_from_sim no)
-				(at 157.4 180.8 0)
+				(at 157.4 185 0)
 				(size 8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -4992,7 +4990,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 165.4 180.8 0)
+				(at 165.4 185 0)
 				(size 56.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5008,7 +5006,7 @@
 			)
 			(table_cell "R1"
 				(exclude_from_sim no)
-				(at 97.5 183.6 0)
+				(at 97.5 187.8 0)
 				(size 8.1 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5024,7 +5022,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 105.6 183.6 0)
+				(at 105.6 187.8 0)
 				(size 51.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5040,7 +5038,7 @@
 			)
 			(table_cell "1"
 				(exclude_from_sim no)
-				(at 157.4 183.6 0)
+				(at 157.4 187.8 0)
 				(size 8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5056,7 +5054,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 165.4 183.6 0)
+				(at 165.4 187.8 0)
 				(size 56.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5072,7 +5070,7 @@
 			)
 			(table_cell "R2"
 				(exclude_from_sim no)
-				(at 97.5 186.4 0)
+				(at 97.5 190.6 0)
 				(size 8.1 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5088,7 +5086,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 105.6 186.4 0)
+				(at 105.6 190.6 0)
 				(size 51.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5105,7 +5103,7 @@
 			)
 			(table_cell "1"
 				(exclude_from_sim no)
-				(at 157.4 186.4 0)
+				(at 157.4 190.6 0)
 				(size 8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5121,7 +5119,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 165.4 186.4 0)
+				(at 165.4 190.6 0)
 				(size 56.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5137,7 +5135,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 97.5 189.2 0)
+				(at 97.5 193.4 0)
 				(size 8.1 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5153,7 +5151,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 105.6 189.2 0)
+				(at 105.6 193.4 0)
 				(size 51.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5170,7 +5168,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 157.4 189.2 0)
+				(at 157.4 193.4 0)
 				(size 8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5186,7 +5184,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 165.4 189.2 0)
+				(at 165.4 193.4 0)
 				(size 56.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5202,7 +5200,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 97.5 192 0)
+				(at 97.5 196.2 0)
 				(size 8.1 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5218,7 +5216,7 @@
 			)
 			(table_cell "Board A5"
 				(exclude_from_sim no)
-				(at 105.6 192 0)
+				(at 105.6 196.2 0)
 				(size 51.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5234,7 +5232,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 157.4 192 0)
+				(at 157.4 196.2 0)
 				(size 8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5250,7 +5248,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 165.4 192 0)
+				(at 165.4 196.2 0)
 				(size 56.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5267,7 +5265,7 @@
 			)
 			(table_cell "C2"
 				(exclude_from_sim no)
-				(at 97.5 194.8 0)
+				(at 97.5 199 0)
 				(size 8.1 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5283,7 +5281,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 105.6 194.8 0)
+				(at 105.6 199 0)
 				(size 51.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5300,7 +5298,7 @@
 			)
 			(table_cell "1"
 				(exclude_from_sim no)
-				(at 157.4 194.8 0)
+				(at 157.4 199 0)
 				(size 8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5316,7 +5314,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 165.4 194.8 0)
+				(at 165.4 199 0)
 				(size 56.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5332,7 +5330,7 @@
 			)
 			(table_cell "R3"
 				(exclude_from_sim no)
-				(at 97.5 197.6 0)
+				(at 97.5 201.8 0)
 				(size 8.1 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5348,7 +5346,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 105.6 197.6 0)
+				(at 105.6 201.8 0)
 				(size 51.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5364,7 +5362,7 @@
 			)
 			(table_cell "1"
 				(exclude_from_sim no)
-				(at 157.4 197.6 0)
+				(at 157.4 201.8 0)
 				(size 8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5380,7 +5378,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 165.4 197.6 0)
+				(at 165.4 201.8 0)
 				(size 56.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5396,7 +5394,7 @@
 			)
 			(table_cell "R4"
 				(exclude_from_sim no)
-				(at 97.5 200.4 0)
+				(at 97.5 204.6 0)
 				(size 8.1 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5412,7 +5410,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 105.6 200.4 0)
+				(at 105.6 204.6 0)
 				(size 51.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5429,7 +5427,7 @@
 			)
 			(table_cell "1"
 				(exclude_from_sim no)
-				(at 157.4 200.4 0)
+				(at 157.4 204.6 0)
 				(size 8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
@@ -5445,7 +5443,7 @@
 			)
 			(table_cell ""
 				(exclude_from_sim no)
-				(at 165.4 200.4 0)
+				(at 165.4 204.6 0)
 				(size 56.8 2.8)
 				(margins 0.9525 0.9525 0.9525 0.9525)
 				(span 1 1)
