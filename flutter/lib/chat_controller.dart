@@ -300,6 +300,9 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
             ? AppLocale.strings.chatMessages
             : AppLocale.strings.chatMessagesSilent,
         channelDescription: AppLocale.strings.chatMessagesDescription,
+        // Обновлять название канала: иначе в настройках Android оно
+        // останется на языке первого уведомления.
+        channelAction: AndroidNotificationChannelAction.update,
         importance: Importance.high,
         priority: Priority.high,
         playSound: soundEnabled,
