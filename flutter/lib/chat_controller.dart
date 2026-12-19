@@ -88,6 +88,9 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
   bool _notificationsReady = false;
   bool _notificationsDenied = false;
   bool _isForeground = true;
+  // Каждое уведомление о сообщении — со своим id, иначе новое
+  // затирает предыдущее в шторке и видно только последнее.
+  int _nextMessageNotificationId = 0;
   // Имя сети хранится состоянием, а не локализованной строкой: иначе
   // после смены языка сравнение со строкой новой локали не срабатывает
   // и имя не обновляется.
@@ -281,6 +284,33 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
         );
         await androidPlugin?.createNotificationChannel(updatesChannel);
 
+        // Каналы сообщений создаём сразу: при показе стоит
+        // channelAction.update (обновлять название при смене языка),
+        // а update не создаёт канал, если его ещё нет, — Android
+        // молча выбрасывал уведомление, и канала не появлялось.
+        // Звук канала выключен: в фоне играет тот же notify.mp3,
+        // что и на переднем плане, иначе было бы два звука сразу.
+        await androidPlugin?.createNotificationChannel(
+          AndroidNotificationChannel(
+            notificationChannelId,
+            AppLocale.strings.chatMessages,
+            description: AppLocale.strings.chatMessagesDescription,
+            importance: Importance.high,
+            playSound: false,
+            enableVibration: true,
+          ),
+        );
+        await androidPlugin?.createNotificationChannel(
+          AndroidNotificationChannel(
+            silentNotificationChannelId,
+            AppLocale.strings.chatMessagesSilent,
+            description: AppLocale.strings.chatMessagesDescription,
+            importance: Importance.high,
+            playSound: false,
+            enableVibration: false,
+          ),
+        );
+
         unawaited(PushService().init());
       }
 
@@ -305,10 +335,13 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
         channelAction: AndroidNotificationChannelAction.update,
         importance: Importance.high,
         priority: Priority.high,
-        playSound: soundEnabled,
+        // Звук — notify.mp3 из _playNotificationSound, не звук канала.
+        playSound: false,
+        enableVibration: soundEnabled,
+        groupKey: 'chat_messages',
       );
       await _notifications.show(
-        messageNotificationId,
+        messageNotificationId + _nextMessageNotificationId++,
         from,
         text,
         NotificationDetails(
@@ -719,9 +752,9 @@ class ChatController extends ChangeNotifier implements ChatControllerContract {
       case IngestOutcome.addedNew:
         _notify();
         onMessageAdded?.call();
-        if (_isForeground || !Platform.isAndroid) {
-          _playNotificationSound();
-        }
+        // Звук и на переднем плане, и в фоне: в фоне баннер без
+        // звука легко пропустить, а звук канала отключён.
+        _playNotificationSound();
         if (!_isForeground && (Platform.isAndroid || Platform.isLinux)) {
           _showMessageNotification(frame.from, frame.text);
         }
