@@ -77,6 +77,9 @@ Phone (app) ──Wi-Fi──► ESP32 (access point AFSK-TRX-xxxx)
    └─────── air ◄── radio RX ◄── radio TX ◄── PCM1808 ◄── radio speaker
 ```
 
+- **ALWAYS set the radio volume to maximum** — the receive-path
+  attenuator is designed for the maximum speaker level (about
+  7.5–8 Vpp).
 - The phone connects to the board's Wi-Fi (`AFSK-TRX-xxxx`, default
   password `afsk12345`, the board's address is always `192.168.4.1`).
 - A message goes from the phone over WebSocket (`ws://192.168.4.1:81/`),
