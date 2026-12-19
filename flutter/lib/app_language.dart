@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,12 +49,28 @@ enum AppLanguage {
         orElse: () => defaultLanguage,
       );
 
-  /// Явный выбор сразу синхронизирует [AppLocale]: строки контроллера
+  /// Выбор сразу синхронизирует [AppLocale]: строки контроллера
   /// (полоса подключения, Wi-Fi) не должны отставать от интерфейса.
-  /// Для auto локаль определяет localeResolutionCallback по телефону.
+  /// Для auto берётся первая поддерживаемая локаль устройства;
+  /// финально AppLocale всё равно выравнивается по реально
+  /// разрешённой локали интерфейса в builder MaterialApp (main.dart):
+  /// аргумент localeResolutionCallback на части устройств отдаёт
+  /// английскую локаль при русском интерфейсе, и полоса уезжала
+  /// в английский при «Авто» и русской системе.
   void _applyToAppLocale() {
     final explicit = locale;
-    if (explicit != null) AppLocale.current = explicit;
+    if (explicit != null) {
+      AppLocale.current = explicit;
+      return;
+    }
+    for (final deviceLocale in PlatformDispatcher.instance.locales) {
+      if (deviceLocale.languageCode == 'ru' ||
+          deviceLocale.languageCode == 'en') {
+        AppLocale.current = Locale(deviceLocale.languageCode);
+        return;
+      }
+    }
+    AppLocale.current = const Locale('en');
   }
 
   static Future<void> load() async {

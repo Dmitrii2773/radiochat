@@ -59,6 +59,15 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('app_language'), 'en');
 
+    // Возврат в «Авто» на русском устройстве: AppLocale снова русская,
+    // а не остаётся английской от прежнего ручного выбора.
+    TestWidgetsFlutterBinding.ensureInitialized()
+        .platformDispatcher
+        .localesTestValue = [const Locale('ru', 'RU')];
+    await AppLanguage.select(AppLanguage.auto);
+    expect(AppLocale.current, const Locale('ru'));
+
+    await AppLanguage.select(AppLanguage.en);
     AppLanguage.current.value = AppLanguage.auto;
     AppLocale.current = const Locale('ru');
     await AppLanguage.load();

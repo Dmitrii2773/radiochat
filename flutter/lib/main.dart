@@ -140,6 +140,15 @@ class MyApp extends StatelessWidget {
 
       // Для десктопа – стильные скроллбары
       builder: (context, child) {
+        // AppLocale выравнивается по реально разрешённой локали
+        // интерфейса: это единственный надёжный источник. Аргумент
+        // localeResolutionCallback при «Авто» на части устройств
+        // отдаёт английскую локаль при русском UI, и строки
+        // контроллера (полоса подключения, Wi-Fi) расходились с UI.
+        final resolvedLocale = Localizations.maybeLocaleOf(context);
+        if (resolvedLocale != null) {
+          AppLocale.current = resolvedLocale;
+        }
         return ScrollConfiguration(
           behavior: ScrollConfiguration.of(context).copyWith(
             scrollbars:
