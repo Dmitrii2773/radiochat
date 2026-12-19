@@ -57,7 +57,7 @@
   </li>  
   <li>  
     <strong>Подключитесь к устройству.</strong><br>  
-    Нажмите <strong>Connect</strong> — браузер покажет системное окно выбора порта. Выберите ваш порт (например, <code>USB Serial (ttyUSB0)</code> или <code>COM3</code>) и нажмите <strong>«Подключение»</strong>. После подключения под надписью <strong>Connected to device</strong> появится название чипа — сверьте его с выбранным файлом: ESP32 для <code>merged-binary.bin</code>, ESP32-S3 для <code>merged-binary-esp32s3.bin</code>. Если чип не совпадает с файлом, остановитесь и скачайте образ под свой чип (см. предупреждение выше).  
+    Нажмите <strong>Connect</strong> — браузер покажет системное окно выбора порта. Выберите ваш порт (например, <code>USB Serial (ttyUSB0)</code> или <code>COM3</code>) и нажмите <strong>«Подключение»</strong>. После подключения под надписью <strong>Connected to device</strong> появится название чипа. Запомните его: файл на шаге 5 выбирается под этот чип — для ESP32 <code>merged-binary.bin</code>, для ESP32-S3 <code>merged-binary-esp32s3.bin</code>.  
     <div class="note">
       <strong>Если вместо названия чипа написано <code>default</code></strong> (или <em>Unable to detect device</em>) — чип не определился, и кнопка <strong>Program</strong> в режиме DIY останется неактивной. Закройте программы, которые могут держать порт (монитор порта, ESP-IDF), переведите плату в режим загрузчика (см. «Возможные проблемы» ниже), отключитесь и подключитесь заново. Дальше идите только когда вместо <code>default</code> появится название чипа.
     </div>

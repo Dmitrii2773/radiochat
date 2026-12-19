@@ -57,7 +57,7 @@
   </li>
   <li>
     <strong>Connect to the device.</strong><br>
-    Click <strong>Connect</strong> — the browser will show the system port picker. Choose your port (for example <code>USB Serial (ttyUSB0)</code> or <code>COM3</code>) and click <strong>Connect</strong>. After connecting, the chip name will appear under <strong>Connected to device</strong> — check it against the file you picked: ESP32 for <code>merged-binary.bin</code>, ESP32-S3 for <code>merged-binary-esp32s3.bin</code>. If the chip does not match the file, stop and download the image for your chip (see the warning above).
+    Click <strong>Connect</strong> — the browser will show the system port picker. Choose your port (for example <code>USB Serial (ttyUSB0)</code> or <code>COM3</code>) and click <strong>Connect</strong>. After connecting, the chip name will appear under <strong>Connected to device</strong>. Note it down: the file in step 5 is picked for this chip — <code>merged-binary.bin</code> for ESP32, <code>merged-binary-esp32s3.bin</code> for ESP32-S3.
     <div class="note">
       <strong>If it says <code>default</code> instead of a chip name</strong> (or <em>Unable to detect device</em>), the chip was not detected and the <strong>Program</strong> button in DIY mode will stay disabled. Close any program that may hold the port (serial monitor, ESP-IDF), put the board into bootloader mode (see “Troubleshooting” below), disconnect and connect again. Continue only when a chip name appears instead of <code>default</code>.
     </div>
