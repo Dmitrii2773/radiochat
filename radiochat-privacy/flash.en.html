@@ -57,7 +57,10 @@
   </li>
   <li>
     <strong>Connect to the device.</strong><br>
-    Click <strong>Connect</strong> — the browser will show the system port picker. Choose your port (for example <code>USB Serial (ttyUSB0)</code> or <code>COM3</code>) and click <strong>Connect</strong>. After connecting, chip information will appear — check it against the file you picked: ESP32 for <code>merged-binary.bin</code>, ESP32-S3 for <code>merged-binary-esp32s3.bin</code>. If the chip does not match the file, stop and download the image for your chip (see the warning above).
+    Click <strong>Connect</strong> — the browser will show the system port picker. Choose your port (for example <code>USB Serial (ttyUSB0)</code> or <code>COM3</code>) and click <strong>Connect</strong>. After connecting, the chip name will appear under <strong>Connected to device</strong> — check it against the file you picked: ESP32 for <code>merged-binary.bin</code>, ESP32-S3 for <code>merged-binary-esp32s3.bin</code>. If the chip does not match the file, stop and download the image for your chip (see the warning above).
+    <div class="note">
+      <strong>If it says <code>default</code> instead of a chip name</strong> (or <em>Unable to detect device</em>), the chip was not detected and the <strong>Program</strong> button in DIY mode will stay disabled. Close any program that may hold the port (serial monitor, ESP-IDF), put the board into bootloader mode (see “Troubleshooting” below), disconnect and connect again. Continue only when a chip name appears instead of <code>default</code>.
+    </div>
     <div class="note">
       <strong>If the port list is empty:</strong> the computer does not see the board. Check the cable (a data cable is required) and the drivers — see “Troubleshooting” below.
     </div>
@@ -68,11 +71,11 @@
   </li>
   <li>
     <strong>Set the file and address.</strong><br>
-    In the <strong>Flash Address</strong> field, enter <code>0x0</code> — the standard address for a merged image (the file already contains the bootloader, partition table, and application). Click <strong>Add File</strong> and choose the downloaded firmware file for your chip.
+    The <strong>Flash Address</strong> field defaults to <code>0x1000</code> — change it to <code>0x0</code>, the standard address for a merged image (the file already contains the bootloader, partition table, and application). Pick the file with the <strong>Browse files</strong> button on the right (or drag it into that area) — choose the downloaded firmware file for your chip. The <strong>Add File</strong> button does not pick a file; it adds another row for a second file, which a merged image does not need.
   </li>
   <li>
     <strong>Start flashing.</strong><br>
-    Click <strong>Program</strong>. The console will show write progress — wait for 100%.
+    Click <strong>Program</strong>. If the button is disabled, the chip was not detected (<code>default</code> under <strong>Connected to device</strong>) — see step 3. The console will open with write progress — wait for 100%.
   </li>
   <li>
     <strong>Restart the device.</strong><br>
@@ -118,6 +121,10 @@
   <li>
     <strong>The device is not detected / flashing error.</strong><br>
     Put the board into bootloader mode: <strong>press and hold BOOT</strong>, press and release <strong>RESET</strong> (EN), then release BOOT. If there is no RESET button, unplug USB, hold BOOT, plug USB back in, release BOOT. Then repeat flashing.
+  </li>
+  <li>
+    <strong>The Program button is disabled and it says default under Connected to device.</strong><br>
+    The port was picked, but the chip did not answer the bootloader handshake. Close programs holding the port (serial monitor, ESP-IDF, another Launchpad tab) and put the board into bootloader mode: <strong>press and hold BOOT</strong>, press and release <strong>RESET</strong> (EN), then release BOOT; if there is no RESET button, unplug USB, hold BOOT, plug USB back in, release BOOT. Then disconnect in Launchpad and click <strong>Connect</strong> again. If that does not help, try Chrome or Edge instead of other Chromium-based browsers. The error text is on the <strong>Console</strong> tab.
   </li>
   <li>
     <strong>Flashing error (file).</strong><br>
