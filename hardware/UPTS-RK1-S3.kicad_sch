@@ -4955,7 +4955,7 @@
 				)
 				(uuid "ac5e66ef-6edf-4474-9422-a20171c2866d")
 			)
-			(table_cell ""
+			(table_cell "Конденсатор 4,7 мкФ"
 				(exclude_from_sim no)
 				(at 105.6 184.5 0)
 				(size 51.8 2.8)
@@ -5020,7 +5020,7 @@
 				)
 				(uuid "f3dd2933-d5de-4e18-a0a7-3ae975ab5e22")
 			)
-			(table_cell ""
+			(table_cell "Резистор 12 кОм"
 				(exclude_from_sim no)
 				(at 105.6 187.3 0)
 				(size 51.8 2.8)
@@ -5084,7 +5084,7 @@
 				)
 				(uuid "71dbe0cb-1250-4dac-8caa-049534a88b49")
 			)
-			(table_cell ""
+			(table_cell "Резистор 2 кОм"
 				(exclude_from_sim no)
 				(at 105.6 190.1 0)
 				(size 51.8 2.8)
@@ -5279,7 +5279,7 @@
 				)
 				(uuid "2cf2c57b-f369-4615-9932-113bc18baf4a")
 			)
-			(table_cell ""
+			(table_cell "Конденсатор 4,7 мкФ"
 				(exclude_from_sim no)
 				(at 105.6 198.5 0)
 				(size 51.8 2.8)
@@ -5344,7 +5344,7 @@
 				)
 				(uuid "28efb178-250d-4dc7-95b0-bf1dcb897acd")
 			)
-			(table_cell ""
+			(table_cell "Резистор 510 Ом"
 				(exclude_from_sim no)
 				(at 105.6 201.3 0)
 				(size 51.8 2.8)
@@ -5408,7 +5408,7 @@
 				)
 				(uuid "b87d627b-6a2f-40c2-b59b-a89895939c38")
 			)
-			(table_cell ""
+			(table_cell "Резистор 10 кОм"
 				(exclude_from_sim no)
 				(at 105.6 204.1 0)
 				(size 51.8 2.8)
@@ -5874,7 +5874,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "510"
 			(at 199.23 92.0699 0)
 			(hide yes)
 			(show_name no)
@@ -7207,7 +7207,7 @@
 				)
 			)
 		)
-		(property "Value" "C"
+		(property "Value" "4.7u"
 			(at 195.7 80.72 90)
 			(hide yes)
 			(show_name no)
@@ -7447,7 +7447,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "10k"
 			(at 207.4 81.74 90)
 			(hide yes)
 			(show_name no)
@@ -7761,7 +7761,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "12k"
 			(at 122.5 19.54 90)
 			(hide yes)
 			(show_name no)
@@ -8314,7 +8314,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "2k"
 			(at 129.67 29.8699 0)
 			(hide yes)
 			(show_name no)
@@ -9024,7 +9024,7 @@
 				)
 			)
 		)
-		(property "Value" "C"
+		(property "Value" "4.7u"
 			(at 133.9 18.52 90)
 			(hide yes)
 			(show_name no)
