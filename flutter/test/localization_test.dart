@@ -15,6 +15,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     AppColor.current.value = AppColor.defaultColor;
     AppLanguage.current.value = AppLanguage.defaultLanguage;
+    AppLocale.current = const Locale('ru');
   });
 
   test('lookup returns Russian and English strings', () {
@@ -54,12 +55,15 @@ void main() {
 
     await AppLanguage.select(AppLanguage.en);
     expect(AppLanguage.current.value, AppLanguage.en);
+    expect(AppLocale.current, const Locale('en'));
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('app_language'), 'en');
 
     AppLanguage.current.value = AppLanguage.auto;
+    AppLocale.current = const Locale('ru');
     await AppLanguage.load();
     expect(AppLanguage.current.value, AppLanguage.en);
+    expect(AppLocale.current, const Locale('en'));
   });
 
   testWidgets('language dialog renders options and marks current',

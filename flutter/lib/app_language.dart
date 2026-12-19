@@ -47,13 +47,23 @@ enum AppLanguage {
         orElse: () => defaultLanguage,
       );
 
+  /// Явный выбор сразу синхронизирует [AppLocale]: строки контроллера
+  /// (полоса подключения, Wi-Fi) не должны отставать от интерфейса.
+  /// Для auto локаль определяет localeResolutionCallback по телефону.
+  void _applyToAppLocale() {
+    final explicit = locale;
+    if (explicit != null) AppLocale.current = explicit;
+  }
+
   static Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     current.value = fromName(prefs.getString(_prefKey));
+    current.value._applyToAppLocale();
   }
 
   static Future<void> select(AppLanguage language) async {
     current.value = language;
+    language._applyToAppLocale();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_prefKey, language.name);
     // Постоянное уведомление сервиса читает выбор из тех же

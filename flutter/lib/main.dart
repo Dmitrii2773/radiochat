@@ -85,10 +85,14 @@ class MyApp extends StatelessWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       localeResolutionCallback: (locale, supportedLocales) {
-        final resolved = supportedLocales.firstWhere(
-          (supported) => supported.languageCode == locale?.languageCode,
-          orElse: () => const Locale('en'),
-        );
+        // Явный выбор языка в приложении важнее локали телефона:
+        // callback может получить локаль устройства и при ручном
+        // выборе, и тогда AppLocale уезжал в другой язык, чем UI.
+        final resolved = appLanguage.locale ??
+            supportedLocales.firstWhere(
+              (supported) => supported.languageCode == locale?.languageCode,
+              orElse: () => const Locale('en'),
+            );
         AppLocale.current = resolved;
         return resolved;
       },
