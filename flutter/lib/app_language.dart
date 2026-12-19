@@ -1,5 +1,3 @@
-import 'dart:ui' show PlatformDispatcher;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -63,7 +61,8 @@ enum AppLanguage {
       AppLocale.current = explicit;
       return;
     }
-    for (final deviceLocale in PlatformDispatcher.instance.locales) {
+    for (final deviceLocale
+        in WidgetsBinding.instance.platformDispatcher.locales) {
       if (deviceLocale.languageCode == 'ru' ||
           deviceLocale.languageCode == 'en') {
         AppLocale.current = Locale(deviceLocale.languageCode);

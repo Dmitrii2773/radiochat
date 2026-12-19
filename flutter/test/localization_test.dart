@@ -45,7 +45,7 @@ void main() {
     expect(find.text('Цвет приложения'), findsNothing);
   });
 
-  testWidgets('language choice persists and maps to locale', (tester) async {
+  test('language choice persists and maps to locale', () async {
     expect(AppLanguage.auto.locale, isNull);
     expect(AppLanguage.ru.locale, const Locale('ru'));
     expect(AppLanguage.en.locale, const Locale('en'));
@@ -61,9 +61,9 @@ void main() {
 
     // Возврат в «Авто» на русском устройстве: AppLocale снова русская,
     // а не остаётся английской от прежнего ручного выбора.
-    tester.platformDispatcher.localesTestValue = [
-      const Locale('ru', 'RU')
-    ];
+    TestWidgetsFlutterBinding.ensureInitialized()
+        .platformDispatcher
+        .localesTestValue = [const Locale('ru', 'RU')];
     await AppLanguage.select(AppLanguage.auto);
     expect(AppLocale.current, const Locale('ru'));
 
