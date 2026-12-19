@@ -147,11 +147,11 @@ cp build_release_s3/merged-binary.bin merge_bin/esp32s3/merged-binary.bin
 ```
 
 Locally built images live in `merge_bin/esp32/` and `merge_bin/esp32s3/`
-and are not committed to the repository (`*.bin` in `.gitignore`). The
-ready ESP32 image served through web flashing is committed at
-`../radiochat-privacy/firmware/esp32/merged-binary.bin`; there is no
-ready image for ESP32-S3 in the repository — the merged binary is
-ESP32-only, do not flash it onto an ESP32-S3. Checking which chip an
+and are not committed to the repository (`*.bin` in `.gitignore`). The ready
+images served through web flashing are committed at
+`../radiochat-privacy/firmware/esp32/merged-binary.bin` (ESP32) and
+`../radiochat-privacy/firmware/esp32s3/merged-binary-esp32s3.bin` (ESP32-S3);
+do not flash one chip's image onto the other. Checking which chip an
 image was built for (the target is recorded at build time):
 
 ```bash

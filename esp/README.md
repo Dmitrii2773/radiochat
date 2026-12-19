@@ -135,10 +135,9 @@ cp build_release_s3/merged-binary.bin merge_bin/esp32s3/merged-binary.bin
 ```
 
 Локально собранные образы лежат в `merge_bin/esp32/` и `merge_bin/esp32s3/`
-и в репозиторий не коммитятся (`*.bin` в `.gitignore`). Готовый образ для
-ESP32, который отдаётся через веб-прошивку, закоммичен в
-`../radiochat-privacy/firmware/esp32/merged-binary.bin`; для ESP32-S3
-готового образа в репозитории нет. Проверка, под какой чип собран образ (таргет записывается при сборке):
+и в репозиторий не коммитятся (`*.bin` в `.gitignore`). Готовые образы, которые отдаются через веб-прошивку, закоммичены в
+`../radiochat-privacy/firmware/esp32/merged-binary.bin` (ESP32) и
+`../radiochat-privacy/firmware/esp32s3/merged-binary-esp32s3.bin` (ESP32-S3). Проверка, под какой чип собран образ (таргет записывается при сборке):
 
 ```bash
 python3 -c "import json;print(json.load(open('build_release_esp32/project_description.json'))['target'])"   # esp32

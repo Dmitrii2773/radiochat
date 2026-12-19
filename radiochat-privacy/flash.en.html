@@ -22,18 +22,18 @@
 <p><a href="flash.html">Русская версия</a></p>
 
 <h1>Flashing the UPTS-RK1</h1>
-<p>This guide describes updating the firmware of the UPTS-RK1, a device for transmitting text messages over a radio channel, using the <strong>ESP Launchpad</strong> web tool in <strong>DIY</strong> mode with the merged firmware file <code>merged-binary.bin</code>.</p>
+<p>This guide describes updating the firmware of the UPTS-RK1, a device for transmitting text messages over a radio channel, using the <strong>ESP Launchpad</strong> web tool in <strong>DIY</strong> mode with the merged firmware file for your chip.</p>
 
 <div class="note">
   <strong>Important:</strong> ESP Launchpad requires a browser with Web Serial API support — <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> on a computer (Windows or Linux). Firefox and Safari are not supported.
 </div>
 
 <div class="danger">
-  <strong>Attention, ESP32-S3 owners:</strong> the ready-made
-  <code>merged-binary.bin</code> file is built only for the <strong>ESP32 (WROOM)</strong>.
-  Do not flash it onto an ESP32-S3 — the device will not start. There is no ready-made
-  image for the ESP32-S3: build the firmware for it from source
-  (see <a href="https://github.com/Dmitrii2773/radiochat/blob/main/esp/README.en.md">esp/README.en.md</a>).
+  <strong>Pick the file for your chip:</strong> <code>merged-binary.bin</code> for the
+  <strong>ESP32 (WROOM)</strong>, <code>merged-binary-esp32s3.bin</code> for the
+  <strong>ESP32-S3</strong>. The images are not interchangeable: flashing the wrong
+  one will not start. The ESP32-S3 image is built for the ESP32-S3-N16R8 module
+  (16 MB flash, 8 MB PSRAM), as in the schematic.
 </div>
 
 <h2>What you need</h2>
@@ -42,7 +42,7 @@
   <li><strong>A USB data cable.</strong> Charge-only cables will not work — the computer will not see the board. Cables from smartphones or external drives usually work.</li>
   <li>A computer with Chrome or Edge.</li>
   <li>For Windows, USB serial drivers (CP210x, CH340, etc.) if needed. They usually install automatically.</li>
-  <li>The firmware file <code>merged-binary.bin</code>: <a href="firmware/esp32/merged-binary.bin" download>download for ESP32</a>.</li>
+  <li>The firmware file for your chip: <a href="firmware/esp32/merged-binary.bin" download>download for ESP32 (WROOM)</a> or <a href="firmware/esp32s3/merged-binary-esp32s3.bin" download>download for ESP32-S3</a>.</li>
 </ul>
 
 <h2>Step by step</h2>
@@ -57,7 +57,7 @@
   </li>
   <li>
     <strong>Connect to the device.</strong><br>
-    Click <strong>Connect</strong> — the browser will show the system port picker. Choose your port (for example <code>USB Serial (ttyUSB0)</code> or <code>COM3</code>) and click <strong>Connect</strong>. After connecting, chip information will appear — it must identify as ESP32. If it identifies as ESP32-S3, stop: this image is not for your board (see the warning above).
+    Click <strong>Connect</strong> — the browser will show the system port picker. Choose your port (for example <code>USB Serial (ttyUSB0)</code> or <code>COM3</code>) and click <strong>Connect</strong>. After connecting, chip information will appear — check it against the file you picked: ESP32 for <code>merged-binary.bin</code>, ESP32-S3 for <code>merged-binary-esp32s3.bin</code>. If the chip does not match the file, stop and download the image for your chip (see the warning above).
     <div class="note">
       <strong>If the port list is empty:</strong> the computer does not see the board. Check the cable (a data cable is required) and the drivers — see “Troubleshooting” below.
     </div>
@@ -68,7 +68,7 @@
   </li>
   <li>
     <strong>Set the file and address.</strong><br>
-    In the <strong>Flash Address</strong> field, enter <code>0x0</code> — the standard address for a merged image (the file already contains the bootloader, partition table, and application). Click <strong>Add File</strong> and choose the downloaded <code>merged-binary.bin</code>.
+    In the <strong>Flash Address</strong> field, enter <code>0x0</code> — the standard address for a merged image (the file already contains the bootloader, partition table, and application). Click <strong>Add File</strong> and choose the downloaded firmware file for your chip.
   </li>
   <li>
     <strong>Start flashing.</strong><br>
@@ -121,7 +121,7 @@
   </li>
   <li>
     <strong>Flashing error (file).</strong><br>
-    Check that <code>merged-binary.bin</code> is not corrupted and matches your device model, and that the <strong>Flash Address</strong> field shows <code>0x0</code>.
+    Check that the firmware file is not corrupted and matches your chip (ESP32 or ESP32-S3), and that the <strong>Flash Address</strong> field shows <code>0x0</code>.
   </li>
 </ul>
 

@@ -22,18 +22,18 @@
 <p><a href="flash.en.html">English version</a></p>
 
 <h1>Инструкция по прошивке УПТС-РК1</h1>  
-<p>Это руководство описывает обновление прошивки устройства передачи текстовых сообщений по радиоканалу (УПТС-РК1) через веб-инструмент <strong>ESP Launchpad</strong> в режиме <strong>DIY</strong> с объединённым файлом прошивки <code>merged-binary.bin</code>.</p>  
+<p>Это руководство описывает обновление прошивки устройства передачи текстовых сообщений по радиоканалу (УПТС-РК1) через веб-инструмент <strong>ESP Launchpad</strong> в режиме <strong>DIY</strong> с объединённым файлом прошивки под ваш чип.</p>  
   
 <div class="note">  
   <strong>Важно:</strong> ESP Launchpad требует браузер с поддержкой Web Serial API — <strong>Google Chrome</strong> или <strong>Microsoft Edge</strong> на компьютере (Windows или Linux). Firefox и Safari не поддерживаются.  
 </div>  
   
 <div class="danger">
-  <strong>Внимание, владельцы ESP32-S3:</strong> готовый файл
-  <code>merged-binary.bin</code> собран только для <strong>ESP32 (WROOM)</strong>.
-  На ESP32-S3 его прошивать нельзя — устройство не запустится. Готового образа
-  для ESP32-S3 нет: прошивку для него нужно собрать из исходников
-  (см. <a href="https://github.com/Dmitrii2773/radiochat/tree/main/esp">esp/README</a>).
+  <strong>Выберите файл под свой чип:</strong> для <strong>ESP32 (WROOM)</strong> —
+  <code>merged-binary.bin</code>, для <strong>ESP32-S3</strong> —
+  <code>merged-binary-esp32s3.bin</code>. Образы не взаимозаменяемы:
+  прошивка чужим образом не запустится. Образ для ESP32-S3 собран под модуль
+  ESP32-S3-N16R8 (16 МБ флеш, 8 МБ PSRAM), как на схеме.
 </div>
 
 <h2>Что понадобится</h2>  
@@ -42,7 +42,7 @@
   <li><strong>USB-кабель с передачей данных.</strong> Кабели «только для зарядки» не подойдут — компьютер не увидит плату. Обычно подходят кабели от смартфонов или внешних дисков.</li>  
   <li>Компьютер с Chrome или Edge.</li>  
   <li>Для Windows — при необходимости драйверы USB-последовательного порта (CP210x, CH340 и т.п.). Обычно ставятся автоматически.</li>  
-  <li>Файл прошивки <code>merged-binary.bin</code>: <a href="firmware/esp32/merged-binary.bin" download>скачать для ESP32</a>.</li>  
+  <li>Файл прошивки под ваш чип: <a href="firmware/esp32/merged-binary.bin" download>скачать для ESP32 (WROOM)</a> или <a href="firmware/esp32s3/merged-binary-esp32s3.bin" download>скачать для ESP32-S3</a>.</li>  
 </ul>  
   
 <h2>Пошаговая инструкция</h2>  
@@ -57,7 +57,7 @@
   </li>  
   <li>  
     <strong>Подключитесь к устройству.</strong><br>  
-    Нажмите <strong>Connect</strong> — браузер покажет системное окно выбора порта. Выберите ваш порт (например, <code>USB Serial (ttyUSB0)</code> или <code>COM3</code>) и нажмите <strong>«Подключение»</strong>. После подключения появится информация о чипе — должен определиться ESP32. Если определился ESP32-S3, остановитесь: этот образ не для вашей платы (см. предупреждение выше).  
+    Нажмите <strong>Connect</strong> — браузер покажет системное окно выбора порта. Выберите ваш порт (например, <code>USB Serial (ttyUSB0)</code> или <code>COM3</code>) и нажмите <strong>«Подключение»</strong>. После подключения появится информация о чипе — сверьте его с выбранным файлом: ESP32 для <code>merged-binary.bin</code>, ESP32-S3 для <code>merged-binary-esp32s3.bin</code>. Если чип не совпадает с файлом, остановитесь и скачайте образ под свой чип (см. предупреждение выше).  
     <div class="note">  
       <strong>Если список портов пуст:</strong> компьютер не видит плату. Проверьте кабель (нужен с передачей данных) и драйверы — см. «Возможные проблемы» ниже.  
     </div>  
@@ -68,7 +68,7 @@
   </li>  
   <li>  
     <strong>Укажите файл и адрес.</strong><br>  
-    В поле <strong>Flash Address</strong> введите <code>0x0</code> — для объединённого образа это стандартный адрес (файл уже содержит загрузчик, таблицу разделов и приложение). Нажмите <strong>Add File</strong> и выберите скачанный <code>merged-binary.bin</code>.  
+    В поле <strong>Flash Address</strong> введите <code>0x0</code> — для объединённого образа это стандартный адрес (файл уже содержит загрузчик, таблицу разделов и приложение). Нажмите <strong>Add File</strong> и выберите скачанный файл прошивки под ваш чип.  
   </li>  
   <li>  
     <strong>Запустите прошивку.</strong><br>  
@@ -121,7 +121,7 @@
   </li>  
   <li>  
     <strong>Ошибка при прошивке (файл).</strong><br>  
-    Проверьте, что <code>merged-binary.bin</code> не повреждён и предназначен для вашей модели устройства, и что в поле <strong>Flash Address</strong> указано <code>0x0</code>.  
+    Проверьте, что файл прошивки не повреждён и предназначен для вашего чипа (ESP32 или ESP32-S3), и что в поле <strong>Flash Address</strong> указано <code>0x0</code>.  
   </li>  
 </ul>  
   
