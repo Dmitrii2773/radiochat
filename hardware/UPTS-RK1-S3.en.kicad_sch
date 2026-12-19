@@ -5020,7 +5020,7 @@
 				)
 				(uuid "f3dd2933-d5de-4e18-a0a7-3ae975ab5e22")
 			)
-			(table_cell "Resistor 12 kΩ"
+			(table_cell "Resistor 10 kΩ"
 				(exclude_from_sim no)
 				(at 105.6 191.5 0)
 				(size 51.8 2.8)
@@ -5084,7 +5084,7 @@
 				)
 				(uuid "71dbe0cb-1250-4dac-8caa-049534a88b49")
 			)
-			(table_cell "Resistor 2 kΩ"
+			(table_cell "Resistor 510 Ω"
 				(exclude_from_sim no)
 				(at 105.6 194.3 0)
 				(size 51.8 2.8)
@@ -5344,7 +5344,7 @@
 				)
 				(uuid "28efb178-250d-4dc7-95b0-bf1dcb897acd")
 			)
-			(table_cell "Resistor 510 Ω"
+			(table_cell "Resistor 2 kΩ"
 				(exclude_from_sim no)
 				(at 105.6 205.5 0)
 				(size 51.8 2.8)
@@ -5408,7 +5408,7 @@
 				)
 				(uuid "b87d627b-6a2f-40c2-b59b-a89895939c38")
 			)
-			(table_cell "Resistor 10 kΩ"
+			(table_cell "Resistor 12 kΩ"
 				(exclude_from_sim no)
 				(at 105.6 208.3 0)
 				(size 51.8 2.8)
@@ -5874,7 +5874,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "510"
+		(property "Value" "2k"
 			(at 199.23 92.0699 0)
 			(hide yes)
 			(show_name no)
@@ -7447,7 +7447,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "12k"
 			(at 207.4 81.74 90)
 			(hide yes)
 			(show_name no)
@@ -7761,7 +7761,7 @@
 				)
 			)
 		)
-		(property "Value" "12k"
+		(property "Value" "10k"
 			(at 122.5 19.54 90)
 			(hide yes)
 			(show_name no)
@@ -8314,7 +8314,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2k"
+		(property "Value" "510"
 			(at 129.67 29.8699 0)
 			(hide yes)
 			(show_name no)

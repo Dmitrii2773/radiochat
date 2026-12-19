@@ -52,8 +52,8 @@ in FM.
 The device schematic is **UPTS-RK1 v1.0** (ESP32-WROOM-UE, HC-SR08,
 PCM1808, PC817, Kenwood cable). The schematic is in the `hardware/`
 folder (KiCad source `UPTS-RK1.kicad_sch` and PDF `UPTS-RK1.pdf`); the
-resistor and capacitor values of the A1/A5 attenuators are not stated in
-the schematic — check the physical A1/A5 boards.
+resistor and capacitor values of the A1/A5 attenuators are stated in
+the schematic and the parts list.
 
 ## Repository layout
 
