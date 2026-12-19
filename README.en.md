@@ -4,7 +4,7 @@
 
 [Русская версия](README.md)
 
-Simple text over a single radio channel — no mesh, no APRS, no cellular
+Text and emoji over a radio channel — no mesh, no APRS, no cellular
 network. Your phone connects over Wi-Fi to the **UPTS-RK1** — a device for
 transmitting text messages over a radio channel, built on the ESP32. The
 device sends your message on air through an ordinary handheld radio
