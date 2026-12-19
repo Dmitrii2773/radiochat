@@ -25,7 +25,7 @@
 <p>Это руководство описывает обновление прошивки устройства передачи текстовых сообщений по радиоканалу (УПТС-РК1) через веб-инструмент <strong>ESP Launchpad</strong> в режиме <strong>DIY</strong> с объединённым файлом прошивки под ваш чип.</p>  
   
 <div class="note">  
-  <strong>Важно:</strong> ESP Launchpad требует браузер с поддержкой Web Serial API — <strong>Google Chrome</strong> или <strong>Microsoft Edge</strong> на компьютере (Windows или Linux). Firefox и Safari не поддерживаются.  
+  <strong>Важно:</strong> ESP Launchpad требует браузер с поддержкой Web Serial API — <strong>Google Chrome</strong>, <strong>Microsoft Edge</strong> или <strong>Brave</strong> на компьютере (Windows или Linux). Firefox и Safari не поддерживаются.  
 </div>  
   
 <div class="danger">
@@ -40,7 +40,7 @@
 <ul>  
   <li>Устройство УПТС-РК1.</li>  
   <li><strong>USB-кабель с передачей данных.</strong> Кабели «только для зарядки» не подойдут — компьютер не увидит плату. Обычно подходят кабели от смартфонов или внешних дисков.</li>  
-  <li>Компьютер с Chrome или Edge.</li>  
+  <li>Компьютер с Chrome, Edge или Brave.</li>  
   <li>Для Windows — при необходимости драйверы USB-последовательного порта (CP210x, CH340 и т.п.). Обычно ставятся автоматически.</li>  
   <li>Файл прошивки под ваш чип: <a href="firmware/esp32/merged-binary.bin" download>скачать для ESP32 (WROOM)</a> или <a href="firmware/esp32s3/merged-binary-esp32s3.bin" download>скачать для ESP32-S3</a>.</li>  
 </ul>  
@@ -49,15 +49,15 @@
 <ol>  
   <li>  
     <strong>Подключите устройство.</strong><br>  
-    Подключите УПТС-РК1 к компьютеру USB-кабелем, убедитесь, что устройство включено. Если хотите заранее проверить, видит ли компьютер плату — см. раздел «Возможные проблемы» ниже.  
+    Подключите УПТС-РК1 к компьютеру USB-кабелем, убедитесь, что устройство включено. <strong>Закройте монитор порта и другие программы, работающие с портом платы</strong> (ESP-IDF, Arduino IDE и т.п.) — пока порт занят, чип в Launchpad не определится. Если хотите заранее проверить, видит ли компьютер плату — см. раздел «Возможные проблемы» ниже.  
   </li>  
   <li>  
     <strong>Откройте ESP Launchpad.</strong><br>  
-    В Chrome или Edge перейдите на <a href="https://espressif.github.io/esp-launchpad/" target="_blank" rel="noopener">espressif.github.io/esp-launchpad</a> и найдите кнопку <strong>Connect</strong>.  
+    В Chrome, Edge или Brave перейдите на <a href="https://espressif.github.io/esp-launchpad/" target="_blank" rel="noopener">espressif.github.io/esp-launchpad</a> и найдите кнопку <strong>Connect</strong>.  
   </li>  
   <li>  
     <strong>Подключитесь к устройству.</strong><br>  
-    Нажмите <strong>Connect</strong> — браузер покажет системное окно выбора порта. Выберите ваш порт (например, <code>USB Serial (ttyUSB0)</code> или <code>COM3</code>) и нажмите <strong>«Подключение»</strong>. После подключения под надписью <strong>Connected to device</strong> появится название чипа. Запомните его: файл на шаге 5 выбирается под этот чип — для ESP32 <code>merged-binary.bin</code>, для ESP32-S3 <code>merged-binary-esp32s3.bin</code>.  
+    Нажмите <strong>Connect</strong> — браузер покажет системное окно выбора порта. Щёлкните строку вашего порта (например, <code>USB Serial (ttyUSB0)</code> или <code>COM3</code>) — кнопка <strong>«Подключение»</strong> станет активной, нажмите её. После подключения Launchpad сам откроет вкладку <strong>Console</strong> с логом определения чипа. После подключения под надписью <strong>Connected to device</strong> появится название чипа. Запомните его: файл на шаге 5 выбирается под этот чип — для ESP32 <code>merged-binary.bin</code>, для ESP32-S3 <code>merged-binary-esp32s3.bin</code>.  
     <div class="note">
       <strong>Если вместо названия чипа написано <code>default</code></strong> (или <em>Unable to detect device</em>) — чип не определился, и кнопка <strong>Program</strong> в режиме DIY останется неактивной. Закройте программы, которые могут держать порт (монитор порта, ESP-IDF), переведите плату в режим загрузчика (см. «Возможные проблемы» ниже), отключитесь и подключитесь заново. Дальше идите только когда вместо <code>default</code> появится название чипа.
     </div>
@@ -67,7 +67,7 @@
   </li>  
   <li>  
     <strong>Переключитесь в режим DIY.</strong><br>  
-    В ESP Launchpad два режима: <strong>Quick Start</strong> (готовые демо) и <strong>DIY</strong> (своя прошивка). Выберите <strong>DIY</strong> — появится форма с полем <strong>Flash Address</strong> и выбором файла.  
+    Вверху ESP Launchpad вкладки <strong>Home</strong>, <strong>Quick Start</strong> (готовые демо), <strong>DIY</strong> (своя прошивка) и <strong>Console</strong>. После подключения открыта Console — переключитесь на вкладку <strong>DIY</strong>, появится форма с полем <strong>Flash Address</strong> и выбором файла.  
   </li>  
   <li>  
     <strong>Укажите файл и адрес.</strong><br>  
@@ -79,7 +79,7 @@
   </li>  
   <li>  
     <strong>Перезагрузите устройство.</strong><br>  
-    После завершения (сообщение <code>Leaving...</code>) нажмите <strong>Reset Device</strong>, чтобы запустить новую прошивку. Если кнопка недоступна — отключите и снова подключите USB-кабель.  
+    После завершения (сообщение <code>Leaving...</code> в консоли) нажмите <strong>Reset Device</strong> в правом верхнем углу вкладки Console, чтобы запустить новую прошивку. Если кнопка недоступна — отключите и снова подключите USB-кабель.  
   </li>  
 </ol>  
   
@@ -124,7 +124,7 @@
   </li>  
   <li>
     <strong>Кнопка Program неактивна, под Connected to device написано default.</strong><br>
-    Порт выбран, но чип не ответил на запрос загрузчика. Закройте программы, держащие порт (монитор порта, ESP-IDF, другая вкладка Launchpad), переведите плату в режим загрузчика: <strong>зажмите BOOT</strong>, нажмите и отпустите <strong>RESET</strong> (EN), отпустите BOOT; если кнопки RESET нет — отключите USB, зажмите BOOT, подключите USB, отпустите BOOT. Затем отключитесь в Launchpad и нажмите <strong>Connect</strong> заново. Если не помогло — попробуйте Chrome или Edge вместо других браузеров на Chromium. Текст ошибки виден на вкладке <strong>Console</strong>.
+    Порт выбран, но чип не ответил на запрос загрузчика. Закройте программы, держащие порт (монитор порта, ESP-IDF, другая вкладка Launchpad), переведите плату в режим загрузчика: <strong>зажмите BOOT</strong>, нажмите и отпустите <strong>RESET</strong> (EN), отпустите BOOT; если кнопки RESET нет — отключите USB, зажмите BOOT, подключите USB, отпустите BOOT. Затем отключитесь в Launchpad и нажмите <strong>Connect</strong> заново. Если не помогло — попробуйте другой браузер с Web Serial (Chrome, Edge, Brave). Текст ошибки виден на вкладке <strong>Console</strong>.
   </li>
   <li>
     <strong>Ошибка при прошивке (файл).</strong><br>  
