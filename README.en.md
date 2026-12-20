@@ -161,37 +161,27 @@ flutter build apk --release   # production APK, signing — see android/SIGNING.
 Current version is **1.1.0+6** (`flutter/pubspec.yaml`). Before launching,
 the phone must be connected to the board's Wi-Fi.
 
-## ⚠️ Important before your first transmission: two open items
+## Connecting to the radio
 
-### 1. DDS pins: schematic and firmware agree — check your board
+Module pinout: DDS — FQ_UD→GPIO18, W_CLK→GPIO19, DATA→GPIO21,
+RESET→GPIO16; PTT→GPIO15; I2S DATA→GPIO22, BCK→GPIO26, WS→GPIO25.
+The schematic and the firmware agree on these pins.
 
-The UPTS-RK1 schematic (KiCad, corrected 2026-11-30) and the firmware
-defaults agree: FQ_UD→GPIO18, W_CLK→GPIO19, DATA→GPIO21. Everything else
-agrees too: RESET→GPIO16, PTT→GPIO15, I2S DATA→GPIO22, BCK→GPIO26,
-WS→GPIO25.
-
-Warning: the old schematic PDF dated 13 September 2026 wired the DDS
-differently (DATA→GPIO18, FQ_UD→GPIO19, W_CLK→GPIO21) — it is outdated,
-do not use it. If your board is already soldered following the old PDF,
-the three DDS wires on it must be moved to match the firmware (DATA→21,
-FQ_UD→18, W_CLK→19) — correcting the schematic does not change the board
-itself.
-
-### 2. Audio lines must be soldered, otherwise transmission is blocked
-
-The digital lines from the modules to the ESP32 are already in place;
-three audio lines through the Kenwood cable are missing:
+Audio lines through the Kenwood cable:
 
 - **TX:** DDS output → A1 attenuator → radio microphone input;
 - **RX:** radio speaker → A5 attenuator → ADC input;
 - **PTT:** GPIO15 → PC817 optocoupler → radio transmit button.
 
-If the ADC input is not connected to the radio, it floats and picks up
-noise — the board considers the channel busy (BCL, Busy Channel Lockout,
-waits for silence up to 30 s) and does not transmit:
-`Канал занят, сообщение не отправлено` ("Channel busy, message not sent").
 Check the Kenwood plug contacts with a multimeter against your radio's
 pinout before soldering.
+
+⚠️ If the ADC input is not connected to the radio, it floats and picks
+up noise — the device considers the channel busy (BCL, Busy Channel
+Lockout, waits for silence up to 30 s) and does not transmit:
+`Канал занят, сообщение не отправлено` ("Channel busy, message not
+sent"). So without the RX line connected, transmission is blocked even
+if TX and PTT are wired up.
 
 ## Radio channel parameters
 
