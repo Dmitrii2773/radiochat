@@ -44,7 +44,7 @@ Studio; если команда не найдена — `flutter doctor -v` по
 ## 2. Создать `android/key.properties`
 
 ```bash
-cd flutter/android          # или flutter_info/android
+cd flutter/android
 cp key.properties.example key.properties
 ```
 
@@ -61,9 +61,6 @@ keyPassword=<пароль ключа>
 Файл уже в `.gitignore` (`android/.gitignore`: `key.properties`, `*.jks`),
 проверьте, что `git status` его **не** показывает.
 
-Если собираете и `flutter/`, и `flutter_info/` — положите одинаковый
-`key.properties` в обе папки `android/` (ключ общий, приложение одно).
-
 ## 3. Собрать и проверить
 
 ```bash
@@ -77,7 +74,7 @@ flutter build apk --release
 Проверить подпись готового APK:
 
 ```bash
-apksigner verify --print-certs build/app/outputs/flutter-apk/radiochat.apk
+apksigner verify --print-certs build/app/outputs/flutter-apk/app-release.apk
 ```
 
 (`apksigner` — в `$ANDROID_HOME/build-tools/<версия>/`). В выводе должен быть
@@ -86,14 +83,14 @@ apksigner verify --print-certs build/app/outputs/flutter-apk/radiochat.apk
 Альтернатива без apksigner:
 
 ```bash
-keytool -printcert -jarfile build/app/outputs/flutter-apk/radiochat.apk
+keytool -printcert -jarfile build/app/outputs/flutter-apk/app-release.apk
 ```
 
 ## 4. Первая установка на телефоны
 
 APK с новым ключом **не встанет** поверх уже установленного с debug-подписью —
 один раз придётся удалить старое приложение (настройки имени/звука сбросятся),
-затем установить новый `radiochat.apk`. Все последующие обновления будут
+затем установить новый `app-release.apk`. Все последующие обновления будут
 ставиться поверх без удаления — пока используется этот же ключ.
 
 ## 5. Хранение ключа
