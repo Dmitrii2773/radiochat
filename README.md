@@ -30,11 +30,11 @@ AFSK 1200/2200 Гц на 200 бод влезает в полосу SSB (~2,5 к�
 
 | Классика | Рация | Эфир | Минимал |
 | --- | --- | --- | --- |
-| <img src="screenshot/classic.jpg" width="200" alt="Дизайн Классика"> | <img src="screenshot/racia.jpg" width="200" alt="Дизайн Рация"> | <img src="screenshot/efir.jpg" width="200" alt="Дизайн Эфир"> | <img src="screenshot/minimal.jpg" width="200" alt="Дизайн Минимал"> |
+| ![Дизайн Классика](screenshot/classic.jpg) | ![Дизайн Рация](screenshot/racia.jpg) | ![Дизайн Эфир](screenshot/efir.jpg) | ![Дизайн Минимал](screenshot/minimal.jpg) |
 
 Контроль занятости канала (BCL): пока канал занят, сообщение не отправляется.
 
-<img src="screenshot/bcl.jpg" width="200" alt="Канал занят, сообщение не отправлено">
+![Канал занят, сообщение не отправлено](screenshot/bcl.jpg)
 
 ## Что нужно для сборки
 

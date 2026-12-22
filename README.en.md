@@ -31,11 +31,11 @@ The four app designs in use: Classic, Radio, Air and Minimal.
 
 | Classic | Radio | Air | Minimal |
 | --- | --- | --- | --- |
-| <img src="screenshot/classic-en.jpg" width="200" alt="Classic design"> | <img src="screenshot/racia-en.jpg" width="200" alt="Radio design"> | <img src="screenshot/efir-en.jpg" width="200" alt="Air design"> | <img src="screenshot/minimal-en.jpg" width="200" alt="Minimal design"> |
+| ![Classic design](screenshot/classic-en.jpg) | ![Radio design](screenshot/racia-en.jpg) | ![Air design](screenshot/efir-en.jpg) | ![Minimal design](screenshot/minimal-en.jpg) |
 
 Busy channel lockout (BCL): while the channel is busy, the message is not sent.
 
-<img src="screenshot/bcl-en.jpg" width="200" alt="Channel busy, message not sent">
+![Channel busy, message not sent](screenshot/bcl-en.jpg)
 
 ## What you need to build one
 
