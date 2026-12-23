@@ -96,10 +96,10 @@ and sell; derivative code and hardware must stay open on the same terms.
 ## How it works
 
 ```
-Phone (app) ──Wi-Fi──► ESP32 (access point AFSK-TRX-xxxx)
-   ▲                        │ AD9851 → radio microphone
-   │                        ▼
-   └─────── air ◄── radio RX ◄── radio TX ◄── PCM1808 ◄── radio speaker
+Phone (app) ◄──Wi-Fi──► ESP32 (access point AFSK-TRX-xxxx)
+                           │ AD9851 → radio microphone → radio TX ──► air
+                           ▲
+                     PCM1808 ◄── radio speaker ◄── radio RX ◄── air
 ```
 
 - **ALWAYS set the radio volume to maximum** — the receive-path
