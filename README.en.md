@@ -25,6 +25,16 @@ Meshtastic on LoRa: there, range grows with the number of mesh nodes;
 here, it grows with HF propagation. HF operation has not been tested yet
 (see the section below) — it is a direction, not a ready mode.
 
+## Quick start: a chat in a minute
+
+**4 mobile devices + 1 board = a local chat. No radio needed for this.**
+
+1. Power on the UPTS-RK1.
+2. Connect up to four mobile devices to its Wi-Fi network `AFSK-TRX-xxxx`.
+3. Open the RadioChat app — and message each other.
+
+Messages go through the same transmit queue and busy-channel lockout (BCL) as on-air ones: with BCL on and the channel busy, a delay of up to 30 seconds is possible. Connect a radio, and the same messages will go on air.
+
 ## Screenshots
 
 The four app designs in use: Classic, Radio, Air and Minimal.
