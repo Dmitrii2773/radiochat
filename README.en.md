@@ -33,7 +33,7 @@ here, it grows with HF propagation. HF operation has not been tested yet
 2. Connect up to four mobile devices to its Wi-Fi network `AFSK-TRX-xxxx`.
 3. Open the RadioChat app — and message each other.
 
-Messages go through the same transmit queue and busy-channel lockout (BCL) as on-air ones: with BCL on and the channel busy, a delay of up to 30 seconds is possible. Connect a radio, and the same messages will go on air.
+Messages go through the same transmit queue and busy-channel lockout (BCL) as on-air ones: with BCL on and the channel busy, a delay of up to 30 seconds is possible. Connect a radio, and the same messages will go on air. With no radio connected, the ADC input may pick up noise and the channel may read as busy: in that case send `/*bcl*/` in the chat — BCL turns off and messages go through at once.
 
 ## Screenshots
 
