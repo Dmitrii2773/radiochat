@@ -235,5 +235,5 @@ In the output, `CN` must be yours, not `Android Debug`.
 - Each board is a separate access point, so one client sees only "its"
   board; an end-to-end TX → air → RX test requires two devices.
 
-Code — PolyForm Noncommercial 1.0.0 (see [../LICENSE](../LICENSE)).
-Commercial use is prohibited without the author's separate permission.
+Code — GPL-3.0 (see [../LICENSE](../LICENSE)). Hardware schematic and
+documentation — CERN-OHL-S-2.0 (see [../hardware/LICENSE](../hardware/LICENSE)).

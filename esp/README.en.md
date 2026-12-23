@@ -476,5 +476,5 @@ idf.py -p /dev/ttyUSB0 monitor
 | `sdkconfig.defaults` | Pins for ESP32-WROOM |
 | `sdkconfig.defaults.esp32s3` | Pins for ESP32-S3 |
 
-Code — PolyForm Noncommercial 1.0.0 (see [../LICENSE](../LICENSE)).
-Commercial use is prohibited without the author's separate permission.
+Code — GPL-3.0 (see [../LICENSE](../LICENSE)). Hardware schematic and
+documentation — CERN-OHL-S-2.0 (see [../hardware/LICENSE](../hardware/LICENSE)).

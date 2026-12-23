@@ -79,9 +79,9 @@ the schematic and the parts list.
 | `radiochat-privacy/` | Privacy policy for app stores |
 | `hardware/` | UPTS-RK1 v1.0 schematic: KiCad source and PDF for viewing |
 
-Code — PolyForm Noncommercial 1.0.0 (see LICENSE). Schematic and
-documentation — CC BY-NC-SA 4.0 (see hardware/LICENSE). Commercial use is
-prohibited without the author's separate permission.
+Code — GPL-3.0 (see LICENSE). Hardware schematic and documentation —
+CERN-OHL-S-2.0 (see hardware/LICENSE). You may use, modify, distribute
+and sell; derivative code and hardware must stay open on the same terms.
 
 ## How it works
 
