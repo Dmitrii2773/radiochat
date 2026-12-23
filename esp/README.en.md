@@ -17,6 +17,13 @@ an equivalent) with a quadrature demodulator, matched filter and DPLL.
 Supported boards: **ESP32-WROOM** (target `esp32`) and **ESP32-S3**
 (target `esp32s3`).
 
+The main variant is the WROOM: its 4 MB of flash is plenty, the
+firmware takes about 900 KB. The ESP32-S3 is an equal replacement: it
+works the same, but it is overkill for this job (the author's board has
+16 MB of flash and 8 MB of PSRAM, and the firmware does not use PSRAM).
+Use an S3 if you already have such a board; all the local-chat and BCL
+screenshots and videos were made while running on an S3.
+
 ---
 
 ## What the firmware does
