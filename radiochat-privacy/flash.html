@@ -29,8 +29,11 @@
 </div>  
   
 <div class="danger">
-  <strong>Файл прошивки:</strong> для <strong>ESP32 (WROOM)</strong> —
-  <code>merged-binary.bin</code>.
+  <strong>Выберите файл под свой чип:</strong> для <strong>ESP32 (WROOM)</strong> —
+  <code>merged-binary.bin</code>, для <strong>ESP32-S3</strong> —
+  <code>merged-binary-esp32s3.bin</code>. Образы не взаимозаменяемы:
+  прошивка чужим образом не запустится. Образ для ESP32-S3 собран под модуль
+  ESP32-S3-N16R8 (16 МБ флеш, 8 МБ PSRAM), как на схеме.
 </div>
 
 <h2>Что понадобится</h2>  
@@ -39,7 +42,7 @@
   <li><strong>USB-кабель с передачей данных.</strong> Кабели «только для зарядки» не подойдут — компьютер не увидит плату. Обычно подходят кабели от смартфонов или внешних дисков.</li>  
   <li>Компьютер с Chrome или Edge.</li>  
   <li>Для Windows — при необходимости драйверы USB-последовательного порта (CP210x, CH340 и т.п.). Обычно ставятся автоматически.</li>  
-  <li>Файл прошивки: <a href="firmware/esp32/merged-binary.bin" download>скачать для ESP32 (WROOM)</a>.</li>  
+  <li>Файл прошивки под ваш чип: <a href="firmware/esp32/merged-binary.bin" download>скачать для ESP32 (WROOM)</a> или <a href="firmware/esp32s3/merged-binary-esp32s3.bin" download>скачать для ESP32-S3</a>.</li>  
 </ul>  
   
 <h2>Пошаговая инструкция</h2>  
@@ -54,7 +57,7 @@
   </li>  
   <li>  
     <strong>Подключитесь к устройству.</strong><br>  
-    Нажмите <strong>Connect</strong> — браузер покажет системное окно выбора порта. Щёлкните строку вашего порта (например, <code>USB Serial (ttyUSB0)</code> или <code>COM3</code>) — кнопка <strong>«Подключение»</strong> станет активной, нажмите её. После подключения Launchpad сам откроет вкладку <strong>Console</strong> с логом определения чипа. После подключения под надписью <strong>Connected to device</strong> появится название чипа. Файл на шаге 5 — <code>merged-binary.bin</code> для ESP32 (WROOM).  
+    Нажмите <strong>Connect</strong> — браузер покажет системное окно выбора порта. Щёлкните строку вашего порта (например, <code>USB Serial (ttyUSB0)</code> или <code>COM3</code>) — кнопка <strong>«Подключение»</strong> станет активной, нажмите её. После подключения Launchpad сам откроет вкладку <strong>Console</strong> с логом определения чипа. После подключения под надписью <strong>Connected to device</strong> появится название чипа. Запомните его: файл на шаге 5 выбирается под этот чип — для ESP32 <code>merged-binary.bin</code>, для ESP32-S3 <code>merged-binary-esp32s3.bin</code>.  
     <div class="note">
       <strong>Если вместо названия чипа написано <code>default</code></strong> (или <em>Unable to detect device</em>) — чип не определился, и кнопка <strong>Program</strong> в режиме DIY останется неактивной. Закройте программы, которые могут держать порт (монитор порта, ESP-IDF), переведите плату в режим загрузчика (см. «Возможные проблемы» ниже), отключитесь и подключитесь заново. Дальше идите только когда вместо <code>default</code> появится название чипа.
     </div>
@@ -80,9 +83,8 @@
   </li>  
 </ol>  
   
-<div class="danger">
-  <strong>Файл прошивки:</strong> для <strong>ESP32 (WROOM)</strong> —
-  <code>merged-binary.bin</code>.
+<div class="danger">  
+  <strong>Не нажимайте «Erase Flash»!</strong> Стирание флеш-памяти полностью очищает устройство — оно перестанет запускаться до повторной прошивки. Нужна только кнопка <strong>Program</strong>.  
 </div>  
   
 <div class="note">  
@@ -126,7 +128,7 @@
   </li>
   <li>
     <strong>Ошибка при прошивке (файл).</strong><br>  
-    Проверьте, что файл прошивки не повреждён и предназначен для ESP32 (WROOM), и что в поле <strong>Flash Address</strong> указано <code>0x0</code>.  
+    Проверьте, что файл прошивки не повреждён и предназначен для вашего чипа (ESP32 или ESP32-S3), и что в поле <strong>Flash Address</strong> указано <code>0x0</code>.  
   </li>  
 </ul>  
   

@@ -49,7 +49,10 @@ Busy channel lockout (BCL): while the channel is busy, the message is not sent.
 
 ## What you need to build one
 
-- An **ESP32-WROOM** board
+- An **ESP32-WROOM** board — the main, tested variant. An **ESP32-S3**
+  also fits and works the same, but it is overkill for this job: use
+  one if you already have such a board. The S3 schematic and firmware
+  are in `hardware/` and on the flashing page
 - A DDS module **AD9851 (HC-SR08) with a 125 MHz active oscillator** —
   transmitter. The standard variant of this module with a 30 MHz
   oscillator will not work: the tones will land at 288/528 Hz instead

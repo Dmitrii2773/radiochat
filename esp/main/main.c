@@ -39,7 +39,13 @@ static const char *TAG = "MAIN";
 /* I2S slot layout used below: 24 data bits in a 32-bit slot, both slots
  * enabled. The sample extraction (>> RX_SAMPLE_SHIFT, step of
  * RX_SLOTS_PER_FRAME) is derived from these constants, so the slot config and
- * the unpacking cannot drift apart. */
+ * the unpacking cannot drift apart.
+ *
+ * The receiver is configured for 32-bit data, not 24: on ESP32-S3 the
+ * 24-bit DMA packing scrambles the samples (peak at full scale in silence,
+ * nothing decodes), while WROOM tolerates it. The PCM1808 puts its 24 bits
+ * left-aligned in the 32-bit slot either way, so >> RX_SAMPLE_SHIFT still
+ * yields the sample. ws_width likewise follows the slot width (50% duty). */
 #define RX_DATA_BITS 24
 #define RX_SLOT_BITS 32
 #define RX_SAMPLE_SHIFT (RX_SLOT_BITS - RX_DATA_BITS)
@@ -404,11 +410,11 @@ static void rx_task(void *pvParameters) {
     i2s_std_config_t std_cfg = {
         .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(SAMPLE_RATE),
         .slot_cfg = {
-            .data_bit_width = (i2s_data_bit_width_t)RX_DATA_BITS,
+            .data_bit_width = (i2s_data_bit_width_t)RX_SLOT_BITS,
             .slot_bit_width = (i2s_slot_bit_width_t)RX_SLOT_BITS,
             .slot_mode = I2S_SLOT_MODE_STEREO,
             .slot_mask = I2S_STD_SLOT_BOTH,
-            .ws_width = RX_DATA_BITS,
+            .ws_width = RX_SLOT_BITS,
             .ws_pol = false,
             .bit_shift = true,
         },

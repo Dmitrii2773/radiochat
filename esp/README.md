@@ -10,8 +10,13 @@
 AD9851 с генератором 30 МГц даст тоны 288/528 Гц и работать не будет.
 Приём: I2S ADC (PCM1808 или аналог) с квадратурным демодулятором, matched filter и DPLL.
 
-Поддерживаемая плата: **ESP32-WROOM** (target `esp32`). Его 4 МБ флеша
-хватает с запасом, прошивка занимает около 900 КБ.
+Поддерживаемые платы: **ESP32-WROOM** (target `esp32`) и **ESP32-S3** (target `esp32s3`).
+
+Основной вариант — WROOM: его 4 МБ флеша хватает с запасом, прошивка
+занимает около 900 КБ. ESP32-S3 — равноценная замена: работает так же,
+но для этой задачи избыточен (у платы автора 16 МБ флеша и 8 МБ PSRAM,
+PSRAM прошивка не использует). Берите S3, если такая плата уже есть;
+все скриншоты и видео локального чата и BCL сделаны при работе на S3.
 
 ---
 
@@ -48,6 +53,18 @@ ESP32 (TX + AD9851) → рация TX → эфир → рация RX → ESP32 (
 | I2S WS       | 25 | word select / LRCK |
 | I2S DATA     | 22 | аудио-сэмплы от ADC |
 
+### Пины ESP32-S3 (`sdkconfig.defaults.esp32s3`)
+
+| Функция | GPIO | Примечание |
+|---|---|---|
+| AD9851 FQ_UD | 18 | frequency update |
+| AD9851 W_CLK | 4  | word clock (GPIO19 занят native USB) |
+| AD9851 DATA  | 21 | serial data |
+| AD9851 RESET | 16 | reset |
+| PTT (рация)  | 15 | opto-isolator / MOSFET |
+| I2S BCK      | 5  | bit clock |
+| I2S WS       | 6  | word select |
+| I2S DATA     | 7  | аудио-сэмплы |
 
 Пины можно изменить через `idf.py menuconfig` → **AFSK Pin Configuration**.
 
@@ -66,8 +83,13 @@ idf.py set-target esp32
 idf.py build
 idf.py -p /dev/ttyUSB0 flash monitor
 
+# Для ESP32-S3:
+# idf.py set-target esp32s3
+# idf.py build
+# idf.py -p /dev/ttyUSB0 flash monitor
 ```
 
+При смене target конфигурация пинов подтянется автоматически из `sdkconfig.defaults.esp32s3`.
 
 ### Два профиля логирования
 
@@ -88,6 +110,9 @@ idf.py -B build_release -DSDKCONFIG=sdkconfig.release \
     -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.release" build
 idf.py -B build_release -p /dev/ttyUSB0 flash monitor
 
+# release для ESP32-S3
+idf.py -B build_release_s3 -DIDF_TARGET=esp32s3 -DSDKCONFIG=sdkconfig.release.s3 \
+    -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32s3;sdkconfig.defaults.release" build
 ```
 
 Переключатель — `idf.py menuconfig` → **AFSK Logging** → *Verbose diagnostics*
@@ -109,14 +134,20 @@ idf.py -B build_release_esp32 -DIDF_TARGET=esp32 -DSDKCONFIG=sdkconfig.release \
     -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.release" build merge-bin
 cp build_release_esp32/merged-binary.bin merge_bin/esp32/merged-binary.bin
 
+# ESP32-S3, release-профиль
+idf.py -B build_release_s3 -DIDF_TARGET=esp32s3 -DSDKCONFIG=sdkconfig.release.s3 \
+    -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32s3;sdkconfig.defaults.release" build merge-bin
+cp build_release_s3/merged-binary.bin merge_bin/esp32s3/merged-binary.bin
 ```
 
-Локально собранный образ лежит в `merge_bin/esp32/`
-и в репозиторий не коммитится (`*.bin` в `.gitignore`). Готовый образ, который отдаётся через веб-прошивку, закоммичен в
-`../radiochat-privacy/firmware/esp32/merged-binary.bin`. Проверка, под какой чип собран образ (таргет записывается при сборке):
+Локально собранные образы лежат в `merge_bin/esp32/` и `merge_bin/esp32s3/`
+и в репозиторий не коммитятся (`*.bin` в `.gitignore`). Готовые образы, которые отдаются через веб-прошивку, закоммичены в
+`../radiochat-privacy/firmware/esp32/merged-binary.bin` (ESP32) и
+`../radiochat-privacy/firmware/esp32s3/merged-binary-esp32s3.bin` (ESP32-S3). Проверка, под какой чип собран образ (таргет записывается при сборке):
 
 ```bash
 python3 -c "import json;print(json.load(open('build_release_esp32/project_description.json'))['target'])"   # esp32
+python3 -c "import json;print(json.load(open('build_release_s3/project_description.json'))['target'])"      # esp32s3
 ```
 
 Для verbose-профиля — просто `idf.py build merge-bin`, файл будет в `build/merged-binary.bin`.
@@ -128,8 +159,8 @@ cd build && python -m esptool --chip esp32 merge_bin -o ../merge_esp32.bin @flas
 ```
 
 Образ записывается в Launchpad (вкладка DIY) по адресу **0x0** и подходит только
-для того чипа, под который собран: `merge_esp32.bin` — для ESP32-WROOM.
-Обе платы комплекта (TX и RX) прошивать одной
+для того чипа, под который собран: `merge_esp32.bin` — для ESP32-WROOM,
+`merge_esp32s3.bin` — для ESP32-S3. Обе платы комплекта (TX и RX) прошивать одной
 версией: прошивки с AFSK-заголовком и без него несовместимы по эфиру.
 Проверка адреса и содержимого образа:
 
@@ -162,7 +193,7 @@ python -m esptool image_info --version 2 merge_esp32.bin
 ```bash
 git fetch --tags
 git checkout pre-crc16
-idf.py set-target esp32
+idf.py set-target <esp32|esp32s3>   # при смене таргета
 idf.py build flash
 ```
 
@@ -394,3 +425,4 @@ idf.py -p /dev/ttyUSB0 monitor
 | `test_host/` | Хост-тест CRC-16 блока и его сериализации (gcc, без платы) |
 | `main/main.c` | FreeRTOS задачи TX, RX и UART-консоли |
 | `sdkconfig.defaults` | Пины для ESP32-WROOM |
+| `sdkconfig.defaults.esp32s3` | Пины для ESP32-S3 |

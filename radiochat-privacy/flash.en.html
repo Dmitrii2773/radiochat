@@ -29,8 +29,11 @@
 </div>
 
 <div class="danger">
-  <strong>Firmware file:</strong> <code>merged-binary.bin</code> for the
-  <strong>ESP32 (WROOM)</strong>.
+  <strong>Pick the file for your chip:</strong> <code>merged-binary.bin</code> for the
+  <strong>ESP32 (WROOM)</strong>, <code>merged-binary-esp32s3.bin</code> for the
+  <strong>ESP32-S3</strong>. The images are not interchangeable: flashing the wrong
+  one will not start. The ESP32-S3 image is built for the ESP32-S3-N16R8 module
+  (16 MB flash, 8 MB PSRAM), as in the schematic.
 </div>
 
 <h2>What you need</h2>
@@ -39,7 +42,7 @@
   <li><strong>A USB data cable.</strong> Charge-only cables will not work — the computer will not see the board. Cables from smartphones or external drives usually work.</li>
   <li>A computer with Chrome or Edge.</li>
   <li>For Windows, USB serial drivers (CP210x, CH340, etc.) if needed. They usually install automatically.</li>
-  <li>The firmware file: <a href="firmware/esp32/merged-binary.bin" download>download for ESP32 (WROOM)</a>.</li>
+  <li>The firmware file for your chip: <a href="firmware/esp32/merged-binary.bin" download>download for ESP32 (WROOM)</a> or <a href="firmware/esp32s3/merged-binary-esp32s3.bin" download>download for ESP32-S3</a>.</li>
 </ul>
 
 <h2>Step by step</h2>
@@ -54,7 +57,7 @@
   </li>
   <li>
     <strong>Connect to the device.</strong><br>
-    Click <strong>Connect</strong> — the browser will show the system port picker. Click the row with your port (for example <code>USB Serial (ttyUSB0)</code> or <code>COM3</code>) — the <strong>Connect</strong> button becomes enabled; click it. After connecting, Launchpad opens the <strong>Console</strong> tab by itself, showing the chip detection log. After connecting, the chip name will appear under <strong>Connected to device</strong>. The file in step 5 is <code>merged-binary.bin</code> for the ESP32 (WROOM).
+    Click <strong>Connect</strong> — the browser will show the system port picker. Click the row with your port (for example <code>USB Serial (ttyUSB0)</code> or <code>COM3</code>) — the <strong>Connect</strong> button becomes enabled; click it. After connecting, Launchpad opens the <strong>Console</strong> tab by itself, showing the chip detection log. After connecting, the chip name will appear under <strong>Connected to device</strong>. Note it down: the file in step 5 is picked for this chip — <code>merged-binary.bin</code> for ESP32, <code>merged-binary-esp32s3.bin</code> for ESP32-S3.
     <div class="note">
       <strong>If it says <code>default</code> instead of a chip name</strong> (or <em>Unable to detect device</em>), the chip was not detected and the <strong>Program</strong> button in DIY mode will stay disabled. Close any program that may hold the port (serial monitor, ESP-IDF), put the board into bootloader mode (see “Troubleshooting” below), disconnect and connect again. Continue only when a chip name appears instead of <code>default</code>.
     </div>
@@ -81,8 +84,7 @@
 </ol>
 
 <div class="danger">
-  <strong>Firmware file:</strong> <code>merged-binary.bin</code> for the
-  <strong>ESP32 (WROOM)</strong>.
+  <strong>Do not click “Erase Flash”!</strong> Erasing the flash memory completely wipes the device — it will not start until reflashed. Only the <strong>Program</strong> button is needed.
 </div>
 
 <div class="note">
@@ -126,7 +128,7 @@
   </li>
   <li>
     <strong>Flashing error (file).</strong><br>
-    Check that the firmware file is not corrupted and is for the ESP32 (WROOM), and that the <strong>Flash Address</strong> field shows <code>0x0</code>.
+    Check that the firmware file is not corrupted and matches your chip (ESP32 or ESP32-S3), and that the <strong>Flash Address</strong> field shows <code>0x0</code>.
   </li>
 </ul>
 
