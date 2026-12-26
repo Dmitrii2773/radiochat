@@ -14,15 +14,8 @@ will produce 288/528 Hz tones and will not work.
 Receive: I2S ADC (PCM1808 Type-C with a 12.288 MHz active oscillator, or
 an equivalent) with a quadrature demodulator, matched filter and DPLL.
 
-Supported boards: **ESP32-WROOM** (target `esp32`) and **ESP32-S3**
-(target `esp32s3`).
-
-The main variant is the WROOM: its 4 MB of flash is plenty, the
-firmware takes about 900 KB. The ESP32-S3 is an equal replacement: it
-works the same, but it is overkill for this job (the author's board has
-16 MB of flash and 8 MB of PSRAM, and the firmware does not use PSRAM).
-Use an S3 if you already have such a board; all the local-chat and BCL
-screenshots and videos were made while running on an S3.
+Supported board: **ESP32-WROOM** (target `esp32`). Its 4 MB of flash
+is plenty, the firmware takes about 900 KB.
 
 ---
 
@@ -63,18 +56,6 @@ connected peripheral hardware.
 | I2S WS       | 25 | word select / LRCK |
 | I2S DATA     | 22 | audio samples from the ADC |
 
-### ESP32-S3 pins (`sdkconfig.defaults.esp32s3`)
-
-| Function | GPIO | Note |
-|---|---|---|
-| AD9851 FQ_UD | 18 | frequency update |
-| AD9851 W_CLK | 4  | word clock (GPIO19 is taken by native USB) |
-| AD9851 DATA  | 21 | serial data |
-| AD9851 RESET | 16 | reset |
-| PTT (radio)  | 15 | opto-isolator / MOSFET |
-| I2S BCK      | 5  | bit clock |
-| I2S WS       | 6  | word select |
-| I2S DATA     | 7  | audio samples |
 
 Pins can be changed via `idf.py menuconfig` → **AFSK Pin Configuration**.
 
@@ -93,14 +74,8 @@ idf.py set-target esp32
 idf.py build
 idf.py -p /dev/ttyUSB0 flash monitor
 
-# For ESP32-S3:
-# idf.py set-target esp32s3
-# idf.py build
-# idf.py -p /dev/ttyUSB0 flash monitor
 ```
 
-When the target changes, the pin configuration is picked up
-automatically from `sdkconfig.defaults.esp32s3`.
 
 ### Two logging profiles
 
@@ -121,9 +96,6 @@ idf.py -B build_release -DSDKCONFIG=sdkconfig.release \
     -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.release" build
 idf.py -B build_release -p /dev/ttyUSB0 flash monitor
 
-# release for ESP32-S3
-idf.py -B build_release_s3 -DIDF_TARGET=esp32s3 -DSDKCONFIG=sdkconfig.release.s3 \
-    -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32s3;sdkconfig.defaults.release" build
 ```
 
 The switch is `idf.py menuconfig` → **AFSK Logging** → *Verbose
@@ -147,23 +119,16 @@ idf.py -B build_release_esp32 -DIDF_TARGET=esp32 -DSDKCONFIG=sdkconfig.release \
     -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.release" build merge-bin
 cp build_release_esp32/merged-binary.bin merge_bin/esp32/merged-binary.bin
 
-# ESP32-S3, release profile
-idf.py -B build_release_s3 -DIDF_TARGET=esp32s3 -DSDKCONFIG=sdkconfig.release.s3 \
-    -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32s3;sdkconfig.defaults.release" build merge-bin
-cp build_release_s3/merged-binary.bin merge_bin/esp32s3/merged-binary.bin
 ```
 
-Locally built images live in `merge_bin/esp32/` and `merge_bin/esp32s3/`
-and are not committed to the repository (`*.bin` in `.gitignore`). The ready
-images served through web flashing are committed at
-`../radiochat-privacy/firmware/esp32/merged-binary.bin` (ESP32) and
-`../radiochat-privacy/firmware/esp32s3/merged-binary-esp32s3.bin` (ESP32-S3);
-do not flash one chip's image onto the other. Checking which chip an
+The locally built image lives in `merge_bin/esp32/`
+and is not committed to the repository (`*.bin` in `.gitignore`). The ready
+image served through web flashing is committed at
+`../radiochat-privacy/firmware/esp32/merged-binary.bin`. Checking which chip an
 image was built for (the target is recorded at build time):
 
 ```bash
 python3 -c "import json;print(json.load(open('build_release_esp32/project_description.json'))['target'])"   # esp32
-python3 -c "import json;print(json.load(open('build_release_s3/project_description.json'))['target'])"      # esp32s3
 ```
 
 For the verbose profile — just `idf.py build merge-bin`, the file will be
@@ -177,8 +142,8 @@ cd build && python -m esptool --chip esp32 merge_bin -o ../merge_esp32.bin @flas
 ```
 
 The image is written in Launchpad (DIY tab) at address **0x0** and fits
-only the chip it was built for: `merge_esp32.bin` for ESP32-WROOM,
-`merge_esp32s3.bin` for ESP32-S3. Flash both boards of a set (TX and RX)
+only the chip it was built for: `merge_esp32.bin` for ESP32-WROOM.
+Flash both boards of a set (TX and RX)
 with the same version: firmware with and without the AFSK header is
 incompatible on air. Checking the image address and contents:
 
@@ -211,7 +176,7 @@ point is the `pre-crc16` tag on the last CRC-8 commit:
 ```bash
 git fetch --tags
 git checkout pre-crc16
-idf.py set-target <esp32|esp32s3>   # when changing target
+idf.py set-target esp32
 idf.py build flash
 ```
 
@@ -474,7 +439,6 @@ idf.py -p /dev/ttyUSB0 monitor
 | `test_host/` | Host tests of the block CRC-16 and decoder (gcc, no board) |
 | `main/main.c` | FreeRTOS TX, RX and UART console tasks |
 | `sdkconfig.defaults` | Pins for ESP32-WROOM |
-| `sdkconfig.defaults.esp32s3` | Pins for ESP32-S3 |
 
 Code — GPL-3.0 (see [../LICENSE](../LICENSE)). Hardware schematic and
 documentation — CERN-OHL-S-2.0 (see [../hardware/LICENSE](../hardware/LICENSE)).
