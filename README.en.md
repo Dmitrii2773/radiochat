@@ -106,7 +106,11 @@ Phone (app) ◄──Wi-Fi──► ESP32 (access point AFSK-TRX-xxxx)
 
 - **ALWAYS set the radio volume to maximum** — the receive-path
   attenuator is designed for the maximum speaker level (about
-  7.5–8 Vpp).
+  7.5–8 Vpp). Maximum volume is not only about level: the
+  radio's amplifier clipping equalises the 1200 Hz and 2200 Hz tones at
+  the device input, compensating for the upper tone's attenuation, so a
+  trapezoid waveform at the input is normal and the decoder reads it
+  reliably.
 - The phone connects to the board's Wi-Fi (`AFSK-TRX-xxxx`, default
   password `afsk12345`, the board's address is always `192.168.4.1`).
 - A message goes from the phone over WebSocket (`ws://192.168.4.1:81/`),
