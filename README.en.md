@@ -35,7 +35,7 @@ here, it grows with HF propagation. HF operation has not been tested yet
 
 If a VPN is on on your phone, turn it off, otherwise the app will not connect to the UPTS-RK1.
 
-Messages go through the same transmit queue and busy-channel lockout (BCL) as on-air ones: with BCL on and the channel busy, a delay of up to 30 seconds is possible. Connect a radio, and the same messages will go on air. With no radio connected, the ADC input may pick up noise and the channel may read as busy: in that case send `/*bcl*/` in the chat — BCL turns off and messages go through at once.
+Messages go through the same transmit queue and busy-channel lockout (BCL) as on-air ones: with BCL on and the channel busy, a delay of up to 30 seconds is possible. Connect a radio, and the same messages will go on air. With the ADC input not connected through the A5 attenuator, it may pick up noise and the channel may read as busy: in that case send `/*bcl*/` in the chat — BCL turns off and messages go through at once.
 
 ## Screenshots
 
@@ -219,7 +219,7 @@ Audio lines through the Kenwood cable:
 Check the Kenwood plug contacts with a multimeter against your radio's
 pinout before soldering.
 
-⚠️ If the ADC input is not connected to the radio, it floats and picks
+⚠️ If the ADC input is not connected through the A5 attenuator, it floats and picks
 up noise — the device considers the channel busy (BCL, Busy Channel
 Lockout, waits for silence up to 30 s) and does not transmit:
 `Канал занят, сообщение не отправлено` ("Channel busy, message not
