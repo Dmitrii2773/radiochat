@@ -70,6 +70,8 @@ Busy channel lockout (BCL): while the channel is busy, the message is not sent.
   ![AD9851 module with a 125.000 MHz oscillator](hardware/ad9851-125mhz.jpg)
 - An ADC module **PCM1808 Type-C with a 12.288 MHz active oscillator** —
   receiver. The purple PCM1808 module without a crystal does not fit
+
+  ![PCM1808 module with a 12.288 MHz oscillator](hardware/pcm1808-12288mhz.jpg)
 - An optocoupler **PC817** — radio PTT key
 - A radio with a Kenwood 2-pin cable (microphone + speaker + PTT)
 - An Android phone with the app from `flutter/`
