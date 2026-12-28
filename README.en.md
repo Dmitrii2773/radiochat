@@ -100,7 +100,7 @@ the schematic and the parts list.
 |---|---|
 | `esp/` | ESP32 firmware: AFSK modem, DDS, Wi-Fi AP, HTTP + WebSocket API. Details — `esp/README.en.md` |
 | `flutter/` | Android (and Linux) app: chat, connection to the board over Wi-Fi. Details — `flutter/README.en.md` |
-| `radiochat-privacy/` | Privacy policy for app stores |
+| `radiochat-privacy/` | Privacy policy for app stores and the browser flashing page |
 | `hardware/` | UPTS-RK1 v1.0 schematic: KiCad source and PDF for viewing |
 
 Code — GPL-3.0 (see LICENSE). Hardware schematic and documentation —
