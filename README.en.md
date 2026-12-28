@@ -66,6 +66,8 @@ Busy channel lockout (BCL): while the channel is busy, the message is not sent.
   the oscillator marking on the board: it must read 125.000. If the
   module came with a 30 MHz oscillator, replace the oscillator with
   a 125 MHz one in the same package
+
+  ![AD9851 module with a 125.000 MHz oscillator](hardware/ad9851-125mhz.jpg)
 - An ADC module **PCM1808 Type-C with a 12.288 MHz active oscillator** —
   receiver. The purple PCM1808 module without a crystal does not fit
 - An optocoupler **PC817** — radio PTT key
