@@ -92,7 +92,8 @@ The device schematic is **UPTS-RK1 v1.0** (ESP32-WROOM-UE, HC-SR08,
 PCM1808, PC817, Kenwood cable). The schematic is in the `hardware/`
 folder (KiCad source `UPTS-RK1.kicad_sch` and PDF `UPTS-RK1.pdf`); the
 resistor and capacitor values of the A1/A5 attenuators are stated in
-the schematic and the parts list.
+the schematic and the parts list. The ESP32-S3 has a separate schematic:
+`UPTS-RK1-S3.en.kicad_sch` and `UPTS-RK1-S3.en.pdf`.
 
 ## Repository layout
 
@@ -101,7 +102,7 @@ the schematic and the parts list.
 | `esp/` | ESP32 firmware: AFSK modem, DDS, Wi-Fi AP, HTTP + WebSocket API. Details — `esp/README.en.md` |
 | `flutter/` | Android (and Linux) app: chat, connection to the board over Wi-Fi. Details — `flutter/README.en.md` |
 | `radiochat-privacy/` | Privacy policy for app stores and the browser flashing page |
-| `hardware/` | UPTS-RK1 v1.0 schematic: KiCad source and PDF for viewing |
+| `hardware/` | UPTS-RK1 schematics (WROOM and S3): KiCad sources and PDF |
 
 Code — GPL-3.0 (see LICENSE). Hardware schematic and documentation —
 CERN-OHL-S-2.0 (see hardware/LICENSE). You may use, modify, distribute

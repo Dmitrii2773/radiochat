@@ -311,9 +311,9 @@ Rules:
 
 - The name from `setName` is used for all subsequent `msg`; otherwise
   the name from the frame is taken.
-- The name must be non-empty, without `:` and not starting with
-  `System` (protection against forged service messages); otherwise
-  `Unknown`.
+- The name must be non-empty, without `:`, not starting with `System`
+  and not equal to `hist`, `ping` or `pong` (protection against forged
+  service frames); otherwise `Unknown`.
 - A pause of ≥ 100 ms is needed between `setName:` and the first `msg:`:
   the rate limit is one message per `WS_MIN_MSG_INTERVAL_MS = 100` ms
   per client.
