@@ -426,3 +426,5 @@ idf.py -p /dev/ttyUSB0 monitor
 | `main/main.c` | FreeRTOS задачи TX, RX и UART-консоли |
 | `sdkconfig.defaults` | Пины для ESP32-WROOM |
 | `sdkconfig.defaults.esp32s3` | Пины для ESP32-S3 |
+
+Код — GPL-3.0 (см. [../LICENSE](../LICENSE)). Схема и документация железа — CERN-OHL-S-2.0 (см. [../hardware/LICENSE](../hardware/LICENSE)).

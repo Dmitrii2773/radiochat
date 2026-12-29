@@ -212,3 +212,5 @@ $ANDROID_HOME/build-tools/<версия>/apksigner verify --print-certs \
 - Иконка foreground-уведомления — системная (Bluetooth), своей пока нет.
 - Каждая плата — отдельная точка доступа, поэтому один клиент видит только
   «свою» плату; сквозной тест TX → эфир → RX требует двух устройств.
+
+Код — GPL-3.0 (см. [../LICENSE](../LICENSE)). Схема и документация железа — CERN-OHL-S-2.0 (см. [../hardware/LICENSE](../hardware/LICENSE)).
